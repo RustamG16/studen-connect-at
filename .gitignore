@@ -32,3 +32,8 @@ media-src/out
 # hero desk render inputs and public/aau-press (never committed, see build plan "press-photo switch")
 media-src/hero-desk/textures
 public/aau-press/
+
+# local secrets and browser-check output
+.env.local
+.env*.local
+.playwright-mcp/

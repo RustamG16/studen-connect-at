@@ -35,37 +35,33 @@ first message is a relay packet does that packet only and skips everything above
 
 # AGENTS — Care4Students
 
-Redesign of the Care4Students student-support site (Austria). Brief and non-goals: `PRD.md`.
+Family redesign of Care4Students (students in Austria). The owner's words are binding: `.olympus/00-owner-words.md`.
+Approved plan: `.olympus/PLAN.md`. Checked facts: `.olympus/FACTS.md`. For this run the plan is the direction:
+no new intake and no second approval stop.
 
 ## Read order
 
-Read `ARCHITECTURE-ESSENTIALS.md`, then only the document relevant to the task: `PRD.md` for scope,
-`ARCHITECTURE.md` for stack and layout, `PROGRESS-AND-DECISIONS.md` for prior decisions. `CODEX.md` is the short router.
+`ARCHITECTURE-ESSENTIALS.md`, then only what the task needs: `PRD.md` (scope), `DESIGN.md` (look, motion),
+`ARCHITECTURE.md` (layout, data), `PROGRESS-AND-DECISIONS.md` (history).
 
-## Ownership and boundaries
+## Hard limits (owner)
 
-- Work on branch `redesign-2026`. Never push, deploy, or touch `main`.
-- Preserved: every route path, every copy string, nav labels, the mock auth contract, `ProtectedRoute` behaviour.
-- Free to change: `src/index.css`, `tailwind.config.ts`, `index.html`, Navbar/Footer/LoadingScreen/AnimatedLogo, new components, public pages' layout and motion.
-- Out of scope: dashboard redesign (`src/pages/Dashboard*.tsx`, `DashboardSidebar.tsx`), paid media generation, any backend.
-- Stage only the paths you changed; never `git add -A`. Do not hand-edit `.olympus/run.json` or `.olympus/00-run-plan.md` unless your phase row names them.
-- `CARE4STUDS_CODEPILOT_STYLE_MIGRATION_GUIDE.md` is superseded by the brief (same family, own style); do not follow its "match exactly" goal.
+- Never push, publish, merge to `main` (a push to `main` publishes the site), send anything to anyone, create accounts,
+  spend above 150 Higgsfield credits, or use real students' data.
+- No university name, logo or "in partnership with" on the site.
+- No document upload anywhere. No invented figure. Every sample flat or person is marked as an example.
+- A button either does what it says or does not exist. No message claims something was sent or saved when it was not.
 
-## Evidence and safety
+## Work rules
 
-- Facts about the live site or reference come from fetched pages or the code, not memory; say what is not verified.
-- No real personal data, credentials or API keys in the repo. Auth stays a localStorage mock.
-- Imagery: existing assets, code-drawn graphics or free-licence sources with the licence recorded. No paid generation.
+- Branch `family-redesign`. Local commits only; stage your own paths, never `git add -A`.
+- The dashboard, login, routes and copy may all change as the plan says. Pills, rounded cards, shadows and card grids are wanted.
+- File ownership: after the foundation step, only the lead changes the shared files: `src/index.css`, `tailwind.config.ts`,
+  `src/App.tsx`, `src/main.tsx`, `src/components/{ui,family,layout,cards}`, `src/lib`, `src/data`, `src/contexts`,
+  `src/i18n/en/common.ts`, `package.json`. No two agents edit the same file. Agents do not start agents.
+- Facts come from `.olympus/FACTS.md` or the code. No credentials or keys in the repo (`.env.local` only, git-ignored).
 
-## Verification
+## Done means
 
-Before any handoff: `npm run build` passes and `npm run lint` adds nothing beyond the baseline of 3 errors and 8 warnings; changed routes checked in a browser at 360, 390, 768 and 1280 px;
-no horizontal scroll, console clean, reduced-motion fallback works; compare copy against `origin/main` so no string is lost.
-
-## Amendments
-
-### 2026-11-01: paid generation for the media pass
-
-**Reason.** "Out of scope: ... paid media generation" and "No paid generation" above forbid what the owner now asks for. **The user's words,** as relayed by the main session in `.olympus/00-run-plan.md`: "Use higgsfield to generate images and videos and also find assets online. Use remotion to add more posters and animated cards." and "use videos 480p for framed banners and images as much required to make remotion animations. budget 130 credits."
-
-**Change.** For the media pass only, once the user approves Gate 1: Higgsfield generation up to 130 credits for the rows in `.olympus/05-asset-manifest.md`, free-licence sources with the licence recorded, and Remotion renders from `media-src/`, an isolated folder with its own `package.json`. `eslint.config.js` may add `media-src` to its ignores. Everything else in this file stands. Rule changes for the design are in `DESIGN.md`, *Amendments*.
+`npm run build` and `npm run lint` clean, console clean on every route, the button map (PLAN section 10) clicked through,
+checked at 390x844, 1265x600, 1440x780 and 1905x950, by keyboard and with reduced motion. See PLAN "Verification".
