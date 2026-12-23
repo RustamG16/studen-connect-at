@@ -1,0 +1,168 @@
+{
+  "name": "Libi",
+  "basePath": "mascot/",
+  "poses": {
+    "welcome": {
+      "src1200": "libi-welcome-1200.webp",
+      "size1200": {
+        "width": 898,
+        "height": 1200
+      },
+      "src600": "libi-welcome-600.webp",
+      "size600": {
+        "width": 449,
+        "height": 600
+      },
+      "alt": "Libi, a teal dragonfly student in a graduation cap, waves hello"
+    },
+    "explain": {
+      "src1200": "libi-explain-1200.webp",
+      "size1200": {
+        "width": 924,
+        "height": 1200
+      },
+      "src600": "libi-explain-600.webp",
+      "size600": {
+        "width": 462,
+        "height": 600
+      },
+      "alt": "Libi points to the side to explain something"
+    },
+    "think": {
+      "src1200": "libi-think-1200.webp",
+      "size1200": {
+        "width": 869,
+        "height": 1200
+      },
+      "src600": "libi-think-600.webp",
+      "size600": {
+        "width": 435,
+        "height": 600
+      },
+      "alt": "Libi thinks with a hand on the chin"
+    },
+    "key": {
+      "src1200": "libi-key-1200.webp",
+      "size1200": {
+        "width": 921,
+        "height": 1200
+      },
+      "src600": "libi-key-600.webp",
+      "size600": {
+        "width": 460,
+        "height": 600
+      },
+      "alt": "Libi proudly holds up a brass house key"
+    },
+    "checklist": {
+      "src1200": "libi-checklist-1200.webp",
+      "size1200": {
+        "width": 888,
+        "height": 1200
+      },
+      "src600": "libi-checklist-600.webp",
+      "size600": {
+        "width": 444,
+        "height": 600
+      },
+      "alt": "Libi holds a clipboard with a tick and gives a thumbs up"
+    },
+    "celebrate": {
+      "src1200": "libi-celebrate-1200.webp",
+      "size1200": {
+        "width": 973,
+        "height": 1200
+      },
+      "src600": "libi-celebrate-600.webp",
+      "size600": {
+        "width": 487,
+        "height": 600
+      },
+      "alt": "Libi jumps for joy with both arms in the air"
+    },
+    "peek": {
+      "src1200": "libi-peek-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 872
+      },
+      "src600": "libi-peek-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 436
+      },
+      "alt": "Libi peeks over an edge from below"
+    },
+    "legal": {
+      "src1200": "libi-legal-1200.webp",
+      "size1200": {
+        "width": 866,
+        "height": 1200
+      },
+      "src600": "libi-legal-600.webp",
+      "size600": {
+        "width": 433,
+        "height": 600
+      },
+      "alt": "Libi hugs a closed law book and smiles"
+    },
+    "rest": {
+      "src1200": "libi-rest-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 966
+      },
+      "src600": "libi-rest-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 483
+      },
+      "alt": "Libi rests on a yellow cushion"
+    },
+    "portrait": {
+      "src1200": "libi-portrait-1200.webp",
+      "size1200": {
+        "width": 994,
+        "height": 1200
+      },
+      "src600": "libi-portrait-600.webp",
+      "size600": {
+        "width": 497,
+        "height": 600
+      },
+      "alt": "Portrait of Libi, the teal dragonfly student, smiling"
+    }
+  },
+  "clips": {
+    "welcome-loop": {
+      "mp4": "libi-welcome-loop.mp4",
+      "poster": "libi-welcome-loop-poster.webp",
+      "posterSize": {
+        "width": 1200,
+        "height": 1200
+      },
+      "background": "#f6f6f3",
+      "alt": "Libi waves and flutters the wings"
+    },
+    "celebrate": {
+      "mp4": "libi-celebrate.mp4",
+      "poster": "libi-celebrate-poster.webp",
+      "posterSize": {
+        "width": 1200,
+        "height": 1200
+      },
+      "background": "#f6f6f3",
+      "alt": "Libi does a small happy jump"
+    },
+    "key": {
+      "mp4": "libi-key.mp4",
+      "poster": "libi-key-poster.webp",
+      "posterSize": {
+        "width": 1200,
+        "height": 1200
+      },
+      "background": "#f6f6f3",
+      "alt": "Libi holds up a house key and turns it"
+    }
+  }
+}
