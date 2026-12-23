@@ -24,9 +24,10 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
-      - run: npm run build
-      # SPA fallback: GitHub Pages serves 404.html for unknown paths, so deep links load the app
-      - run: cp dist/index.html dist/404.html
+      # the browser that scripts/prerender.mjs renders the public pages with
+      - run: npx playwright install --with-deps chromium
+      # build, then one static HTML file per public route, sitemap.xml, and 404.html as the fallback for app-only routes
+      - run: npm run build:site
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
