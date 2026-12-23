@@ -160,3 +160,21 @@ New problems from review 4, not fixed:
 Tests: a11y 34/0, journeys 86/0, buttons 186/0, sweep 152/0. The full run took 1835 s, not under 300 s: sweep hung at 1905x950 inside the full run (cause not confirmed, passed alone in 322 s), buttons took 490 s. `all.mjs` now stops a script after 15 minutes (only syntax-checked). The under-5-minutes goal is not met at the moment.
 
 Not verified: Supabase mode, a real phone, Safari, Firefox, a screen reader, the Carinthia and Styria figures by a second reader, `/feed` and `/how-it-works` have 4 Libis on the whole page (3 on one screen). Unused file left: `src/components/cards/TrackerCard.tsx`.
+
+## Round 2d (23 Dec 2026)
+
+Local commits `868a15f`, `57330c2`, `cdf8f03`, `020abb5`. Nothing pushed.
+
+Wording check (`src/data/listingCheck.ts`, one function for flats and posts, every free text field): now covers religion, origin, skin colour, age, disability, sexual orientation and family status in English and German. Quick test `node qa-family/wording.test.mjs`: 97 must-block and 55 must-pass phrases, all correct. An Opus tester with 40 new phrases got 26 through the first version; 23 of those are now blocked, 3 are left to human review. It stays a word list: "We don't take Muslims" still passes. A "Report" button exists, but nobody can yet read reports or take a listing down. That is needed before any realtor uses the site.
+
+Test run: the hang is fixed. Cause as read from the evidence (exact stuck call not found): the light test browser was missing, so up to 7 full Chrome windows ran at once on little memory, and some browser calls had no time limit. Now every check has a time limit, 6 checks run at once at most, and the guard really stops a stuck script (shown with a fake script).
+
+| Full run | Passed | Failed | Seconds |
+|---|---|---|---|
+| Before | hung | | 1835 |
+| After, run 1 | 458 | 0 | 425 |
+| After, run 2 (with the new wording checks) | 627 | 0 | 470 |
+
+The 300 s goal is not met. Both runs shared the machine with other test browsers, so the true time on a free machine is unknown.
+
+Not verified: a fresh blind test of the wording check, the wording check on roommate profiles and groups (not covered), Supabase mode, a real phone, Safari, Firefox, a screen reader. No new blind review was run this round.
