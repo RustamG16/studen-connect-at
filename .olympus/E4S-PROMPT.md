@@ -213,6 +213,7 @@ Like a kitchen: taste the soup once when it is done, not after every spoon of sa
 | Every step has a time budget | Write it in the plan. Look at half time. At double the budget, find the reason, do not wait |
 | Test the main task, with motion on | Change the city filter, the search, the sort and the language without reloading. After each, every card on the page must be visible (opacity 1) within 2 seconds. Content that appears after a click must never depend on a scroll animation that already ran |
 | A green test is not the proof | The blind review is. Tell me both |
+| Never open the owner's apps | Test browsers must never hand email or phone links to the computer (it opens the owner's mail app). Read the link's address instead of clicking, or block it in the test browser |
 
 C4S has fast test scripts you may copy as a start: `C:/Users/marij/Projects/Care4Students/qa-family/` (read its `README.md` first). The quality bar does not drop: all checks in section 9 stay, they only run faster and once.
 

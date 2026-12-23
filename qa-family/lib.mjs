@@ -89,6 +89,28 @@ export const launch = () => {
 };
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+/*
+ * Email and phone links must never reach the computer: Windows would open the owner's mail app. The click is cancelled
+ * before the browser acts on it (the page's own handlers still run) and the address lands on window.__blockedMailto.
+ * Covers anchors (the only way the site does it) and window.open, not an assignment to location.
+ */
+function noExternalLinks() {
+  const external = /^\s*(mailto|tel):/i;
+  window.__blockedMailto = [];
+  for (const type of ["click", "auxclick"]) window.addEventListener(type, (e) => {
+    const href = e.composedPath().find((el) => el.matches?.("a[href], area[href]"))?.getAttribute("href");
+    if (!href || !external.test(href)) return;
+    e.preventDefault();
+    window.__blockedMailto.push(href);
+  }, true);
+  const openWindow = window.open;
+  window.open = function (url, ...rest) {
+    if (!external.test(String(url ?? ""))) return openWindow.call(this, url, ...rest);
+    window.__blockedMailto.push(String(url));
+    return null;
+  };
+}
+
 /**
  * New context + page. Console errors land in `errors` as {route, text}. Supabase is blocked: tests are on-device only.
  * The brand loader is marked as already seen (the app's own once-per-tab key); `loader: true` keeps it, for its own test.
@@ -100,6 +122,7 @@ export async function open(browser, viewport, { state, errors = [], reducedMotio
     errors.push({ route: "(network)", text: "Supabase request blocked: run the server without VITE_SUPABASE_* keys" });
     return route.abort();
   });
+  await context.addInitScript(noExternalLinks);
   context.setDefaultTimeout(6000);
   context.setDefaultNavigationTimeout(30000);
   const page = await limit(context.newPage(), 30000, "new page");

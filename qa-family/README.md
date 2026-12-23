@@ -12,6 +12,8 @@ node qa-family/a11y.mjs         # keyboard, dialogs, reduced motion, GSAP motion
 
 A base URL may be given (default `http://localhost:8080`). Screenshots and the logs of `all.mjs` go to `qa-family/shots/`.
 Requests to Supabase are blocked on purpose. First run on a machine: `npx playwright install chromium`.
+Email and phone links are blocked in the test browser (`lib.mjs`, `open`), so a click never opens the owner's mail app;
+the address lands on `window.__blockedMailto`. Make every new browser context through `open`.
 Every script prints its total time and exits 1 on a failure, or when the filters match nothing.
 
 ## Filters
