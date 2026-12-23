@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { appText } from "@/i18n/en/app";
 import { allCredits } from "./photos";
 
@@ -6,8 +7,11 @@ const t = appText.photos;
 /** Where the example pictures come from. Data: public/flats/examples/manifest.json. */
 export default function PhotoCredits() {
   return (
-    <details className="surface-card rounded-3xl px-5 py-2 text-sm">
-      <summary className="flex min-h-11 cursor-pointer items-center font-bold">{t.credits}</summary>
+    <details className="group w-fit max-w-full justify-self-start text-sm open:w-full open:rounded-3xl open:bg-surface open:px-5 open:py-2 open:shadow-card">
+      <summary className="flex min-h-11 w-fit cursor-pointer items-center gap-1 font-bold underline underline-offset-4">
+        {t.credits}
+        <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden />
+      </summary>
       <p className="text-ink-2">
         {t.intro}{" "}
         <a href="https://unsplash.com/license" target="_blank" rel="noreferrer" className="underline underline-offset-4">{t.licence}</a>

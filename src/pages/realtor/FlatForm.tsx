@@ -32,18 +32,22 @@ const Note = ({ id, error }: { id: string; error?: string }) =>
 const marks = (id: string, error?: string, extra?: boolean) => ({
   id: `flat-${id}`,
   "aria-invalid": !!error || !!extra,
-  "aria-describedby": error ? `flat-${id}-error` : undefined,
+  "aria-describedby": [error && `flat-${id}-error`, extra && `flat-${id}-issues`].filter(Boolean).join(" ") || undefined,
 });
+
+/* Label, control and messages sit on three shared grid rows, so neighbours stay level with and without errors. */
+const cell = "row-span-3 grid grid-rows-subgrid gap-y-0";
+const cellLabel = "self-end text-sm font-bold";
 
 function Field({ name, label, value, onChange, wide, error, children, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { name: string; label: string; value: string; onChange: (v: string) => void; wide?: boolean; error?: string; children?: ReactNode }) {
   return (
-    <div className={cn("flex flex-col", wide && "sm:col-span-2")}>
-      <label className="flex flex-1 flex-col justify-between text-sm font-bold">
-        {label}
-        <input {...input} {...marks(name, error, !!children)} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${error || children ? "!border-destructive" : ""}`} />
-      </label>
-      <Note id={`flat-${name}`} error={error} />
-      {children}
+    <div className={cn(cell, wide && "sm:col-span-2")}>
+      <label htmlFor={`flat-${name}`} className={cellLabel}>{label}</label>
+      <input {...input} {...marks(name, error, !!children)} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${error || children ? "!border-destructive" : ""}`} />
+      <div>
+        <Note id={`flat-${name}`} error={error} />
+        {children}
+      </div>
     </div>
   );
 }
@@ -148,7 +152,17 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     setTried(true);
     const bad = firstBad();
     if (bad) {
-      document.getElementById(`flat-${bad}`)?.focus();
+      /* Focus the field, then bring the reason itself on screen (after React has drawn it). */
+      requestAnimationFrame(() => {
+        const field = document.getElementById(`flat-${bad}`);
+        field?.focus({ preventScroll: true });
+        const reason =
+          document.getElementById(`flat-${bad}-issues`) ??
+          document.getElementById(`flat-${bad}-error`) ??
+          document.getElementById("flat-energy-error") ??
+          field;
+        reason?.scrollIntoView({ block: "center" });
+      });
       return;
     }
     setBusy(true);
@@ -171,14 +185,14 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
       <section className={card}>
         <h2 className="type-subtitle sm:col-span-2">{t.flat}</h2>
         <Field name="title" label={t.title} required maxLength={120} wide error={errors.title} {...bind("title")}>
-          {wording.title.length ? <div className="mt-2"><ListingIssues issues={wording.title} /></div> : null}
+          {wording.title.length ? <div id="flat-title-issues" className="mt-2"><ListingIssues issues={wording.title} /></div> : null}
         </Field>
-        <label className="block text-sm font-bold">
-          {t.city}
-          <select value={v.city} onChange={(e) => bind("city").onChange(e.target.value)} className={inputClass}>
+        <div className={cell}>
+          <label htmlFor="flat-city" className={cellLabel}>{t.city}</label>
+          <select id="flat-city" value={v.city} onChange={(e) => bind("city").onChange(e.target.value)} className={inputClass}>
             {CITIES.map((c) => <option key={c}>{c}</option>)}
           </select>
-        </label>
+        </div>
         <Field name="district" label={t.district} maxLength={60} {...bind("district")} />
         <Field name="rent" error={errors.rent} label={t.rent} required {...whole} min={1} {...bind("rent")} />
         <Field name="costs" error={errors.costs} label={t.costs} required {...whole} {...bind("costs")} />
@@ -192,11 +206,11 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
             <textarea required rows={5} maxLength={3000} {...marks("description", errors.description, wording.description.length > 0)} value={v.description} onChange={(e) => bind("description").onChange(e.target.value)} className={`${inputClass} ${errors.description || wording.description.length ? "!border-destructive" : ""}`} />
           </label>
           <Note id="flat-description" error={errors.description} />
-          {wording.description.length > 0 && <div className="mt-2"><ListingIssues issues={wording.description} /></div>}
+          {wording.description.length > 0 && <div id="flat-description-issues" className="mt-2"><ListingIssues issues={wording.description} /></div>}
           <p className="mt-1 text-xs text-ink-2">{t.wording}</p>
         </div>
         <Field name="features" label={t.features} wide {...bind("features")}>
-          {wording.features.length ? <div className="mt-2"><ListingIssues issues={wording.features} /></div> : null}
+          {wording.features.length ? <div id="flat-features-issues" className="mt-2"><ListingIssues issues={wording.features} /></div> : null}
         </Field>
         <div className="sm:col-span-2">
           <p className="text-sm font-bold">{t.photos}</p>
@@ -230,25 +244,25 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
           <h2 className="type-subtitle">{t.energy}</h2>
           <p className="text-sm text-ink-2">{t.energyHint}</p>
           <p className="mt-1 text-sm font-bold">{t.energyRule}</p>
-          {energyMissing && <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{common.listingIssues.energy}</p>}
+          {energyMissing && <p id="flat-energy-error" role="alert" className="mt-1 text-sm font-semibold text-destructive">{common.listingIssues.energy}</p>}
         </div>
         <Field name="hwb" error={errors.hwb} label={t.hwb} type="number" min={0} step="any" {...bind("hwb")} />
         <Field name="eeb" error={errors.eeb} label={t.eeb} type="number" min={0} step="any" {...bind("eeb")} />
         <Field name="fgee" error={errors.fgee} label={t.fgee} type="number" min={0} step="any" {...bind("fgee")} />
-        <label className="block text-sm font-bold">
-          {t.energyClass}
+        <div className={cell}>
+          <label htmlFor="flat-energyClass" className={cellLabel}>{t.energyClass}</label>
           <select id="flat-energyClass" value={v.energyClass} onChange={(e) => bind("energyClass").onChange(e.target.value)} className={inputClass}>
             <option value="">{t.none}</option>
             {ENERGY_CLASSES.map((c) => <option key={c}>{c}</option>)}
           </select>
-        </label>
-        <label className="block text-sm font-bold">
-          {t.exemption}
-          <select value={v.energyExemption} onChange={(e) => bind("energyExemption").onChange(e.target.value)} className={inputClass}>
+        </div>
+        <div className={cell}>
+          <label htmlFor="flat-exemption" className={cellLabel}>{t.exemption}</label>
+          <select id="flat-exemption" value={v.energyExemption} onChange={(e) => bind("energyExemption").onChange(e.target.value)} className={inputClass}>
             <option value="">{t.none}</option>
             {ENERGY_EXEMPTIONS.map((x) => <option key={x} value={x}>{common.exemptions[x]}</option>)}
           </select>
-        </label>
+        </div>
       </section>
       <section className={card}>
         <div className="sm:col-span-2">

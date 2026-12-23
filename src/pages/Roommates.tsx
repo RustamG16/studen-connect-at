@@ -1,7 +1,6 @@
 import { useNavigate } from "react-router-dom";
 import { Heart, ShieldCheck } from "lucide-react";
 import ExampleBadge from "@/components/cards/ExampleBadge";
-import PinnedSteps, { type Step } from "@/components/family/PinnedSteps";
 import PoseSwap from "@/components/family/PoseSwap";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
@@ -18,9 +17,6 @@ import { useGsapReveal } from "@/lib/motion";
 const t = publicText.roommates;
 const PROFILE = "/dashboard/roommates/profile";
 const DECK = "/dashboard/roommates";
-
-const poses = ["phone", "think", "high-five", "box"] as const;
-const steps: Step[] = t.steps.map((step, i) => ({ ...step, pose: poses[i] }));
 
 const chip = "absolute z-10 flex items-center gap-2 rounded-2xl bg-white p-2.5 text-ink shadow-card-hover md:gap-3 md:p-3";
 
@@ -81,7 +77,23 @@ export default function Roommates() {
       />
 
       <div ref={reveal}>
-        <PinnedSteps title={t.howTitle} lead={t.stepsLead} steps={steps} stepLabel={t.stepLabel} footer={action} />
+        <SectionShell tone="depth" stacked>
+          <h2 className="type-title">{t.howTitle}</h2>
+          <p className="type-lead mt-3 max-w-xl text-white/85">{t.stepsLead}</p>
+          <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {t.steps.map((step, i) => (
+              <li key={step.title} data-reveal className="rounded-3xl bg-white/10 p-5">
+                <span aria-hidden className="flex h-10 w-10 items-center justify-center rounded-full bg-warm font-extrabold text-ink">{i + 1}</span>
+                <h3 className="type-subtitle mt-3 text-white">
+                  <span className="sr-only">{t.stepLabel(i + 1)}: </span>
+                  {step.title}
+                </h3>
+                <p className="mt-1 text-white/80">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-6">{action}</div>
+        </SectionShell>
 
         <SectionShell tone="sun" stacked className="!pb-[calc(var(--section-y)+2rem)]">
           <h2 className="type-title">{t.safetyTitle}</h2>

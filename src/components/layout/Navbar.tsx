@@ -89,7 +89,7 @@ export default function Navbar() {
 
   return (
     <header className={cn("pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-3 md:pt-4", dark && "on-dark")}>
-      <a href="#main" className="pointer-events-auto sr-only rounded-full bg-warm px-4 py-2 text-sm font-bold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10">
+      <a href="#main" className="pointer-events-auto sr-only rounded-full bg-warm px-4 py-2 text-sm font-bold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10 focus:px-5 focus:py-3">
         {common.nav.skip}
       </a>
       <div className="nav-shell pointer-events-auto">

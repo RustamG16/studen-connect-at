@@ -115,7 +115,6 @@ export default function Services() {
               <Tile key={w.who} as="li" span={i < 2 ? "lg:col-span-3" : "lg:col-span-2"} className={i === 0 ? "bg-primary" : "bg-surface"}>
                 <span className="type-subtitle block">{w.who}</span>
                 <span className="mt-2 block">{w.what}</span>
-                {i < 2 && <PoseSwap rest={i === 0 ? "welcome" : "think"} active={i === 0 ? "high-five" : "checklist"} size={240} className="ml-auto mt-4 h-32 w-32 3xl:h-44 3xl:w-44" />}
               </Tile>
             ))}
           </ul>
@@ -179,7 +178,7 @@ export default function Services() {
               </Tile>
             ))}
           </ul>
-          <LibiLine className="mt-6">{t.limitsLibi}</LibiLine>
+          <LibiLine face={false} className="mt-6">{t.limitsLibi}</LibiLine>
           <div className="mt-10 grid gap-8 lg:grid-cols-2">
             <div data-reveal>
             <h3 className="type-subtitle">{t.notesTitle}</h3>

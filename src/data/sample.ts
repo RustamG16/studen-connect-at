@@ -41,7 +41,23 @@ const PHOTOS: Record<string, string[]> = {
   f09: ["street-view", "bright-room", "shared-kitchen"],
   f10: ["small-kitchen", "two-room-living", "bedroom", "street-view"],
   f11: ["old-hallway", "two-room-living", "bedroom", "small-kitchen"],
-  f12: ["bright-room", "room-balcony", "shared-kitchen", "attic-room", "bedroom", "bathroom", "street-view"],
+  f12: ["bathroom", "room-balcony", "shared-kitchen", "attic-room", "bedroom", "bright-room", "street-view"],
+};
+
+/* Invented, like the rows above. Each one says first that it is an example. */
+const DESCRIPTIONS: Record<string, string> = {
+  f01: "Example listing, not for rent. A furnished room in a shared flat, with a shared kitchen and a bathroom. There is a place to store a bike.",
+  f02: "Example listing, not for rent. Two rooms with a balcony and a fitted kitchen. It could suit one student who wants space, or two who share.",
+  f03: "Example listing, not for rent. Three separate bedrooms, so nobody sleeps in the living space. The washing machine is in the flat.",
+  f04: "Example listing, not for rent. A small furnished studio for one person. Cooking, studying and sleeping happen in one room.",
+  f05: "Example listing, not for rent. One room in a flat for four, with a shared kitchen and fast internet. It suits someone who likes company at dinner.",
+  f06: "Example listing, not for rent. A light two-room flat in a house with a lift. A cellar space holds the things you do not need every day.",
+  f07: "Example listing, not for rent. Four rooms with high ceilings in an old building, meant for a group. There is a washing machine; check the energy values before you decide.",
+  f08: "Example listing, not for rent. A furnished studio with a desk and built-in storage. It suits one person who studies at home.",
+  f09: "Example listing, not for rent. A single room in a shared flat, close to a tram stop. The kitchen is shared.",
+  f10: "Example listing, not for rent. Two rooms with a fitted kitchen in a side street. One room can be for sleeping and one for work.",
+  f11: "Example listing, not for rent. Three rooms and a living room that everybody shares. The house has a lift and a place for bikes.",
+  f12: "Example listing, not for rent. Five rooms for a large group, with two bathrooms and a balcony. Agree on house rules early.",
 };
 
 export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, costs, size, rooms, availableFrom, firstHere, hwb, energyClass, owner, features], i) => ({
@@ -56,7 +72,7 @@ export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, c
   size,
   rooms,
   availableFrom,
-  description: "An invented example listing that shows how a flat looks here. It cannot be rented.",
+  description: DESCRIPTIONS[id],
   features,
   photos: PHOTOS[id].map((name) => `/flats/examples/${name}-1152.webp`),
   firstHere,

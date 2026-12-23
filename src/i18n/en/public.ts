@@ -384,7 +384,7 @@ export const publicText = {
       {
         title: "Roommates",
         items: [
-          { q: "How does roommate matching work?", a: ["You make a short profile. Your photo and personal details are optional. Then you see other profiles and choose \"Like\" or \"Pass\". If you both like each other, it is a match. You can then write to each other or form a group.", "We do not calculate a match score, and we cannot promise a match."] },
+          { q: "How does roommate matching work?", a: ["You make a short profile. Your photo and personal details are optional. Then you see other profiles and choose \"Like\" or \"Pass\". If you both like each other, it is a match. There is no chat here: you can write to each other only if you have both shared an email or phone number. You can also form a group.", "We do not calculate a match score, and we cannot promise a match."] },
           { q: "Do I have to be 18?", a: ["For roommate matching, yes. This is our own rule to keep things simple and safe."] },
           { q: "Can I filter roommates by country?", a: ["No. We do not ask for origin or nationality in roommate profiles, and there is no filter for it."] },
         ],
@@ -623,7 +623,7 @@ export const publicText = {
     steps: [
       { title: "Make your profile", text: "Six short steps: photo, about you, habits, budget, city and move-in date. Your photo and personal details are optional." },
       { title: "Like or pass", text: "See one profile at a time. Swipe, use the buttons or use your keyboard. You can undo your last choice." },
-      { title: "Match", text: "If you both like each other, it is a match. You can then write to each other. There is no chat here." },
+      { title: "Match", text: "If you both like each other, it is a match. There is no chat here: you can write only if you both shared an email or phone number." },
       { title: "Look for a flat together", text: "Form a group. We add up your budgets and show flats that fit the total." },
     ],
     safetyTitle: "You stay in control",

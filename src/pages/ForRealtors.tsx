@@ -1,9 +1,8 @@
 import LibiLine from "@/components/family/LibiLine";
-import PoseSwap from "@/components/family/PoseSwap";
 import PageHero from "@/components/public/PageHero";
 import Tile from "@/components/public/Tile";
 import { useNavigate } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, Home, Mail, Megaphone, Users } from "lucide-react";
 import { Mascot } from "@/components/family/Mascot";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
@@ -20,6 +19,7 @@ import { useGsapReveal } from "@/lib/motion";
 
 const t = publicText.realtors;
 const NEW_FLAT = "/realtor/flats/new";
+const getIcons = [Home, Megaphone, Mail, Users];
 const tones = { free: "plain", pro: "teal", agency: "warm" } as const;
 
 export default function ForRealtors() {
@@ -56,9 +56,12 @@ export default function ForRealtors() {
           <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
             {t.get.map((g, i) => (
               <Tile key={g.title} as="li" span={i === 0 || i === 3 ? "lg:col-span-7" : "lg:col-span-5"} className={["bg-primary", "bg-background", "bg-background", "ground-lagoon"][i]}>
+                {(() => {
+                  const Icon = getIcons[i] ?? Check;
+                  return <Icon className="mb-3 h-7 w-7 text-depth" aria-hidden />;
+                })()}
                 <h3 className="type-subtitle">{g.title}</h3>
                 <p className="mt-2">{g.text}</p>
-                {(i === 0 || i === 3) && <PoseSwap rest={i === 0 ? "key" : "welcome"} active={i === 0 ? "box" : "high-five"} size={280} className="ml-auto mt-4 h-36 w-36 3xl:h-52 3xl:w-52" />}
               </Tile>
             ))}
           </ul>

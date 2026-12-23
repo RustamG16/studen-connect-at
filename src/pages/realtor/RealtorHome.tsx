@@ -81,8 +81,13 @@ export default function RealtorHome() {
             </>
           }
         >
-          {data && !data.length && <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose={null} className="rounded-[2rem] py-14" />}
-          <div className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:gap-5">
+          {data && !data.length && (
+            <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose={null} className="rounded-[2rem] py-14">
+              <Button variant="warm" asChild><Link to="/realtor/flats/new">{t.publish}</Link></Button>
+            </EmptyState>
+          )}
+          {/* One or two flats: two columns, so no empty third one; the add card is only as tall as its words. */}
+          <div className={data && data.length < 3 ? "grid items-start gap-4 sm:grid-cols-2 lg:gap-5" : "grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:gap-5"}>
             {data?.map((f) => (
               <article key={f.id} data-reveal className="surface-card flex min-w-0 flex-col overflow-hidden rounded-[2rem] transition-shadow hover:shadow-card-hover">
                 <div className="relative aspect-[4/3] overflow-hidden">
@@ -121,7 +126,7 @@ export default function RealtorHome() {
                 </div>
               </article>
             ))}
-            {!!data?.length && data.length < 3 && <Tile to="/realtor/flats/new" tone="sun" icon={CirclePlus} {...u.listing} className="[&>a>span]:min-h-64" />}
+            {!!data?.length && data.length < 3 && <Tile to="/realtor/flats/new" tone="sun" icon={CirclePlus} {...u.listing} className={data.length === 2 ? "sm:col-span-2" : undefined} />}
           </div>
         </Split>
       </div>

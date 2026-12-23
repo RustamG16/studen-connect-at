@@ -417,7 +417,7 @@ export const appText = {
   flatForm: {
     newTitle: "Publish a flat",
     editTitle: "Edit flat",
-    lead: "Fields without \"optional\" are required. You do not upload any documents.",
+    lead: "Fields without \"optional\" are required. Energy values have their own rule below. You do not upload any documents.",
     flat: "The flat",
     title: "Title",
     city: "City",
@@ -441,7 +441,7 @@ export const appText = {
     firstHere: "First here: I publish this flat here before anywhere else",
     energy: "Energy details",
     energyHint: "Rental ads in Austria must show these values, with only a few exceptions. You find them in the energy certificate (Energieausweis). \"No certificate yet\" is not an exemption.",
-    energyRule: "To publish, fill in HWB, EEB and energy class, or HWB and fGEE (older certificate), or choose an exemption.",
+    energyRule: "Fill in one of these: HWB + EEB + energy class, or HWB + fGEE (older certificate), or an exemption.",
     fixMarked: "Not saved yet. Please check the marked fields.",
     errors: {
       required: "Please fill in this field.",

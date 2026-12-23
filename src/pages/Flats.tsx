@@ -3,9 +3,9 @@ import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal } from "lucide-react";
 import AppHero from "@/components/app/AppHero";
 import PhotoCredits from "@/components/app/PhotoCredits";
-import Tile from "@/components/app/Tile";
 import { chipClass, inputClass } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
+import ExampleBadge from "@/components/cards/ExampleBadge";
 import FlatCard from "@/components/cards/FlatCard";
 import { Mascot } from "@/components/family/Mascot";
 import StatusNote from "@/components/family/StatusNote";
@@ -14,7 +14,7 @@ import SectionShell from "@/components/layout/SectionShell";
 import { Button } from "@/components/ui/button";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { FlatFilters } from "@/data/store";
-import { CITIES, type City } from "@/data/types";
+import { CITIES, type City, type Post } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { formatDate } from "@/lib/format";
@@ -59,6 +59,29 @@ function FilterSelect({ label, value, options, text, all, onPick }: { label: str
   );
 }
 
+/* The last cell of the board: the newest posts themselves, then the way to all of them. */
+function PostsCell({ posts }: { posts: Post[] }) {
+  return (
+    <section data-reveal aria-labelledby="board-posts" className="ground-sun flex w-full min-w-0 flex-col gap-3 rounded-[2rem] p-5 shadow-card md:p-6">
+      <h2 id="board-posts" className="type-subtitle">{u.bands.postsTitle}</h2>
+      <p>{u.bands.postsText}</p>
+      <ul className="grid flex-1 content-start gap-2 [grid-template-columns:repeat(auto-fit,minmax(14rem,1fr))]">
+        {posts.map((p) => (
+          <li key={p.id} className="rounded-2xl bg-surface p-4">
+            <h3 className="text-base font-extrabold leading-snug">{p.title}</h3>
+            <p className="mt-1 line-clamp-3 text-sm text-ink-2">{p.body}</p>
+            <p className="mt-2 text-xs text-ink-2">{appText.feed.by(p.authorName, formatDate(p.createdAt))}</p>
+            {p.isExample && <ExampleBadge kind="post" className="mt-2" />}
+          </li>
+        ))}
+      </ul>
+      <Button asChild variant="pill-dark" className="self-start">
+        <Link to="/feed">{u.bands.postsAction}</Link>
+      </Button>
+    </section>
+  );
+}
+
 export default function Flats() {
   const [params, setParams] = useSearchParams();
   const get = (key: string) => params.get(key) ?? "";
@@ -73,8 +96,8 @@ export default function Flats() {
     sort: (get("sort") || "newest") as FlatFilters["sort"],
   };
   const { data, error, reload } = useStoreQuery(async (s) => {
-    const [flats, saved] = await Promise.all([s.flats.list(filters), s.saved.list()]);
-    return { flats, saved };
+    const [flats, saved, posts] = await Promise.all([s.flats.list(filters), s.saved.list(), s.posts.list()]);
+    return { flats, saved, posts };
   }, [params.toString()]);
 
   const { ref: grid, capture } = useFlipList<HTMLDivElement>([data?.flats.map((f) => f.id).join()]);
@@ -187,7 +210,7 @@ export default function Flats() {
             {data?.flats.map((f, i) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} big={i === 0 && count > 2} />)}
             {count > 2 && (
               <div className={cn("flex", rest(fill.sm, cells), rest(fill.lg, cells), rest(fill.xl, cells))}>
-                <Tile to="/feed" tone="sun" poses={["phone", "explain"]} title={u.bands.postsTitle} text={u.bands.postsText} action={u.bands.postsAction} className="w-full [&>a>span]:min-h-48" />
+                <PostsCell posts={data!.posts.slice(0, 3)} />
               </div>
             )}
           </div>
@@ -219,8 +242,16 @@ export default function Flats() {
           </div>
         </SectionShell>
         <SectionShell tone="lagoon" stacked className="!pb-[calc(var(--section-y)+2rem)]">
-          <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.6fr] lg:gap-6">
-            <Tile to="/for-realtors" tone="surface" poses={["point-down", "key"]} title={u.bands.realtorTitle} text={u.bands.realtorText} action={u.bands.realtorAction} />
+          <div className="grid gap-4">
+            <div data-reveal className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-[2rem] p-5 md:p-6">
+              <div>
+                <h2 className="type-subtitle">{u.bands.realtorTitle}</h2>
+                <p className="mt-1">{u.bands.realtorText}</p>
+              </div>
+              <Button asChild variant="pill-dark">
+                <Link to="/for-realtors">{u.bands.realtorAction}</Link>
+              </Button>
+            </div>
             <PhotoCredits />
           </div>
         </SectionShell>

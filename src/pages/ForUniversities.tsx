@@ -34,7 +34,6 @@ export default function ForUniversities() {
               <Tile key={g.want} span={i < 2 ? "lg:col-span-3" : "lg:col-span-2 md:last:col-span-2"} className={["bg-primary", "ground-lagoon", "bg-background", "bg-background", "ground-sun"][i]}>
                 <dt className="type-subtitle">{g.want}</dt>
                 <dd className="mt-2">{g.gets}</dd>
-                {i < 2 && <dd><PoseSwap rest={i === 0 ? "welcome" : "think"} active={i === 0 ? "celebrate" : "checklist"} size={240} className="ml-auto mt-4 h-32 w-32 3xl:h-44 3xl:w-44" /></dd>}
               </Tile>
             ))}
           </dl>

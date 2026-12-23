@@ -115,7 +115,6 @@ export default function LegalHelp() {
               <p className="text-ink-2">{t.lawyerText}</p>
               <Button variant="pill-dark" aria-expanded={asked} aria-controls="lawyer-answer" onClick={() => setAsked(true)}>{t.lawyerButton}</Button>
               <p id="lawyer-answer" role="status" className="font-semibold">{asked ? t.lawyerAnswer : ""}</p>
-              <PoseSwap rest="think" active="explain" size={240} className="mt-auto h-36 w-full" />
             </Tile>
           </div>
         </SectionShell>

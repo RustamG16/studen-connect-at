@@ -1,4 +1,4 @@
-import PoseSwap from "@/components/family/PoseSwap";
+import { Globe2 } from "lucide-react";
 import { sisterSite } from "@/data/family";
 import { common } from "@/i18n/en/common";
 import { cn } from "@/lib/utils";
@@ -9,12 +9,12 @@ import Tile from "./Tile";
 export default function FamilyCard({ span, className }: { span?: string; className?: string }) {
   return (
     <Tile span={span} className={cn("ground-sun items-start gap-4", className)}>
+      <Globe2 className="h-8 w-8 text-depth" aria-hidden />
       <h3 className="type-subtitle">{common.family.cardTitle}</h3>
       <p>{common.family.cardText}</p>
       <ExternalButton href={sisterSite.url} variant="pill-dark" className="h-auto min-h-11 whitespace-normal py-2 text-center">
         {common.family.cardButton}
       </ExternalButton>
-      <PoseSwap rest="suitcase" active="welcome" size={320} className="mx-auto mt-auto h-56 w-full 3xl:h-72" />
     </Tile>
   );
 }

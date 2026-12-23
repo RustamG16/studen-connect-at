@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import StatusNote from "@/components/family/StatusNote";
 import AuthFrame, { Field, SignedIn, emailOk, firstError } from "@/components/public/AuthFrame";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -47,7 +48,7 @@ export default function Signup() {
   };
 
   return (
-    <AuthFrame title={t.title} lead={t.lead} libi={t.libi} pose="suitcase" backdrop="old-town" status={byMode(t.notice)}>
+    <AuthFrame title={t.title} lead={t.lead} libi={t.libi} pose="suitcase" backdrop="old-town">
       {isAuthenticated && !busy ? (
         <SignedIn text={a.signedIn} action={a.goOn} to={returnTo} />
       ) : confirm ? (
@@ -58,6 +59,7 @@ export default function Signup() {
           <form onSubmit={submit} noValidate className="space-y-4">
             <Field id="name" error={errors.name} label={a.name} hint={a.nameHint} autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} />
             <Field id="email" error={errors.email} label={a.email} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            <StatusNote className="!rounded-2xl">{byMode(t.notice)}</StatusNote>
             <Field id="password" error={errors.password} label={a.password} type="password" autoComplete="new-password" required minLength={6} hint={t.passwordHint} value={password} onChange={(e) => setPassword(e.target.value)} />
             <p className="text-sm text-ink-2">{t.age}</p>
             <p role="alert" className="text-sm font-semibold text-destructive">{error}</p>

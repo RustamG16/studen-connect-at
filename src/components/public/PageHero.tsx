@@ -83,7 +83,7 @@ export default function PageHero({ title, lead, libi, actions, status, scene, lo
           {actions && <div data-hero-fade className="mt-6 flex flex-wrap items-center gap-3">{actions}</div>}
           {libi && (
             <div data-hero-fade className="mt-6">
-              <LibiLine>{libi}</LibiLine>
+              <LibiLine face={false}>{libi}</LibiLine>
             </div>
           )}
         </div>
