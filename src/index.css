@@ -137,6 +137,14 @@
 
   .surface-card { @apply rounded-2xl bg-card shadow-card; }
 
+  /* Solid tints for stacked section grounds (opaque, so the section below never shows through). */
+  .ground-sun { background-color: #fdefc6; }
+  .ground-lagoon { background-color: #d6f0f2; }
+
+  /* Libi clips are filmed on the canvas colour. Lifted to white and multiplied, that ground vanishes over a light
+     backdrop. No ancestor between the clip and its backdrop may create a stacking context (z-index, transform). */
+  .clip-cutout { mix-blend-mode: multiply; filter: brightness(1.05); }
+
   .bg-family-gradient { background-image: linear-gradient(145deg, hsl(195 45% 38%), hsl(185 78% 42%)); }
 
   /* Tactile edge: a darker lower lip that gives way on press. */

@@ -7,6 +7,8 @@ const tones = {
   surface: "bg-surface",
   accent: "bg-accent",
   warm: "bg-warm text-ink",
+  sun: "ground-sun text-ink",
+  lagoon: "ground-lagoon text-ink",
   depth: "on-dark bg-depth text-white [&_h1]:text-white [&_h2]:text-white [&_h3]:text-white",
 };
 
