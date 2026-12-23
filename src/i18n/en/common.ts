@@ -164,7 +164,7 @@ export const common = {
     "small-detached": "Detached building under 50 m²",
   },
   listingIssues: {
-    discrimination: "This wording shuts people out because of their origin, gender or family status. That is not allowed in a housing ad. Delete it and write about the flat, the costs and the date.",
+    discrimination: "This wording shuts people out because of their origin or skin colour, religion, gender, age, disability, sexual orientation or family status. That is not allowed in a housing ad. Delete it and write about the flat, the costs and the date.",
     gender: "This wording asks for one gender. A whole flat may not be advertised like that. A shared flat looking for a flatmate can be an exception, but this site cannot check it and does not publish it. Delete it and write about the flat, the costs and the date.",
     fee: "Students pay no commission, finder fee or reservation fee for flats advertised here. Delete it, or write \"no commission\".",
     energy: "Add HWB, EEB and the energy class from the certificate (older certificate: HWB and fGEE), or choose an exemption.",

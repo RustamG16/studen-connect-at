@@ -1,0 +1,52 @@
+// Wording check for flats and posts. No browser, no install: node qa-family/wording.test.mjs (Node 22.18 or newer).
+import { checkListingText } from "../src/data/listingCheck.ts";
+
+const BLOCK = [
+  "Nice room. No Muslims please.", "No Turks.", "Only Austrians", "keine Auslaender", "keine Ausländer", "no children",
+  "NO   MUSLIMS!!!", "No christians", "Jews not welcome", "not for Hindus", "Keine Muslime", "Nur Christen", "keine Juden",
+  "Muslims are not welcome", "Christian only", "no Turkish people", "Keine Türken", "keine Tuerken", "KEINE TURKEN",
+  "no Arabs or Africans", "No pets or children", "no Syrians, please", "Afghans need not apply", "No Roma.",
+  "Roma unerwünscht", "no gypsies", "keine arabischen Mieter", "Österreicher bevorzugt", "Oesterreicher bevorzugt",
+  "nur fuer Deutsche", "nur für Inländer", "Austrians preferred", "we prefer Germans", "EU citizens only",
+  "Not for foreigners", "We do not rent to refugees", "Ausländer zwecklos", "no people from Africa",
+  "keine Leute aus Syrien", "no black people", "Whites only", "keine Schwarzen", "no dark-skinned tenants",
+  "keine Behinderten", "no wheelchair users", "no disabled people", "no gays", "keine Schwulen", "LGBT not welcome",
+  "no old people", "no smokers, pets or children", "🏠 no Turks", "keine Senioren", "only under 30", "no couples", "no families", "keine Kinder", "Kinder unerwünscht",
+  "not suitable for children", "no single mothers", "perfect German", "German only", "Only Turkish.",
+];
+const GENDER = [
+  "women only", "Only girls", "female flatmate wanted", "no men", "nur Frauen", "nur für Studentinnen",
+  "keine Männer", "Males preferred", "Damen bevorzugt", "for women-only", "Studentin gesucht",
+];
+const PASS = [
+  "No smokers", "No pets", "Turkish restaurant next door", "Near the mosque and the church", "Students welcome",
+  "German-speaking landlord", "Suitable for a family", "Women's shelter 200 m away", "English and German spoken",
+  "We speak German only", "Only German speaking tenants", "Contract in German only", "No smoking, Turkish bakery downstairs",
+  "No lift, old building", "Only 5 minutes to the Jewish museum", "Not far from the Indian shop", "No blinds on the windows",
+  "Türkenstraße 5, 1090 Wien", "White walls only in the kitchen", "No children's playground nearby", "No disabled access",
+  "Not wheelchair accessible", "Only 450 € per month", "No commission", "Keine Haustiere", "Nur Nichtraucher",
+  "Kein Lift", "Quiet house with families and students", "Christian is our caretaker", "No deposit for students",
+  "Just renovated. Black kitchen, white bathroom.", "Muslims and Christians live in this house", "Only students",
+  "Only one room, students and couples welcome", "No pets and families are welcome",
+  "Not only students but also families live here", "No lift, students and couples welcome",
+  "Human rights office around the corner", "No parking. Arab and Italian food on the street.",
+];
+
+let failed = 0;
+const run = (label, list, ok) => {
+  let good = 0;
+  for (const text of list) {
+    const issues = checkListingText(text);
+    if (ok(issues)) good++;
+    else console.log(`FAIL ${label}: "${text}" -> ${JSON.stringify(issues)}`);
+  }
+  failed += list.length - good;
+  console.log(`${label}: ${good}/${list.length}`);
+};
+run("must block (discrimination)", BLOCK, (i) => i.some((x) => x.kind === "discrimination"));
+run("must block (gender)", GENDER, (i) => i.some((x) => x.kind === "gender"));
+run("must pass", PASS, (i) => i.length === 0);
+
+const quoted = checkListingText("Nice room. No  Muslims please.")[0]?.match;
+if (quoted !== "No  Muslims") { failed++; console.log(`FAIL quote: ${JSON.stringify(quoted)}`); }
+process.exit(failed ? 1 : 0);

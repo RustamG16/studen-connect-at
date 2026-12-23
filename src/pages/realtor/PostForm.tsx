@@ -9,7 +9,7 @@ import ExampleBadge from "@/components/cards/ExampleBadge";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { checkListingText } from "@/data/listingCheck";
+import { checkPostText } from "@/data/listingCheck";
 import { store } from "@/data/store";
 import type { Flat, Post } from "@/data/types";
 import { appText } from "@/i18n/en/app";
@@ -26,7 +26,7 @@ function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
   const [body, setBody] = useState(post?.body ?? "");
   const [flatIds, setFlatIds] = useState<string[]>(post?.flatIds ?? []);
   const [busy, setBusy] = useState(false);
-  const issues = checkListingText(`${title}\n${body}`);
+  const issues = checkPostText({ title, body, authorName: author });
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();

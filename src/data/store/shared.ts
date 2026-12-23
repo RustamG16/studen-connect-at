@@ -1,7 +1,7 @@
 /** Logic both adapters share. */
 import type { Flat, GroupView, Group, RoommateProfile } from "../types";
 import type { DeckFilters, FlatFilters } from "./api";
-import { checkListing, checkListingText, type ListingIssue } from "../listingCheck";
+import { checkListing, checkPostText, type ListingIssue } from "../listingCheck";
 import type { FlatInput, PostInput } from "../types";
 
 export const monthlyTotal = (flat: Pick<Flat, "rent" | "costs">) => flat.rent + flat.costs;
@@ -61,7 +61,7 @@ export function assertListing(flat: FlatInput) {
 }
 
 export function assertPost(post: PostInput) {
-  const issues = checkListingText(`${post.title}\n${post.body}`);
+  const issues = checkPostText(post);
   if (issues.length) throw new ListingError(issues);
 }
 

@@ -572,7 +572,7 @@ export const publicText = {
     rulesTitle: "Three rules for listings",
     rules: [
       { title: "No fees for students", text: "Do not ask students for commission, a finder fee or a reservation fee for flats you advertise here." },
-      { title: "Fair words", text: "Do not exclude people because of their origin, gender, family status or children. Do not write \"no foreigners\", \"women only\" or \"no children\"." },
+      { title: "Fair words", text: "Do not exclude people because of their origin, religion, gender, age, disability, sexual orientation or family status. Do not write \"no foreigners\", \"women only\" or \"no children\"." },
       { title: "Energy details", text: "Rental ads in Austria must show the energy values: HWB, EEB and energy class. For older valid certificates, HWB and fGEE are enough. There are only a few exceptions." },
     ],
     rulesCheck: "We check your text for some common problem words before it is saved. This is a simple check, not a legal review.",

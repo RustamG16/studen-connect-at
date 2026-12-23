@@ -93,7 +93,14 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     title: checkListingText(v.title),
     description: checkListingText(v.description),
     features: checkListingText(v.features),
+    district: checkListingText(v.district),
+    name: checkListingText(v.name),
+    company: checkListingText(v.company),
+    address: checkListingText(v.address),
+    registration: checkListingText(v.registration),
   };
+  const issuesAt = (key: keyof typeof wording) =>
+    wording[key].length ? <div id={`flat-${key}-issues`} className="mt-2"><ListingIssues issues={wording[key]} /></div> : null;
 
   /* Keys are in page order, so the first one with a message gets the focus. */
   const validate = (): Errors => {
@@ -125,7 +132,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
   const firstBad = (): string | undefined => {
     const found = validate();
     const energy = hasEnergyInfo(input()) ? undefined : v.hwb === "" ? "hwb" : v.eeb === "" ? "eeb" : "energyClass";
-    const order = ["title", "rent", "costs", "deposit", "size", "rooms", "availableFrom", "description", "features", "hwb", "eeb", "fgee", "energy", "name", "email", "address"];
+    const order = ["title", "district", "rent", "costs", "deposit", "size", "rooms", "availableFrom", "description", "features", "hwb", "eeb", "fgee", "energy", "name", "company", "email", "address", "registration"];
     for (const key of order) {
       if (key === "energy") {
         if (energy) return energy;
@@ -193,7 +200,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
             {CITIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </div>
-        <Field name="district" label={t.district} maxLength={60} {...bind("district")} />
+        <Field name="district" label={t.district} maxLength={60} {...bind("district")}>{issuesAt("district")}</Field>
         <Field name="rent" error={errors.rent} label={t.rent} required {...whole} min={1} {...bind("rent")} />
         <Field name="costs" error={errors.costs} label={t.costs} required {...whole} {...bind("costs")} />
         <Field name="deposit" error={errors.deposit} label={t.deposit} {...whole} {...bind("deposit")} />
@@ -269,12 +276,12 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
           <h2 className="type-subtitle">{t.trader}</h2>
           <p className="text-sm text-ink-2">{t.traderWhy}</p>
         </div>
-        <Field name="name" error={errors.name} label={t.name} required {...bind("name")} />
-        <Field name="company" label={t.company} {...bind("company")} />
+        <Field name="name" error={errors.name} label={t.name} required {...bind("name")}>{issuesAt("name")}</Field>
+        <Field name="company" label={t.company} {...bind("company")}>{issuesAt("company")}</Field>
         <Field name="email" error={errors.email} label={t.email} required type="email" {...bind("email")} />
         <Field name="phone" label={t.phone} type="tel" {...bind("phone")} />
-        <Field name="address" error={errors.address} label={t.address} required wide {...bind("address")} />
-        <Field name="registration" label={t.registration} wide {...bind("registration")} />
+        <Field name="address" error={errors.address} label={t.address} required wide {...bind("address")}>{issuesAt("address")}</Field>
+        <Field name="registration" label={t.registration} wide {...bind("registration")}>{issuesAt("registration")}</Field>
       </section>
       <p role="alert" className="text-sm font-semibold text-destructive">{tried && firstBad() ? t.fixMarked : ""}</p>
       <div className="flex gap-2">
