@@ -178,3 +178,15 @@ Test run: the hang is fixed. Cause as read from the evidence (exact stuck call n
 The 300 s goal is not met. Both runs shared the machine with other test browsers, so the true time on a free machine is unknown.
 
 Not verified: a fresh blind test of the wording check, the wording check on roommate profiles and groups (not covered), Supabase mode, a real phone, Safari, Firefox, a screen reader. No new blind review was run this round.
+
+## Round 3: search basics (23 Dec 2026)
+
+Local commits `987eed4`, `abdc2f9`, `ea34252`, `490f3f8`. Nothing pushed. Nothing visible changed on any page.
+
+- Each of the 13 public pages has its own description (130 to 142 characters, all different), canonical link, share-preview tags and breadcrumb label. Home: WebSite and Organization (name, address of the site, logo only). FAQ: 23 questions labelled as questions and answers.
+- `npm run build:site` writes a real HTML file per public page (about 17 s extra), so a direct link answers 200 and the text is readable without JavaScript. `sitemap.xml` (13 addresses), `robots.txt`, `llms.txt`.
+- Login, dashboard, realtor area, unknown addresses and the sample flat pages are marked "do not index". The sample flats must be opened again for search when real flats exist.
+- The live address is set in one file, `src/siteUrl.ts`.
+- Tests at stage end: 627 passed, 0 failed, 259 s (under the 5-minute goal for the first time).
+
+Not verified: real Google, Bing or an AI tool (site not published); the build on GitHub; on the github.io folder address crawlers do not read `robots.txt`, so the sitemap must be submitted by hand or the site needs its own domain; the small Libi beside the greeting on the home page may be missing without JavaScript. Still missing from the eight areas: visitor counter, record of requests (both need the owner's decisions), social and ads (after launch).
