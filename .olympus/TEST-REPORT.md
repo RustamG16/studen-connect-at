@@ -458,3 +458,56 @@ with the neutral text blocked both "accepts" checks failed.
 - The "reason is on screen" and "quotes the phrase" assertions were not each broken on their own.
 - The 600 s / 900 s stops, the stall retry and per-check limits were not triggered in this run.
 - Supabase mode, a real screen reader, a second full run.
+
+## Round 3: search basics (23 Dec 2026)
+
+Checked on `npm run build:site` output, served from this machine the way GitHub Pages serves it, read with plain `fetch`.
+Every public route: status 200, one title, one description (all 13 differ), canonical equal to the sitemap address,
+all JSON-LD parses, one h1 in the HTML, no inline `opacity: 0`.
+
+| Route | Desc. length | JSON-LD | Text characters |
+|---|---|---|---|
+| / | 132 | WebSite, Organization | 3394 |
+| /services | 142 | BreadcrumbList | 9209 |
+| /bonuses | 138 | BreadcrumbList | 11925 |
+| /flats | 141 | BreadcrumbList | 4512 |
+| /feed | 140 | BreadcrumbList | 3068 |
+| /roommates | 135 | BreadcrumbList | 2008 |
+| /for-realtors | 132 | BreadcrumbList | 4614 |
+| /for-universities | 136 | BreadcrumbList | 2578 |
+| /legal-help | 138 | BreadcrumbList | 7673 |
+| /how-it-works | 130 | BreadcrumbList | 2407 |
+| /faq | 138 | FAQPage, BreadcrumbList | 7010 |
+| /contact | 137 | BreadcrumbList | 1375 |
+| /legal | 139 | BreadcrumbList | 2814 |
+
+Text characters count the whole body, including closed blocks and phone-only or desktop-only copies.
+Sample flat pages answer 200 with `noindex` and are not in the sitemap. Login, signup, password, dashboard, realtor
+and unknown addresses answer 404 with `noindex`. `sitemap.xml` lists exactly the 13 routes, `robots.txt` points to it,
+`llms.txt` exists. No Offer, Product, Review, rating, address or telephone markup.
+
+In a browser (three prerendered pages): no console error or warning, the snapshot was never visible, the City filter on
+/flats went from 12 to 4 flats, and title, description, canonical and JSON-LD followed in-app navigation.
+
+Fixed in this round: canonical without the trailing slash, sample flats indexable, no `noindex` on the 404 page,
+address also written in `vite.config.ts` and `robots.txt`.
+
+`npm run lint`: 0 errors, 12 warnings. `node qa-family/all.mjs` (dev server), once:
+
+| Script | Passed | Failed | Seconds |
+|---|---|---|---|
+| wording.test | 153 | 0 | 1 |
+| a11y | 34 | 0 | 37 |
+| journeys | 102 | 0 | 121 |
+| sweep | 152 | 0 | 204 |
+| buttons | 186 | 0 | 222 |
+| Total | 627 | 0 | 259 |
+
+**Not verified**
+
+- Nothing was tested against real Google, Bing or an AI tool: the site is not published. No rich-result test.
+- The CI run and the real GitHub Pages server.
+- While the site sits in a folder of github.io, crawlers do not read its `robots.txt`: submit the sitemap by hand.
+- The qa-family scripts run on the dev server, not on the built pages.
+- Without JavaScript the small mascot beside "Hi, I am Libi" was reported missing; not looked at again.
+- A build with Supabase keys, and a real screen reader.
