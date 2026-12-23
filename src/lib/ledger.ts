@@ -1,132 +1,104 @@
-import { useLayoutEffect, useState } from "react";
-import { bonuses, type Bonus, type Fact } from "@/data/bonuses";
-import { storagePersists } from "@/lib/storageGuard";
+/** The bonus checker's answers. Private by construction: they stay in this browser. */
+import { useEffect, useState } from "react";
+import { bonuses, type CheckerAnswers, type Result, type Bonus } from "@/data/bonuses";
 
-/** The personal ledger (DESIGN.md, Gamification). Private by construction: nothing here ever leaves the browser. */
-export const FACTS: { id: Fact; label: string }[] = [
-  { id: "under24", label: "I'm under 24" },
-  { id: "away", label: "I live away from my parents" },
-  { id: "uniWien", label: "I study at Uni Wien" },
-  { id: "need", label: "I have financial need" },
+export interface Question<K extends keyof CheckerAnswers = keyof CheckerAnswers> {
+  id: K;
+  label: string;
+  options: { value: CheckerAnswers[K]; label: string }[];
+}
+
+export const QUESTIONS: Question[] = [
+  {
+    id: "status",
+    label: "Your citizenship or permit",
+    options: [
+      { value: "austrian", label: "Austrian citizen" },
+      { value: "eu", label: "EU or EEA citizen" },
+      { value: "longterm", label: "Third country, Daueraufenthalt-EU" },
+      { value: "student-permit", label: "Third country, student permit" },
+      { value: "other", label: "Something else" },
+    ],
+  },
+  {
+    id: "years",
+    label: "Years living in Austria",
+    options: [
+      { value: "under1", label: "Under 1" },
+      { value: "1to5", label: "1 to 5" },
+      { value: "over5", label: "More than 5" },
+    ],
+  },
+  {
+    id: "age",
+    label: "Your age",
+    options: [
+      { value: "under24", label: "Under 24" },
+      { value: "24to25", label: "24 or 25" },
+      { value: "26plus", label: "26 or older" },
+    ],
+  },
+  {
+    id: "city",
+    label: "Where you live",
+    options: [
+      { value: "klagenfurt", label: "Klagenfurt" },
+      { value: "graz", label: "Graz" },
+      { value: "vienna", label: "Vienna" },
+      { value: "linz", label: "Linz" },
+      { value: "other", label: "Elsewhere" },
+    ],
+  },
+  {
+    id: "university",
+    label: "Your university",
+    options: [
+      { value: "aau", label: "University of Klagenfurt" },
+      { value: "uniwien", label: "University of Vienna" },
+      { value: "other", label: "Another one" },
+    ],
+  },
 ];
 
-const KEY = "c4s.ledger.v1";
-const STILL_KEY = "c4s.ledger.still";
+const KEY = "c4s.v2.checker";
 
-// The session's copy, so routes agree when storage is blocked or full. No cross-tab sync, on purpose.
-let session: Fact[] | null = null;
-let still: boolean | null = null;
-let stored = storagePersists;
-
-/** Malformed or old values read as empty; the next change overwrites them. */
-function parse(raw: string | null): Fact[] {
-  if (!raw) return [];
+export function readAnswers(): Partial<CheckerAnswers> {
   try {
-    const value = JSON.parse(raw);
-    const known = FACTS.map((fact) => fact.id as string);
-    if (value?.v === 1 && Array.isArray(value.facts) && value.facts.every((fact: string) => known.includes(fact))) {
-      return Array.from(new Set(value.facts as Fact[]));
+    const value = JSON.parse(window.localStorage.getItem(KEY) ?? "{}");
+    const out: Record<string, string> = {};
+    for (const q of QUESTIONS) {
+      if (q.options.some((o) => o.value === value?.[q.id])) out[q.id] = value[q.id];
     }
+    return out as Partial<CheckerAnswers>;
   } catch {
-    // Falls through to empty.
+    return {};
   }
-  return [];
 }
 
-function readFacts(): Fact[] {
-  if (session) return session;
+function writeAnswers(answers: Partial<CheckerAnswers>) {
   try {
-    session = parse(window.localStorage.getItem(KEY));
+    window.localStorage.setItem(KEY, JSON.stringify(answers));
   } catch {
-    stored = false;
-    session = [];
-  }
-  return session;
-}
-
-function writeFacts(facts: Fact[]) {
-  session = facts;
-  try {
-    if (facts.length) window.localStorage.setItem(KEY, JSON.stringify({ v: 1, facts }));
-    else window.localStorage.removeItem(KEY);
-    stored = storagePersists;
-  } catch {
-    stored = false;
+    // Holds for this page view.
   }
 }
 
-const stillListeners = new Set<() => void>();
-
-/** The "Turn animations off" setting: read by the ledger and by every clip, so they share one answer. */
-export function readStill(): boolean {
-  if (still !== null) return still;
-  try {
-    still = window.localStorage.getItem(STILL_KEY) === "1";
-  } catch {
-    still = false;
-  }
-  return still;
-}
-
-export function subscribeStill(listener: () => void): () => void {
-  stillListeners.add(listener);
-  return () => stillListeners.delete(listener);
-}
-
-export function writeStill(next: boolean) {
-  still = next;
-  try {
-    if (next) window.localStorage.setItem(STILL_KEY, "1");
-    else window.localStorage.removeItem(STILL_KEY);
-  } catch {
-    // Holds for the session.
-  }
-  stillListeners.forEach((listener) => listener());
-}
-
-/** Rows in the order they were written, so a new line never moves the ones above it. Leistungsstipendium has no fact. */
-export function writtenRows(facts: Fact[]): Bonus[] {
-  return Array.from(new Set(facts.flatMap((fact) => bonuses.filter((bonus) => bonus.facts.includes(fact)))));
+export function evaluate(answers: CheckerAnswers): { bonus: Bonus; result: Result }[] {
+  const order = { open: 0, maybe: 1, closed: 2 };
+  return bonuses
+    .map((bonus) => ({ bonus, result: bonus.check(answers) }))
+    .sort((a, b) => order[a.result.status] - order[b.result.status]);
 }
 
 export function useLedger() {
-  // Empty on the first render; storage is read after mount, before paint.
-  const [facts, setFacts] = useState<Fact[]>([]);
-  const [isStill, setIsStill] = useState(false);
-  const [saved, setSaved] = useState(true);
-  // Motion belongs to the visitor's own ticks. A restored ledger is simply there.
-  const [ticked, setTicked] = useState(false);
-
-  useLayoutEffect(() => {
-    setFacts(readFacts());
-    setIsStill(readStill());
-    setSaved(stored);
-    return subscribeStill(() => setIsStill(readStill()));
-  }, []);
-
-  const commit = (next: Fact[]) => {
-    writeFacts(next);
-    setFacts(next);
-    setSaved(stored);
-    setTicked(true);
-  };
-
-  const rows = writtenRows(facts);
-
+  const [answers, setAnswers] = useState<Partial<CheckerAnswers>>(readAnswers);
+  useEffect(() => writeAnswers(answers), [answers]);
+  const complete = QUESTIONS.every((q) => answers[q.id]);
   return {
-    facts,
-    rows,
-    total: rows.reduce((sum, bonus) => sum + bonus.maxAmount, 0),
-    saved,
-    still: isStill,
-    live: ticked && !isStill,
-    toggle: (fact: Fact) => commit(facts.includes(fact) ? facts.filter((f) => f !== fact) : [...facts, fact]),
-    clear: () => {
-      commit([]);
-      writeStill(false);
-      setIsStill(false);
-    },
+    answers,
+    complete,
+    answer: <K extends keyof CheckerAnswers>(id: K, value: CheckerAnswers[K]) => setAnswers((a) => ({ ...a, [id]: value })),
+    clear: () => setAnswers({}),
+    results: complete ? evaluate(answers as CheckerAnswers) : [],
   };
 }
-
-export type Ledger = ReturnType<typeof useLedger>;

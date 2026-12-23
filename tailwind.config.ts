@@ -1,104 +1,69 @@
 import type { Config } from "tailwindcss";
 import tailwindcssAnimate from "tailwindcss-animate";
 
+const hsl = (name: string) => `hsl(var(--${name}) / <alpha-value>)`;
+const font = ['"Plus Jakarta Sans"', "system-ui", "sans-serif"];
+
 export default {
   darkMode: ["class"],
-  content: ["./pages/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}", "./src/**/*.{ts,tsx}"],
-  prefix: "",
-  // hover: variants only apply where hover exists, so a tap on a phone never leaves a sticky hover state behind.
+  content: ["./src/**/*.{ts,tsx}"],
   future: { hoverOnlyWhenSupported: true },
   theme: {
-    container: {
-      center: true,
-      padding: "1.5rem",
-      screens: {
-        "2xl": "1280px",
-      },
-    },
+    container: { center: true, padding: "1.5rem", screens: { "2xl": "1200px" } },
     extend: {
-      fontFamily: {
-        sans: ['"Plus Jakarta Sans"', '"Jakarta Fallback"', "system-ui", "sans-serif"],
-        body: ['"Plus Jakarta Sans"', '"Jakarta Fallback"', "system-ui", "sans-serif"],
-        heading: ['"Plus Jakarta Sans"', '"Jakarta Fallback"', "system-ui", "sans-serif"],
-        serif: ['"Instrument Serif"', '"Serif Fallback"', "Georgia", "serif"],
-      },
+      fontFamily: { sans: font, display: font },
       colors: {
-        border: "hsl(var(--border))",
-        input: "hsl(var(--input))",
-        ring: "hsl(var(--ring))",
-        background: "hsl(var(--background))",
-        foreground: "hsl(var(--foreground))",
-        primary: {
-          DEFAULT: "hsl(var(--primary))",
-          foreground: "hsl(var(--primary-foreground))",
-        },
-        secondary: {
-          DEFAULT: "hsl(var(--secondary))",
-          foreground: "hsl(var(--secondary-foreground))",
-        },
-        destructive: {
-          DEFAULT: "hsl(var(--destructive))",
-          foreground: "hsl(var(--destructive-foreground))",
-        },
-        muted: {
-          DEFAULT: "hsl(var(--muted))",
-          foreground: "hsl(var(--muted-foreground))",
-        },
-        accent: {
-          DEFAULT: "hsl(var(--accent))",
-          foreground: "hsl(var(--accent-foreground))",
-        },
-        popover: {
-          DEFAULT: "hsl(var(--popover))",
-          foreground: "hsl(var(--popover-foreground))",
-        },
-        card: {
-          DEFAULT: "hsl(var(--card))",
-          foreground: "hsl(var(--card-foreground))",
-        },
-        canvas: "hsl(var(--canvas))",
-        surface: "hsl(var(--surface))",
-        ink: { DEFAULT: "hsl(var(--ink))", 2: "hsl(var(--ink-2))" },
-        line: { DEFAULT: "hsl(var(--line))", deep: "hsl(var(--line-deep))" },
-        "primary-text": "hsl(var(--primary-text))",
-        depth: "hsl(var(--depth))",
-        deep: "hsl(var(--deep))",
-        "on-deep-muted": "hsl(var(--on-deep-muted))",
-        warm: { DEFAULT: "hsl(var(--warm))", ink: "hsl(var(--warm-ink))" },
-        mint: "hsl(var(--mint))",
+        border: hsl("border"),
+        input: hsl("input"),
+        ring: hsl("ring"),
+        background: hsl("background"),
+        foreground: hsl("foreground"),
+        primary: { DEFAULT: hsl("primary"), foreground: hsl("primary-foreground"), text: hsl("primary-text") },
+        secondary: { DEFAULT: hsl("secondary"), foreground: hsl("secondary-foreground") },
+        destructive: { DEFAULT: hsl("destructive"), foreground: hsl("destructive-foreground") },
+        muted: { DEFAULT: hsl("muted"), foreground: hsl("muted-foreground") },
+        accent: { DEFAULT: hsl("accent"), foreground: hsl("accent-foreground") },
+        popover: { DEFAULT: hsl("popover"), foreground: hsl("popover-foreground") },
+        card: { DEFAULT: hsl("card"), foreground: hsl("card-foreground") },
+        canvas: hsl("canvas"),
+        surface: hsl("surface"),
+        ink: { DEFAULT: hsl("ink"), 2: hsl("ink-2") },
+        line: hsl("line"),
+        depth: hsl("depth"),
+        warm: hsl("warm"),
         sidebar: {
-          DEFAULT: "hsl(var(--sidebar-background))",
-          foreground: "hsl(var(--sidebar-foreground))",
-          primary: "hsl(var(--sidebar-primary))",
-          "primary-foreground": "hsl(var(--sidebar-primary-foreground))",
-          accent: "hsl(var(--sidebar-accent))",
-          "accent-foreground": "hsl(var(--sidebar-accent-foreground))",
-          border: "hsl(var(--sidebar-border))",
-          ring: "hsl(var(--sidebar-ring))",
+          DEFAULT: hsl("sidebar-background"),
+          foreground: hsl("sidebar-foreground"),
+          primary: hsl("sidebar-primary"),
+          "primary-foreground": hsl("sidebar-primary-foreground"),
+          accent: hsl("sidebar-accent"),
+          "accent-foreground": hsl("sidebar-accent-foreground"),
+          border: hsl("sidebar-border"),
+          ring: hsl("sidebar-ring"),
         },
       },
       borderRadius: {
-        lg: "var(--radius)",
-        md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-        xl: "calc(var(--radius) + 4px)",
-        "2xl": "calc(var(--radius) + 8px)",
+        md: "calc(var(--radius) - 2px)",
+        lg: "var(--radius)",
+        xl: "1rem",
+        "2xl": "1.25rem",
+        "3xl": "1.5rem",
+        "4xl": "2rem",
+        pill: "9999px",
       },
-      // `ease-out` is the site token (DESIGN.md, Motion), not Tailwind's stock curve.
-      transitionTimingFunction: { out: "var(--ease-out)" },
+      boxShadow: {
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
+        button: "var(--shadow-button)",
+      },
       keyframes: {
-        "accordion-down": {
-          from: { height: "0" },
-          to: { height: "var(--radix-accordion-content-height)" },
-        },
-        "accordion-up": {
-          from: { height: "var(--radix-accordion-content-height)" },
-          to: { height: "0" },
-        },
+        "accordion-down": { from: { height: "0" }, to: { height: "var(--radix-accordion-content-height)" } },
+        "accordion-up": { from: { height: "var(--radix-accordion-content-height)" }, to: { height: "0" } },
       },
       animation: {
-        "accordion-down": "accordion-down 200ms var(--ease-out)",
-        "accordion-up": "accordion-up 200ms var(--ease-out)",
+        "accordion-down": "accordion-down 200ms cubic-bezier(.22,1,.36,1)",
+        "accordion-up": "accordion-up 200ms cubic-bezier(.22,1,.36,1)",
       },
     },
   },

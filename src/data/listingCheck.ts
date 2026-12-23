@@ -1,0 +1,28 @@
+import type { FlatInput } from "./types";
+
+export type ListingIssue = { kind: "discrimination" | "fee"; match: string } | { kind: "energy" };
+
+/* Wording examples from FACTS.md (equal treatment law and commission ban). A screen, not a legal check. */
+const DISCRIMINATION = /\b(no foreigners|foreigners not|austrians only|only austrians|perfect german|native germans?|women only|only women|men only|only men|female only|male only|no children|no kids|keine ausländer|nur österreicher|nur frauen|nur männer|keine kinder)\b/i;
+const FEE = /\b(finder'?s? fee|reservation fee|commission|provision|ablöse|unlock fee|booking fee)\b/i;
+
+export function checkListingText(text: string): ListingIssue[] {
+  const issues: ListingIssue[] = [];
+  const discrimination = text.match(DISCRIMINATION);
+  if (discrimination) issues.push({ kind: "discrimination", match: discrimination[0] });
+  // "no commission" / "commission-free" is allowed wording.
+  const fee = text.replace(/\b(no|without)\s+(commission|provision)\b|commission[- ]free|provisionsfrei/gi, "").match(FEE);
+  if (fee) issues.push({ kind: "fee", match: fee[0] });
+  return issues;
+}
+
+export function hasEnergyInfo(flat: Pick<FlatInput, "hwb" | "fgee" | "energyClass" | "energyExemption">): boolean {
+  if (flat.energyExemption) return true;
+  return flat.hwb != null && (flat.fgee != null || !!flat.energyClass);
+}
+
+export function checkListing(flat: FlatInput): ListingIssue[] {
+  const issues = checkListingText([flat.title, flat.description, ...flat.features].join(" \n "));
+  if (!hasEnergyInfo(flat)) issues.push({ kind: "energy" });
+  return issues;
+}

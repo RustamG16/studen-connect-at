@@ -2,15 +2,7 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-/**
- * Lenis + ScrollTrigger, ported from Education4Students (3a08f08) and fixed per 06-build-plan.md:
- * no scrollerProxy and no ScrollTrigger.defaults (Lenis's README integrates without them), the
- * `load` listener is removed with the function that was added, and ScrollTrigger refreshes after
- * `document.fonts.ready`.
- *
- * This file imports GSAP at the top: only the home motion chunk may import it.
- * Lenis stays off on coarse pointers (it never takes touch: syncTouch is false) and on reduced motion.
- */
+/** Lenis + ScrollTrigger (public pages; PageShell starts it). Lenis stays off on touch and reduced motion. */
 gsap.registerPlugin(ScrollTrigger);
 
 let lenisInstance: Lenis | null = null;
