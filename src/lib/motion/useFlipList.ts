@@ -17,7 +17,8 @@ export function useFlipList<T extends HTMLElement = HTMLDivElement>(deps: Depend
     /* An item still waiting for its scroll reveal is shown first: the glide would carry its opacity 0 along. */
     items.forEach((el) => {
       if (el.style.opacity === "") return;
-      gsap.killTweensOf(el, "opacity,y");
+      /* Finish the reveal, do not only kill it: a survivor made the glide restore a half-faded opacity. */
+      gsap.getTweensOf(el).forEach((tween) => tween.progress(1).kill());
       gsap.set(el, { clearProps: "opacity,transform" });
     });
     state.current = Flip.getState(items);

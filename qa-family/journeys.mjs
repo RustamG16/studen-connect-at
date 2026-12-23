@@ -1,4 +1,4 @@
-// Two journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the four journeys run side by side.
+// Student, realtor and flats-filter journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the six journeys run side by side.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import * as L from "./lib.mjs";
@@ -33,6 +33,44 @@ async function walk(name, viewport, steps) {
 }
 
 const main = (p) => p.locator("main, #main").first();
+
+/* Regression: after a filter or sort, result cards once stayed at opacity 0 (scroll reveal with stale positions). */
+const badCards = (p, onScreenOnly) => p.evaluate((onScreenOnly) => [...document.querySelectorAll("main [data-flip-id]")].flatMap((card) => {
+  const box = card.getBoundingClientRect();
+  if (onScreenOnly && (box.bottom <= 0 || box.top >= innerHeight)) return [];
+  let opacity = 1, hidden = false;
+  for (let el = card; el; el = el.parentElement) {
+    const style = getComputedStyle(el);
+    opacity *= +style.opacity;
+    hidden ||= style.display === "none" || style.visibility === "hidden";
+  }
+  return opacity < 0.999 || hidden || box.width < 1 || box.height < 1 ? [`${card.dataset.flipId} opacity ${opacity.toFixed(2)} box ${Math.round(box.width)}x${Math.round(box.height)}`] : [];
+}), onScreenOnly);
+/* First what is on screen without touching the scroll position, then every card once it has been scrolled to. */
+async function cardsShown(p, { empty = false } = {}) {
+  await p.waitForTimeout(2000);
+  const count = await p.locator("main [data-flip-id]").count();
+  if (empty ? count : !count) throw new Error(`${count} result cards, expected ${empty ? "none" : "some"}`);
+  const fail = (bad, when) => { if (bad.length) throw new Error(`${when}: ${bad.length} of ${count} cards not visible: ${bad[0]}`); };
+  fail(await badCards(p, true), "on screen after 2 s");
+  for (const card of await p.locator("main [data-flip-id]").all()) { await card.scrollIntoViewIfNeeded(); await p.waitForTimeout(100); }
+  await p.waitForTimeout(800);
+  fail(await badCards(p, false), "after scrolling to each");
+  await p.evaluate(() => scrollTo(0, 0));
+}
+/* Phone: chips behind the Filters button. Wider: selects. */
+async function pickCity(p, city) {
+  if (p.viewportSize().width >= 768) return main(p).getByRole("combobox", { name: /^city/i }).selectOption(city);
+  const chip = main(p).getByRole("group", { name: /^city$/i }).getByRole("button", { name: city });
+  if (!(await chip.isVisible())) await click(p, /^filters/i, main(p), ["button"]);
+  await chip.click();
+}
+async function pickSort(p, value) {
+  const sort = main(p).getByRole("combobox", { name: /^sort/i });
+  if (!(await sort.isVisible())) await click(p, /^filters/i, main(p), ["button"]);
+  await sort.selectOption(value);
+}
+const search = (p, text) => main(p).getByRole("searchbox").fill(text);
 for (const viewport of [L.DESKTOP, L.PHONE]) {
   const w = viewport.width;
   journey(`student-${w}`, viewport, [
@@ -100,6 +138,23 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
       await expectPath(p, /^\/flats\/[^/?]+/);
       await expectText(p, d.flat);
     }],
+  ]);
+  /* Every step loads the page anew and does not scroll before the change: a card that was once scrolled into view
+     stays visible, which would hide the bug. */
+  const change = (from, act, options) => async (p) => {
+    await go(p, from);
+    await act(p);
+    await cardsShown(p, options);
+  };
+  journey(`flats-filters-${w}`, viewport, [
+    ["cards on load", change("/flats", async () => {})],
+    ["filter by city", change("/flats", async (p) => { await pickCity(p, "Graz"); await expectPath(p, /city=Graz/); })],
+    ["change sort", change("/flats", async (p) => { await pickSort(p, "rent-asc"); await expectPath(p, /sort=rent-asc/); })],
+    ["clear filters", change("/flats?city=Graz", (p) => click(p, /^clear filters/i, main(p), ["button"]))],
+    ["type a search", change("/flats", async (p) => { await search(p, "Graz"); await expectPath(p, /q=Graz/); })],
+    ["sort the search", change("/flats?q=a", (p) => pickSort(p, "rent-desc"))],
+    ["search with no result", change("/flats", (p) => search(p, "zzzz"), { empty: true })],
+    ["clear the search", change("/flats?q=zzzz", (p) => search(p, ""))],
   ]);
 }
 await L.pool(journeys);
