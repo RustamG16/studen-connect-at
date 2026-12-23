@@ -1,5 +1,5 @@
 // Every route at four sizes: screenshot plus layout, console, upload, claim-text and reduced-motion checks.
-// node qa-family/sweep.mjs [baseURL]
+// node qa-family/sweep.mjs [baseURL] [--route=] [--size=]
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import * as L from "./lib.mjs";
@@ -16,7 +16,7 @@ const failures = [];
 const fail = (size, route, reason) => { failures.push({ size, route, reason: reason.slice(0, 120) }); console.log(`FAIL ${size} ${route} - ${reason}`); };
 
 /** A signed-in state that owns one flat and one post, so the edit routes exist. */
-async function seeded(viewport) {
+async function seeded(browser, viewport) {
   const { context, page } = await L.open(browser, viewport);
   const ids = {};
   let state;
@@ -61,71 +61,99 @@ async function check(page, errors, size, route, name) {
   for (const e of errors.splice(0)) fail(size, route, `console: ${e.text}`);
 }
 
-// One browser per size: in a single long-lived one the renderer ran out of memory at the last size.
-for (const [width, height] of SIZES.filter(([w]) => !process.env.QA_WIDTH || `${w}` === process.env.QA_WIDTH)) {
-  await browser?.close();
-  browser = await L.launch();
-  const viewport = { width, height };
-  const size = `${width}x${height}`;
-  const { state, ids } = await seeded(viewport);
-  for (const [routes, st] of [[PUBLIC, undefined], [PRIVATE, state]]) {
-    if (routes === PRIVATE && !st) continue;
-    const errors = [];
-    const { context, page } = await L.open(browser, viewport, { state: st, errors });
-    for (let route of routes) {
-      const name = route.replace(/^\//, "").replace(/[/:]+/g, "_") || "home";
-      if (route.includes(":id")) {
-        const real = ids[route.split("/")[2]];
-        if (!real) { fail(size, route, "no own item to edit"); continue; }
-        route = real;
-      }
-      try {
-        await go(page, route);
-        if (L.pathOf(page) !== route) fail(size, route, `landed on ${L.rel(page)}`);
-        await check(page, errors, size, route, name);
-        console.log(`done ${size} ${route}`);
-      } catch (e) {
-        fail(size, route, e.message.split("\n")[0]);
-      }
-    }
-    // profile wizard: only the first (photo) step may hold a file input
-    if (routes === PRIVATE) {
-      try {
-        await go(page, "/dashboard/roommates/profile");
-        await L.createProfile(page, async (i) => {
-          if (i > 1 && (await page.locator("main input[type=file]").count())) fail(size, "/dashboard/roommates/profile", `file input on step ${i}`);
-        });
-      } catch (e) {
-        fail(size, "/dashboard/roommates/profile", e.message.split("\n")[0]);
-      }
-    }
-    await context.close();
-  }
+const wanted = (route) => L.wantRoute(route);
+const WIZARD = "/dashboard/roommates/profile";
+let passed = 0;
 
-  // loader: moving normally, still with reduced motion
-  for (const reducedMotion of ["reduce", "no-preference"]) {
-    const { context, page } = await L.open(browser, viewport, { reducedMotion });
-    await page.goto(L.BASE + "/", { waitUntil: "commit" });
-    const art = page.getByRole("status", { name: /loading/i }).locator("svg").first();
-    if (!(await has(art, 5000))) fail(size, "/", `loader not found (${reducedMotion})`);
-    else {
-      try {
-        await page.waitForTimeout(150);
-        const a = await art.innerHTML();
-        await page.waitForTimeout(400);
-        const b = await art.innerHTML();
-        if (reducedMotion === "reduce" && a !== b) fail(size, "/", "loader moves with prefers-reduced-motion");
-        if (reducedMotion === "no-preference" && a === b) fail(size, "/", "loader does not move without reduced motion");
-        if (reducedMotion === "reduce") await page.screenshot({ path: path.join(L.SHOTS, `sweep-${size}-loader-still.png`) });
-        await settle(page);
-      } catch (e) {
-        fail(size, "/", `loader check: ${e.message.split("\n")[0]}`);
-      }
-    }
-    await context.close();
+async function visit(browser, viewport, size, route, state, ids) {
+  const name = route.replace(/^\//, "").replace(/[/:]+/g, "_") || "home";
+  let target = route;
+  if (route.includes(":id")) {
+    target = ids[route.split("/")[2]];
+    if (!target) return fail(size, route, "no own item to edit");
   }
+  const errors = [];
+  const { context, page } = await L.open(browser, viewport, { state, errors });
+  const before = failures.length;
+  try {
+    await go(page, target);
+    if (L.pathOf(page) !== target) fail(size, target, `landed on ${L.rel(page)}`);
+    await check(page, errors, size, target, name);
+  } catch (e) {
+    fail(size, target, e.message.split("\n")[0]);
+  }
+  await context.close();
+  if (!failures.slice(before).some((f) => f.size === size)) passed++;
+  console.log(`done ${size} ${target}`);
 }
-await browser.close();
-console.log(`\n${failures.length} failures; screenshots in ${L.SHOTS}`);
+
+/* Profile wizard: only the first (photo) step may hold a file input. */
+async function wizard(browser, viewport, size, state) {
+  const { context, page } = await L.open(browser, viewport, { state });
+  let bad = false;
+  try {
+    await go(page, WIZARD);
+    await L.createProfile(page, async (i) => {
+      if (i > 1 && (await page.locator("main input[type=file]").count())) { bad = true; fail(size, WIZARD, `file input on step ${i}`); }
+    });
+    if (!bad) passed++;
+  } catch (e) {
+    fail(size, WIZARD, e.message.split("\n")[0]);
+  }
+  await context.close();
+}
+
+/* The brand loader: shows the name, moves normally, stands still with reduced motion, then goes away. */
+async function loader(browser, viewport, size, reducedMotion) {
+  const { context, page } = await L.open(browser, viewport, { reducedMotion, loader: true });
+  try {
+    /* In this test only, the loader's 1.4 s timer is stretched, so a busy machine cannot miss it. */
+    await context.addInitScript(() => {
+      const later = window.setTimeout.bind(window);
+      window.setTimeout = (fn, ms, ...rest) => later(fn, ms === 1400 ? 6000 : ms, ...rest);
+    });
+    await page.goto(L.BASE + "/", { waitUntil: "commit" });
+    const status = page.getByRole("status", { name: /loading/i });
+    const art = status.locator("svg").first();
+    if (!(await has(art, 8000))) throw new Error(`loader not found (${reducedMotion})`);
+    if (!/Care4Students/.test(await status.innerText())) throw new Error("loader does not show the name Care4Students");
+    await page.waitForTimeout(150);
+    const a = await art.innerHTML();
+    /* Still: unchanged after a while. Moving: changes within a few seconds. */
+    if (reducedMotion === "reduce") await page.waitForTimeout(600);
+    else await L.until(async () => (await art.innerHTML()) !== a, 3000);
+    const b = await art.innerHTML();
+    if (reducedMotion === "reduce" && a !== b) throw new Error("loader moves with prefers-reduced-motion");
+    if (reducedMotion === "no-preference" && a === b) throw new Error("loader does not move without reduced motion");
+    if (reducedMotion === "reduce") await page.screenshot({ path: path.join(L.SHOTS, `sweep-${size}-loader-still.png`) });
+    await status.waitFor({ state: "hidden", timeout: 15000 });
+    await settle(page);
+    passed++;
+  } catch (e) {
+    fail(size, "/", `loader check: ${e.message.split("\n")[0]}`);
+  }
+  await context.close();
+}
+
+/* One browser per size: a single long-lived one ran out of memory at the last size. */
+const sizes = SIZES.map(([width, height]) => ({ width, height })).filter(L.wantSize);
+const publicRoutes = PUBLIC.filter(wanted);
+const privateRoutes = PRIVATE.filter(wanted);
+const browsers = await Promise.all(sizes.map(() => L.launch()));
+/* The loader lasts 1.4 s, so its test runs first, before the machine is busy. */
+if (wanted("/")) for (const [i, v] of sizes.entries()) for (const motion of ["reduce", "no-preference"]) await loader(browsers[i], v, `${v.width}x${v.height}`, motion);
+const seeds = [];
+if (privateRoutes.length) await L.pool(sizes.map((v, i) => async () => { seeds[i] = await seeded(browsers[i], v); }));
+await L.pool(sizes.flatMap((v, i) => {
+  const size = `${v.width}x${v.height}`;
+  const { state, ids } = seeds[i] ?? {};
+  return [
+    ...publicRoutes.map((route) => () => visit(browsers[i], v, size, route, undefined, {})),
+    ...(state ? privateRoutes.map((route) => () => visit(browsers[i], v, size, route, state, ids)) : []),
+    ...(state && wanted(WIZARD) ? [() => wizard(browsers[i], v, size, state)] : []),
+  ];
+}));
+await Promise.all(browsers.map((b) => b.close()));
+console.log(`\n${passed} passed, ${failures.length} failures; screenshots in ${L.SHOTS}`);
 if (failures.length) console.table(failures);
-process.exit(failures.length ? 1 : 0);
+L.finish(passed, failures.length);

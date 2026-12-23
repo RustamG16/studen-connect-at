@@ -1,9 +1,43 @@
-// Shared helpers for buttons.mjs, journeys.mjs and sweep.mjs.
+// Shared helpers for the four qa-family scripts.
 import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 
-export const BASE = (process.argv[2] || "http://localhost:8080").replace(/\/+$/, "");
+const ARGS = process.argv.slice(2);
+const opt = (name) => ARGS.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
+export const BASE = (ARGS.find((a) => /^https?:/.test(a)) || "http://localhost:8080").replace(/\/+$/, "");
+/* Git Bash turns "/flats" into "C:/Program Files/Git/flats": undo that. */
+export const ROUTE = (opt("route") || process.env.QA_ROUTE || "").replace(/^[A-Za-z]:.*?\/Git(?=\/)/, "");
+const SIZE = opt("size") || process.env.QA_SIZE || process.env.QA_WIDTH || "";
+export const JOBS = Math.max(1, +(opt("jobs") || process.env.QA_JOBS || 4));
+/** Size filter: a width ("390") or "390x844"; empty means all. */
+export const wantSize = ({ width, height }) => !SIZE || SIZE === `${width}` || SIZE === `${width}x${height}`;
+/**
+ * Route filter. "/flats" matches that exact route, a word like "flats" or "swipe" matches any substring.
+ * `texts` are the check's name and, if wanted, its source (which holds the routes it visits).
+ */
+export function wantRoute(...texts) {
+  if (!ROUTE) return true;
+  const all = texts.map(String).join("\n");
+  if (!ROUTE.startsWith("/")) return all.toLowerCase().includes(ROUTE.toLowerCase());
+  const esc = ROUTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  return new RegExp(`(^|[\\s"'\`])${esc}($|[\\s"'\`?])`, "m").test(all);
+}
+/** Runs the task functions, at most `size` at once. */
+export async function pool(tasks, size = JOBS) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(size, tasks.length) }, async () => {
+    while (next < tasks.length) await tasks[next++]();
+  }));
+}
+const started = Date.now();
+/** Last line of every script; all.mjs reads it. Nothing checked counts as a failure. */
+export function finish(pass, fail) {
+  if (!pass && !fail) console.log("Nothing matched the route and size filters.");
+  console.log(`TIME ${((Date.now() - started) / 1000).toFixed(1)} s`);
+  console.log(`RESULT pass=${pass} fail=${fail}`);
+  process.exit(fail || !pass ? 1 : 0);
+}
 export const DIR = path.dirname(fileURLToPath(import.meta.url));
 export const SHOTS = path.join(DIR, "shots");
 export const DESKTOP = { width: 1440, height: 780 };
@@ -14,14 +48,19 @@ const PREFIX = new URL(BASE + "/").pathname.replace(/\/$/, "");
 export const launch = () => chromium.launch().catch(() => chromium.launch({ channel: "chrome" })).catch(() => chromium.launch({ channel: "msedge" }));
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-/** New context + page. Console errors land in `errors` as {route, text}. Supabase is blocked: tests are on-device only. */
-export async function open(browser, viewport, { state, errors = [], reducedMotion = "no-preference" } = {}) {
+/**
+ * New context + page. Console errors land in `errors` as {route, text}. Supabase is blocked: tests are on-device only.
+ * The brand loader is marked as already seen (the app's own once-per-tab key); `loader: true` keeps it, for its own test.
+ */
+export async function open(browser, viewport, { state, errors = [], reducedMotion = "no-preference", loader = false } = {}) {
   const context = await browser.newContext({ viewport, storageState: state, reducedMotion, hasTouch: false });
+  if (!loader) await context.addInitScript(() => { try { sessionStorage.setItem("c4s-loader-seen", "1"); } catch { /* about:blank */ } });
   await context.route(/\.supabase\.co\//, (route) => {
     errors.push({ route: "(network)", text: "Supabase request blocked: run the server without VITE_SUPABASE_* keys" });
     return route.abort();
   });
   context.setDefaultTimeout(6000);
+  context.setDefaultNavigationTimeout(30000);
   const page = await context.newPage();
   const watch = (p) => {
     p.on("console", (m) => m.type() === "error" && errors.push({ route: rel(p), text: m.text().slice(0, 300) }));
@@ -44,10 +83,47 @@ export function rel(page) {
 }
 export const pathOf = (page) => rel(page).split("?")[0];
 
+/**
+ * Resolves once no element or text has been added or removed for `ms` (looping video and tweens do not count).
+ * Network idle is not used: pages with looping clips never reach it.
+ */
+export async function quiet(page, ms = 150, max = 3000) {
+  const wait = () => page.evaluate(([ms, max]) => new Promise((done) => {
+    const end = () => { seen.disconnect(); clearTimeout(idle); clearTimeout(cap); done(); };
+    const seen = new MutationObserver(() => { clearTimeout(idle); idle = setTimeout(end, ms); });
+    seen.observe(document.body, { childList: true, subtree: true, characterData: true });
+    let idle = setTimeout(end, ms);
+    const cap = setTimeout(end, max);
+  }), [ms, max]);
+  /* A navigation throws the page away mid-wait: wait again on the new one. */
+  await wait().catch(() => page.waitForLoadState("domcontentloaded").then(wait).catch(() => {}));
+}
+/** Is an optional thing there now? Waits for the page to stop changing instead of for a fixed time-out. */
+export async function peek(page, locator) {
+  await quiet(page);
+  return locator.isVisible().catch(() => false);
+}
+export async function until(check, timeout = 3000) {
+  const end = Date.now() + timeout;
+  while (!(await check())) {
+    if (Date.now() > end) return false;
+    await sleep(50);
+  }
+  return true;
+}
+/** Runs a swipe action and waits until the top card has been replaced and has finished flying in. */
+export async function swiped(page, action) {
+  const before = await page.$("[data-top]");
+  await action();
+  if (before) await page.waitForFunction((el) => !el.isConnected, before, { timeout: 3000 }).catch(() => {});
+  await page.waitForFunction(() => [null, undefined, "", "1"].includes(document.querySelector("[data-top]")?.style.opacity), null, { timeout: 2000 }).catch(() => {});
+  await quiet(page);
+}
 export async function settle(page) {
   await page.getByRole("status", { name: /loading/i }).waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
-  await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => {});
-  await page.locator("h1, main, #main").first().waitFor({ timeout: 6000 }).catch(() => {});
+  await page.locator("h1, main, #main").first().waitFor({ timeout: 10000 }).catch(() => {});
+  await page.evaluate(() => document.fonts.ready.then(() => {})).catch(() => {});
+  await quiet(page);
 }
 export async function go(page, route) {
   await page.goto(BASE + route, { waitUntil: "domcontentloaded" });
@@ -72,7 +148,7 @@ export async function need(scope, name, roles, timeout = 5000) {
 export async function click(page, name, scope = page, roles) {
   const c = await need(scope, name, roles);
   await c.click();
-  await page.waitForTimeout(250);
+  await quiet(page, 200);
   return c;
 }
 export async function expectPath(page, expected, timeout = 6000) {
@@ -80,7 +156,7 @@ export async function expectPath(page, expected, timeout = 6000) {
   const end = Date.now() + timeout;
   while (Date.now() < end) {
     if (ok(expected instanceof RegExp ? rel(page) : pathOf(page))) return;
-    await sleep(100);
+    await sleep(50);
   }
   throw new Error(`URL is ${rel(page)}, expected ${expected}`);
 }
@@ -108,7 +184,7 @@ let n = 0;
 export async function signUp(page, email = `qa${Date.now()}${n++}@example.com`) {
   await go(page, "/signup");
   const name = page.getByLabel(/name/i).filter({ visible: true }).first();
-  if (await has(name, 800)) await name.fill("Test Student");
+  if (await peek(page, name)) await name.fill("Test Student");
   await page.getByLabel(/e-?mail/i).filter({ visible: true }).first().fill(email);
   for (const box of await page.locator("input[type=password]").all()) if (await box.isVisible()) await box.fill("secret123");
   for (const box of await page.getByRole("checkbox").all()) if (await box.isVisible()) await box.check().catch(() => {});
@@ -128,17 +204,17 @@ export async function signedInState(browser, viewport) {
 /** The menu as the user sees it: opens the burger on a phone. */
 export async function menu(page) {
   const burger = page.getByRole("button", { name: /open menu/i });
-  if (await has(burger, 800)) await burger.click();
+  if (await peek(page, burger)) await burger.click();
   return page.locator("header").first();
 }
 export async function switchRole(page, role) {
   const re = role === "realtor" ? /^realtor$/i : /^student$/i;
   let group = page.getByRole("group", { name: /view as/i }).filter({ visible: true }).first();
-  if (!(await has(group, 800))) {
+  if (!(await peek(page, group))) {
     await menu(page);
     group = page.getByRole("group", { name: /view as/i }).filter({ visible: true }).first();
   }
-  if (await has(group, 2000)) await group.getByRole("button", { name: re }).click();
+  if (await peek(page, group)) await group.getByRole("button", { name: re }).click();
   else if (role === "student") {
     // phone realtor area: "More" sheet holds "View as student"
     await click(page, /^more$/i);
@@ -193,7 +269,7 @@ export async function fillForm(page, override = [], scope = page.locator("main, 
 }
 async function tickAdult(page) {
   const adult = page.getByRole("checkbox", { name: /18/ }).first();
-  if (await has(adult, 500)) await adult.check();
+  if (await peek(page, adult)) await adult.check();
 }
 /** Six-step roommate profile, no photo. `onStep(i)` runs before each step is left. */
 export async function createProfile(page, onStep) {
@@ -202,19 +278,22 @@ export async function createProfile(page, onStep) {
     await tickAdult(page);
     await fillForm(page);
     const city = control(page.locator("main"), /^klagenfurt$/i, ["radio", "button"]);
-    if (await has(city, 300)) await city.click();
+    if (await peek(page, city)) await city.click();
     if (onStep) await onStep(i);
     const finish = control(page, /^finish|save (my )?profile|^done$/i, ["button"]);
-    if (await has(finish, 400)) {
+    if (await peek(page, finish)) {
       await finish.click();
       await expectPath(page, "/dashboard/roommates");
       await settle(page);
       return i;
     }
     const next = control(page, /^(next|continue)\b/i, ["button"]);
-    if (await has(next, 400)) await next.click();
+    const text = () => page.locator("main").first().innerText();
+    const before = await text();
+    if (await next.isVisible()) await next.click();
     else await click(page, /^skip\b/i, page, ["button"]);
-    await page.waitForTimeout(250);
+    await until(async () => (await text()) !== before);
+    await quiet(page);
   }
   throw new Error("profile: no Finish button after 10 steps");
 }
@@ -223,10 +302,9 @@ export const passBtn = (page) => control(page, /^pass\b/i, ["button"]);
 export const matchScreen = (page) => control(page, /keep swiping/i, ["button", "link"]);
 export async function likeUntilMatch(page, useKeys = false) {
   for (let i = 0; i < 12; i++) {
-    if (await has(matchScreen(page), 900)) return;
-    if (useKeys) await page.keyboard.press("ArrowRight");
-    else await (await need(page, /^like\b/i, ["button"])).click();
-    await page.waitForTimeout(500);
+    if (await peek(page, matchScreen(page))) return;
+    const like = useKeys ? null : await need(page, /^like\b/i, ["button"]);
+    await swiped(page, () => (like ? like.click() : page.keyboard.press("ArrowRight")));
   }
   if (!(await has(matchScreen(page), 1000))) throw new Error("no match after 12 likes");
 }
@@ -241,7 +319,7 @@ export async function publishFlat(page, title = `QA flat ${Date.now()}`) {
   await page.locator("main form input").first().waitFor();
   await fillForm(page, [[/title/i, title]]);
   const cls = control(page.locator("main"), /^B$/, ["radio", "button"]);
-  if (await has(cls, 300)) await cls.click();
+  if (await peek(page, cls)) await cls.click();
   await click(page, /^publish|save( flat)?$/i, page.locator("main"), ["button"]);
   await page.waitForURL((u) => !/\/flats\/new/.test(u.pathname), { timeout: 6000 }).catch(() => {});
   if (pathOf(page) === "/realtor/flats/new") throw new Error("publish flat: form did not submit");
@@ -274,5 +352,6 @@ export async function confirmDialog(page) {
   const dialog = page.getByRole("alertdialog").or(page.getByRole("dialog")).first();
   if (!(await has(dialog, 3000))) throw new Error("no confirm dialog");
   await dialog.getByRole("button", { name: /confirm|delete|remove|leave|block|yes/i }).last().click();
-  await page.waitForTimeout(400);
+  await dialog.waitFor({ state: "hidden", timeout: 3000 }).catch(() => {});
+  await quiet(page, 200);
 }

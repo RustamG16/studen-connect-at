@@ -1,6 +1,6 @@
-// Walks PLAN.md section 10: every page route and every button row. node qa-family/buttons.mjs [baseURL]
+// Walks PLAN.md section 10: every page route and every button row. node qa-family/buttons.mjs [baseURL] [--route=] [--size=]
 import * as L from "./lib.mjs";
-const { go, click, control, need, has, expectPath, expectText, expectMailto, expectExternal, settle } = L;
+const { go, click, control, need, has, peek, quiet, until, swiped, expectPath, expectText, expectMailto, expectExternal, settle } = L;
 
 const results = [];
 const consoleErrors = [];
@@ -27,7 +27,7 @@ const all = async (...checks) => {
 /* On a phone the flat filters sit behind one "Filters" button. */
 const openFilters = async (p) => {
   const button = p.getByRole("button", { name: /^filters/i }).filter({ visible: true }).first();
-  if (await L.has(button, 1500)) await button.click();
+  if (await peek(p, button)) await button.click();
 };
 const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
 const STUDENT = ["/dashboard", "/dashboard/bonuses", "/dashboard/flats", "/dashboard/services", "/dashboard/checklist", "/dashboard/help", "/dashboard/settings", "/dashboard/roommates", "/dashboard/roommates/profile", "/dashboard/roommates/matches", "/dashboard/roommates/group"];
@@ -50,7 +50,7 @@ const pageRows = [
     await go(p, "/realtor");
     await click(p, /^edit\b/i, main(p));
     await expectPath(p, /^\/realtor\/flats\/[^/]+\/edit/);
-    if (!(await p.locator(`input[value="${title}"]`).count())) throw new Error("edit form is not prefilled");
+    if (!(await p.locator(`input[value="${title}"]`).first().waitFor({ state: "attached" }).then(() => true, () => false))) throw new Error("edit form is not prefilled");
   }],
   ["page /realtor/posts/:id/edit", true, async (p) => {
     await L.writePost(p, null);
@@ -142,17 +142,14 @@ const rows = [
     const total = await cards.count();
     const search = main(p).getByRole("searchbox").or(main(p).getByLabel(/search/i)).or(main(p).getByPlaceholder(/search/i)).first();
     await search.fill("zzzz-nothing");
-    await p.waitForTimeout(600);
-    if ((await cards.count()) >= total) throw new Error("search does not filter");
+    if (!(await until(async () => (await cards.count()) < total))) throw new Error("search does not filter");
     await click(p, /clear( all)?( filters)?|reset/i, main(p));
-    await p.waitForTimeout(600);
-    if ((await cards.count()) !== total) throw new Error("Clear filters does not restore");
+    if (!(await until(async () => (await cards.count()) === total))) throw new Error("Clear filters does not restore");
     /* City is a drop-down from tablet width up, chips on a phone. */
     const city = main(p).getByLabel(/^city/i).and(main(p).locator("select"));
-    if (await has(city, 500)) await city.selectOption("Graz");
+    if (await peek(p, city)) await city.selectOption("Graz");
     else await click(p, /^graz$/i, main(p));
-    await p.waitForTimeout(800);
-    if ((await cards.count()) >= total) throw new Error("city chip does not filter");
+    if (!(await until(async () => (await cards.count()) < total))) throw new Error("city chip does not filter");
     const sort = main(p).getByLabel(/sort/i).or(control(main(p), /sort/i)).first();
     if (!(await has(sort))) throw new Error("no Sort control");
     if ((await sort.evaluate((e) => e.tagName)) === "SELECT") await sort.selectOption({ index: 1 });
@@ -216,7 +213,7 @@ const rows = [
       },
       async () => {
         const ask = control(main(p), /partner lawyer/i, ["button", "link"]);
-        if (await has(ask)) await ask.click();
+        if (await peek(p, ask)) await ask.click();
         await expectText(p, /no partner( lawyer)? yet|no partner lawyer/i);
       },
     );
@@ -227,7 +224,7 @@ const rows = [
     await from(p, "/login", /forgot/i, "/forgot-password");
     await expectText(p, /device|demo|no password|reset/i);
     const send = control(main(p), /send reset link/i, ["button"]);
-    if (await has(send, 500)) await expectText(p, /e-?mail/i);
+    if (await peek(p, send)) await expectText(p, /e-?mail/i);
     await L.signUp(p, email);
     await expectPath(p, "/dashboard");
     await nav(p, /log ?out/i, "/");
@@ -248,6 +245,7 @@ const rows = [
         await click(p, /add to (my )?dashboard/i, main(p));
         await go(p, "/dashboard");
         const links = main(p).locator("a[href]").filter({ visible: true });
+        await links.first().waitFor().catch(() => {});
         const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
         if (!hrefs.length) throw new Error("no next-step button or tracker link");
         for (let i = 0; i < Math.min(hrefs.length, 6); i++) {
@@ -274,7 +272,7 @@ const rows = [
     await expectExternal(card.getByRole("link", { name: /official/i }).first(), "Official page");
     await click(p, /remove from dashboard/i, card, ["button"]);
     await L.confirmDialog(p);
-    if (await has(main(p).getByText(/steps done/i).first(), 800)) throw new Error("tracker still shown after remove");
+    if (await peek(p, main(p).getByText(/steps done/i).first())) throw new Error("tracker still shown after remove");
     await expectPath(p, "/dashboard/bonuses");
   }],
   ["Checklist: tick, where to get it", true, async (p) => {
@@ -296,7 +294,7 @@ const rows = [
     await file.setInputFiles({ name: "qa.png", mimeType: "image/png", buffer: png });
     await click(p, /remove photo/i, main(p), ["button"]);
     const adult = p.getByRole("checkbox", { name: /18/ }).first();
-    if (await has(adult, 500)) await adult.check();
+    if (await peek(p, adult)) await adult.check();
     await L.fillForm(p);
     await click(p, /^(next|continue)/i, main(p), ["button"]);
     await click(p, /^back/i, main(p), ["button"]);
@@ -308,10 +306,9 @@ const rows = [
     const who = () => main(p).innerText();
     const changes = async (what, action) => {
       const before = await who();
-      await action();
-      await p.waitForTimeout(700);
+      await swiped(p, action);
       const keep = L.matchScreen(p);
-      if (await has(keep, 300)) await keep.click();
+      if (await peek(p, keep)) await keep.click();
       else if ((await who()) === before) throw new Error(`${what} changed nothing`);
     };
     await changes("Like", () => L.likeBtn(p).click());
@@ -334,7 +331,7 @@ const rows = [
     await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
     await changes("Block", async () => {
       await click(p, /^block/i, main(p), ["button"]);
-      if (await has(p.getByRole("alertdialog"), 800)) await L.confirmDialog(p);
+      if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
     });
     await click(p, /edit (my )?profile/i, main(p));
     await expectPath(p, "/dashboard/roommates/profile");
@@ -343,8 +340,7 @@ const rows = [
     await L.createProfile(p);
     for (let i = 0; i < 16 && (await has(L.passBtn(p), 600)); i++) {
       if (!(await L.passBtn(p).isEnabled())) break;
-      await L.passBtn(p).click();
-      await p.waitForTimeout(450);
+      await swiped(p, () => L.passBtn(p).click());
     }
     await click(p, /see (my )?matches/i, main(p));
     await expectPath(p, "/dashboard/roommates/matches");
@@ -357,7 +353,7 @@ const rows = [
     await L.createProfile(p);
     await L.likeUntilMatch(p);
     /* A match with no shared contact gets a note, never an email without a recipient. */
-    if (await has(p.getByRole("dialog").getByText(/shared no contact details/i), 500)) {
+    if (await peek(p, p.getByRole("dialog").getByText(/shared no contact details/i))) {
       if (await p.getByRole("dialog").locator('a[href^="mailto:"]').count()) throw new Error("email button without a recipient");
     } else if (/^mailto:\?/.test(await expectMailto(p, /say hello/i))) throw new Error("email without a recipient");
     await L.matchScreen(p).click();
@@ -379,7 +375,7 @@ const rows = [
     await click(p, /^report/i, main(p), ["button"]);
     await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
     await click(p, /^block/i, main(p), ["button"]);
-    if (await has(p.getByRole("alertdialog"), 800)) await L.confirmDialog(p);
+    if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
     await expectPath(p, "/dashboard/roommates/matches");
   }],
   ["Group: see flats, remove member, leave", true, async (p) => {
@@ -389,11 +385,11 @@ const rows = [
     await expectPath(p, /^\/flats\?(?=.*budget=\d+)(?=.*rooms=\d+)/);
     await go(p, "/dashboard/roommates/group");
     await click(p, /^remove/i, main(p), ["button"]);
-    if (await has(p.getByRole("alertdialog"), 800)) await L.confirmDialog(p);
+    if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
     const leave = control(main(p), /leave (the )?group/i, ["button"]);
     if (!(await has(leave))) throw new Error("no Leave group button (after removing the only member)");
     await leave.click();
-    if (await has(p.getByRole("alertdialog"), 800)) await L.confirmDialog(p);
+    if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
     await expectPath(p, "/dashboard/roommates/group");
   }],
   ["Help: legal help, FAQ, email", true, async (p) => {
@@ -453,11 +449,11 @@ const rows = [
     await go(p, "/realtor/posts");
     await click(p, /^(remove|delete)/i, main(p), ["button"]);
     await L.confirmDialog(p);
-    if (await has(p.getByText(post), 800)) throw new Error("post still listed");
+    if (await peek(p, p.getByText(post).first())) throw new Error("post still listed");
     await go(p, "/realtor");
     await click(p, /^(remove|delete)/i, main(p), ["button"]);
     await L.confirmDialog(p);
-    if (await has(p.getByText(title), 800)) throw new Error("flat still listed");
+    if (await peek(p, p.getByText(title).first())) throw new Error("flat still listed");
     await L.switchRole(p, "student");
   }],
   ["Footer: For universities", false, (p) => from(p, "/services", /for universities/i, "/for-universities", (x) => x.locator("footer"))],
@@ -476,7 +472,7 @@ const rows = [
     await click(p, /how we sort/i, main(p), ["button"]);
     await expectText(p, /sponsored flats/i);
     await click(p, /how we sort/i, main(p), ["button"]);
-    if (await has(p.getByText(/sponsored flats/i), 500)) throw new Error("explanation did not close");
+    if (await peek(p, p.getByText(/sponsored flats/i).first())) throw new Error("explanation did not close");
     await expectPath(p, "/flats");
   }],
   ["Realtor area: Boost for 7 days", true, async (p) => {
@@ -493,29 +489,43 @@ const rows = [
   ["Not Found: take me home", false, (p) => from(p, "/no-such-page", /take me home/i, "/")],
 ];
 
-const browser = await L.launch();
-for (const viewport of [L.DESKTOP, L.PHONE].filter((v) => !process.env.QA_WIDTH || `${v.width}` === process.env.QA_WIDTH)) {
+/* One browser per size: many contexts in one browser have crashed renderers. */
+const browsers = new Map();
+const checks = [...pageRows, ...rows].filter(([row, , run]) => L.wantRoute(row, run));
+const viewports = [L.DESKTOP, L.PHONE].filter(L.wantSize);
+for (const viewport of viewports) browsers.set(viewport, await L.launch());
+const states = new Map();
+if (checks.some(([, signedIn]) => signedIn))
+  await L.pool(viewports.map((viewport) => async () => {
+    const size = `${viewport.width}x${viewport.height}`;
+    try { states.set(viewport, await L.signedInState(browsers.get(viewport), viewport)); }
+    catch (e) { results.push({ size, row: "test sign-up at /signup", status: "FAIL", reason: e.message.split("\n")[0] }); console.log(`FAIL ${size} test sign-up - ${e.message.split("\n")[0]}`); }
+  }));
+await L.pool(viewports.flatMap((viewport) => checks.map(([row, signedIn, run]) => async () => {
   const size = `${viewport.width}x${viewport.height}`;
-  console.log(`\n=== ${size} ===`);
-  let state;
-  try { state = await L.signedInState(browser, viewport); }
-  catch (e) { results.push({ size, row: "test sign-up at /signup", status: "FAIL", reason: e.message.split("\n")[0] }); console.log(`FAIL test sign-up - ${e.message.split("\n")[0]}`); }
-  for (const [row, signedIn, run] of [...pageRows, ...rows]) {
-    const errors = [];
-    let status = "PASS", reason = "ok";
-    if (signedIn && !state) { status = "SKIP"; reason = "no signed-in state"; }
-    else {
-      const { context, page } = await L.open(browser, viewport, { state: signedIn ? state : undefined, errors });
-      try { await Promise.race([run(page), L.sleep(120000).then(() => { throw new Error("row timed out"); })]); }
-      catch (e) { status = e.skip ? "SKIP" : "FAIL"; reason = `${e.message.split("\n")[0]} (at ${L.rel(page)})`; }
-      await context.close();
-    }
-    results.push({ size, row, status, reason });
-    console.log(`${status} ${row} - ${reason}`);
-    for (const e of errors) consoleErrors.push({ size, ...e });
+  const state = states.get(viewport);
+  const errors = [];
+  const t = Date.now();
+  let status = "PASS", reason = "ok";
+  if (signedIn && !state) { status = "SKIP"; reason = "no signed-in state"; }
+  /* A renderer that crashes (memory) says nothing about the page: that row is run once more. */
+  else for (let attempt = 1; attempt <= 2; attempt++) {
+    errors.length = 0;
+    status = "PASS", reason = "ok";
+    const { context, page } = await L.open(browsers.get(viewport), viewport, { state: signedIn ? state : undefined, errors });
+    let timer;
+    try { await Promise.race([run(page), new Promise((_, no) => { timer = setTimeout(() => no(new Error("row timed out")), 120000); })]); }
+    catch (e) { status = e.skip ? "SKIP" : "FAIL"; reason = `${e.message.split("\n")[0]} (at ${L.rel(page)})`; }
+    clearTimeout(timer);
+    await context.close().catch(() => {});
+    if (!/crashed/i.test(reason)) break;
+    console.log(`crashed, running again: ${size} ${row}`);
   }
-}
-await browser.close();
+  results.push({ size, row, status, reason });
+  console.log(`${status} ${size} ${row} - ${reason} [${((Date.now() - t) / 1000).toFixed(1)}s]`);
+  for (const e of errors) consoleErrors.push({ size, ...e });
+})));
+await Promise.all([...browsers.values()].map((b) => b.close()));
 
 const byRoute = new Map();
 for (const e of consoleErrors) {
@@ -529,4 +539,4 @@ const failed = results.filter((r) => r.status === "FAIL");
 const count = (s) => results.filter((r) => r.status === s).length;
 console.log(`\nPASS ${count("PASS")}  FAIL ${failed.length}  SKIP ${count("SKIP")}  console-error routes ${byRoute.size}`);
 if (failed.length) console.table(failed.map(({ size, row, reason }) => ({ size, row, reason: reason.slice(0, 100) })));
-process.exit(failed.length || byRoute.size ? 1 : 0);
+L.finish(count("PASS"), failed.length + byRoute.size);

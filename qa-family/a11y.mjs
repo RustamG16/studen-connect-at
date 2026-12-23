@@ -1,19 +1,21 @@
-// Keyboard only, reduced motion and GSAP motion checks. node qa-family/a11y.mjs [baseURL]
+// Keyboard only, reduced motion and GSAP motion checks. node qa-family/a11y.mjs [baseURL] [--route=] [--size=]
 import * as L from "./lib.mjs";
 const { go, has, settle } = L;
 const bad = [];
-const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"} ${what}`); if (!cond) bad.push(what); };
+let passed = 0;
+const ok = (cond, what) => { console.log(`${cond ? "PASS" : "FAIL"} ${what}`); if (cond) passed++; else bad.push(what); };
 const browser = await L.launch();
 
 /** Tabs through the page; every stop must be on screen and look different from its unfocused state. */
 async function tabThrough(page, label, max = 220) {
+  /* Focus styles are compared in their end state, so transitions are switched off instead of waited out. */
+  await page.addStyleTag({ content: "*,*::before,*::after{transition:none!important}" });
   await page.evaluate(() => { document.activeElement?.blur(); window.scrollTo(0, 0); });
   const seen = new Set();
   const invisible = [];
   let stops = 0;
   for (let i = 0; i < max; i++) {
     await page.keyboard.press("Tab");
-    await page.waitForTimeout(60);
     const r = await page.evaluate(async () => {
       const el = document.activeElement;
       if (!el || el === document.body) return null;
@@ -24,7 +26,7 @@ async function tabThrough(page, label, max = 220) {
       const on = snap();
       const outline = c.outlineStyle !== "none" && parseFloat(c.outlineWidth) > 0;
       el.blur();
-      await new Promise((r) => setTimeout(r, 250));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
       const off = snap();
       el.focus({ focusVisible: true });
       const box = el.getBoundingClientRect();
@@ -59,21 +61,33 @@ async function dialog(page, label, name, scope = page.locator("main")) {
   ok(trapped && closed && back, `${label}: trap ${trapped}, Escape closes ${closed}, focus returns ${back}`);
 }
 
-for (const viewport of [L.DESKTOP]) {
-  const { context, page } = await L.open(browser, viewport);
-  for (const r of ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/login"]) { await go(page, r); await page.waitForTimeout(900); await tabThrough(page, `keyboard ${r}`); }
-  await L.signUp(page);
-  await L.createProfile(page);
-  for (const r of ["/dashboard", "/dashboard/roommates", "/dashboard/roommates/profile", "/realtor/flats/new"]) {
+/* Each job has its own context, so they can run side by side. */
+const jobs = [];
+const job = (name, viewport, run) => {
+  if (!L.wantSize(viewport) || !L.wantRoute(name, run)) return;
+  jobs.push(async () => {
+    const { context, page } = await L.open(browser, viewport);
+    try { await run(page); }
+    catch (e) { ok(false, `${name}: ${e.message.split("\n")[0]} (at ${L.rel(page)})`); }
+    await context.close();
+  });
+};
+const tab = async (page, r) => { await go(page, r); await page.waitForTimeout(900); await tabThrough(page, `keyboard ${r}`); };
+const member = async (page) => { await L.signUp(page); await L.createProfile(page); };
+for (const r of ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/login"]) job(`keyboard ${r}`, L.DESKTOP, (page) => tab(page, r));
+for (const r of ["/dashboard", "/dashboard/roommates", "/dashboard/roommates/profile", "/realtor/flats/new"])
+  job(`keyboard ${r}`, L.DESKTOP, async (page) => {
+    await member(page);
     if (r.startsWith("/realtor")) { await go(page, "/how-it-works"); await L.switchRole(page, "realtor"); }
-    await go(page, r);
-    await page.waitForTimeout(900);
-    await tabThrough(page, `keyboard ${r}`);
-  }
-  await go(page, "/how-it-works");
-  await L.switchRole(page, "student");
+    await tab(page, r);
+  });
+job("report dialog /flats/sample-f01", L.DESKTOP, async (page) => {
+  await member(page);
   await go(page, "/flats/sample-f01");
   await dialog(page, "report dialog", /^report/i);
+});
+job("swipe deck, block and match dialogs /dashboard/roommates", L.DESKTOP, async (page) => {
+  await member(page);
   await go(page, "/dashboard/roommates");
   await page.waitForTimeout(800);
   await dialog(page, "block dialog", /^block/i);
@@ -92,10 +106,8 @@ for (const viewport of [L.DESKTOP]) {
   await page.keyboard.press("Escape"); await page.waitForTimeout(600);
   const where = await page.evaluate(() => document.activeElement === document.body ? "body" : document.activeElement?.getAttribute("aria-label") || document.activeElement?.textContent?.slice(0, 30));
   ok(trapped && !(await match.isVisible().catch(() => false)) && where !== "body", `match dialog: trap ${trapped}, Escape closes, focus lands on "${where}"`);
-  await context.close();
-}
-{
-  const { context, page } = await L.open(browser, L.PHONE);
+});
+job("phone menu /how-it-works", L.PHONE, async (page) => {
   await go(page, "/how-it-works");
   // The phone menu is a disclosure, not a modal: it opens by Enter, Tab enters it, Escape closes it and focus returns.
   const burger = page.getByRole("button", { name: /open menu/i });
@@ -109,11 +121,11 @@ for (const viewport of [L.DESKTOP]) {
   await page.waitForTimeout(300);
   const back = await burger.evaluate((e) => e === document.activeElement).catch(() => false);
   ok(opened && inside && !(await panel.isVisible()) && back, `phone menu: opens ${opened}, Tab enters ${inside}, Escape closes, focus returns ${back}`);
-  await context.close();
-}
+});
+
 
 /* GSAP motion: transforms change over time when motion is on, never with reduced motion. */
-for (const reducedMotion of ["no-preference", "reduce"]) {
+async function motion(reducedMotion) {
   const on = reducedMotion === "no-preference";
   const { context, page, errors } = await L.open(browser, L.DESKTOP, { reducedMotion });
   const moved = () => page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.style.transform && e.style.transform !== "none" || e.style.translate && e.style.translate !== "none" || (e.style.opacity && +e.style.opacity < 1)).length);
@@ -167,6 +179,12 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
   ok(!errors.length, `${reducedMotion}: console ${errors.length ? errors[0].text : "clean"}`);
   await context.close();
 }
+for (const reducedMotion of ["no-preference", "reduce"]) {
+  if (!L.wantSize(L.DESKTOP) || !L.wantRoute(`motion ${reducedMotion}`, motion)) continue;
+  jobs.push(() => motion(reducedMotion).catch((e) => ok(false, `${reducedMotion}: ${e.message.split("\n")[0]}`)));
+}
+await L.pool(jobs, Math.min(L.JOBS, 4));
 await browser.close();
-console.log(`\n${bad.length} failures`);
-process.exit(bad.length ? 1 : 0);
+console.log(`\n${passed} passed, ${bad.length} failures`);
+for (const b of bad) console.log(`FAIL ${b}`);
+L.finish(passed, bad.length);
