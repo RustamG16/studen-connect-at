@@ -1,11 +1,147 @@
-import PagePlaceholder from "@/components/layout/PagePlaceholder";
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router-dom";
+import { Search } from "lucide-react";
+import { chipClass, inputClass } from "@/components/app/util";
+import EmptyState from "@/components/cards/EmptyState";
+import FlatCard from "@/components/cards/FlatCard";
+import { MascotClip } from "@/components/family/Mascot";
+import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
+import { Button } from "@/components/ui/button";
+import { useStoreQuery } from "@/data/store/hooks";
+import type { FlatFilters } from "@/data/store";
+import { CITIES, type City } from "@/data/types";
+import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { formatDate } from "@/lib/format";
+import { useFlipList, useGsapReveal, useHeroEntrance } from "@/lib/motion";
+
+const t = appText.flats;
+const BUDGETS = ["400", "600", "1000", "1500"];
+const ROOMS = ["1", "2", "3", "4"];
+const DATES = ["2027-02-01", "2027-03-01", "2027-04-01"];
+
+function ChipRow({ label, value, options, text, all, onPick }: { label: string; value: string; options: string[]; text: (v: string) => string; all: string; onPick: (v: string) => void }) {
+  return (
+    <div role="group" aria-label={label} className="flex items-center gap-2 overflow-x-auto p-1 md:flex-wrap md:overflow-visible lg:flex-nowrap lg:overflow-x-auto">
+      <span className="w-20 shrink-0 text-sm font-bold">{label}</span>
+      <button type="button" aria-pressed={!value} onClick={() => onPick("")} className={chipClass(!value)}>{all}</button>
+      {options.map((o) => (
+        <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(value === o ? "" : o)} className={chipClass(value === o)}>{text(o)}</button>
+      ))}
+    </div>
+  );
+}
 
 export default function Flats() {
+  const [params, setParams] = useSearchParams();
+  const get = (key: string) => params.get(key) ?? "";
+  const number = (key: string) => (Number(params.get(key)) > 0 ? Number(params.get(key)) : undefined);
+  const filters: FlatFilters = {
+    q: get("q") || undefined,
+    city: (CITIES as readonly string[]).includes(get("city")) ? (get("city") as City) : undefined,
+    maxTotal: number("budget"),
+    rooms: number("rooms"),
+    moveInBy: get("movein") || undefined,
+    firstHere: get("first") === "1" || undefined,
+    sort: (get("sort") || "newest") as FlatFilters["sort"],
+  };
+  const { data, error, reload } = useStoreQuery(async (s) => {
+    const [flats, saved] = await Promise.all([s.flats.list(filters), s.saved.list()]);
+    return { flats, saved };
+  }, [params.toString()]);
+
+  const { ref: grid, capture } = useFlipList<HTMLDivElement>([data?.flats.map((f) => f.id).join()]);
+  const reveal = useGsapReveal([!!data]);
+  const hero = useHeroEntrance();
+  const [query, setQuery] = useState(get("q"));
+  const urlQuery = get("q");
+  useEffect(() => setQuery(urlQuery), [urlQuery]);
+
+  const set = (key: string, value: string) => {
+    capture();
+    setParams(
+      (current) => {
+        const next = new URLSearchParams(current);
+        if (value) next.set(key, value);
+        else next.delete(key);
+        return next;
+      },
+      { replace: true, preventScrollReset: true },
+    );
+  };
+  const clear = () => {
+    capture();
+    setQuery("");
+    setParams({}, { replace: true });
+  };
+  const active = [...params.keys()].some((k) => k !== "sort");
+  const budgets = get("budget") && !BUDGETS.includes(get("budget")) ? [...BUDGETS, get("budget")] : BUDGETS;
+  const rooms = get("rooms") && !ROOMS.includes(get("rooms")) ? [...ROOMS, get("rooms")] : ROOMS;
+
   return (
-    <PageShell>
-      <PagePlaceholder title={common.pageTitles.flats} />
+    <PageShell title={common.pageTitles.flats}>
+      <div ref={hero} className="page-shell">
+        <PageHeader title={t.title} lead={t.lead} className="pb-5 [&_h1]:leading-[1.15]" aside={<MascotClip name="key" size={128} priority className="hidden w-28 rounded-3xl md:block lg:w-32" />} />
+        <div className="surface-card space-y-2 p-3 md:p-4">
+          <label className="relative block">
+            <span className="sr-only">{t.search}</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-2" aria-hidden />
+            <input
+              type="search"
+              value={query}
+              placeholder={t.search}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                set("q", e.target.value);
+              }}
+              className={`${inputClass} !mt-0 pl-11`}
+            />
+          </label>
+          <div className="grid gap-x-4 gap-y-1 lg:grid-cols-2">
+          <ChipRow label={t.city} value={get("city")} options={[...CITIES]} text={(v) => v} all={t.all} onPick={(v) => set("city", v)} />
+          <ChipRow label={t.rent} value={get("budget")} options={budgets} text={(v) => `€${v}`} all={t.any} onPick={(v) => set("budget", v)} />
+          <ChipRow label={t.rooms} value={get("rooms")} options={rooms} text={(v) => t.roomsPlus(Number(v))} all={t.any} onPick={(v) => set("rooms", v)} />
+          <ChipRow label={t.moveIn} value={get("movein")} options={DATES} text={formatDate} all={t.any} onPick={(v) => set("movein", v)} />
+          </div>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-1 pt-3">
+            <button type="button" aria-pressed={!!filters.firstHere} onClick={() => set("first", filters.firstHere ? "" : "1")} className={chipClass(!!filters.firstHere)}>{t.firstHere}</button>
+            <div className="flex flex-wrap items-center gap-3">
+              <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
+              <label className="flex items-center gap-2 text-sm font-bold">
+                {t.sort}
+                <select value={filters.sort} onChange={(e) => set("sort", e.target.value === "newest" ? "" : e.target.value)} className="min-h-10 rounded-full border border-input bg-surface px-3 font-semibold">
+                  <option value="newest">{t.newest}</option>
+                  <option value="rent-asc">{t.cheap}</option>
+                  <option value="rent-desc">{t.dear}</option>
+                </select>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        {get("rooms") && (
+          <p className="mt-4 rounded-2xl bg-accent px-4 py-3 text-sm font-semibold">
+            {get("budget") ? t.group(get("budget"), get("rooms")) : t.groupRooms(get("rooms"))}
+          </p>
+        )}
+        <p className="mb-3 mt-5 text-sm font-semibold text-ink-2" aria-live="polite">{data ? t.count(data.flats.length) : common.loader.loading}</p>
+        {error && (
+          <EmptyState title={t.loadFailed}>
+            <Button onClick={reload}>{t.retry}</Button>
+          </EmptyState>
+        )}
+        <div ref={reveal}>
+          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {data?.flats.map((f) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} />)}
+          </div>
+        </div>
+        {data && !data.flats.length && (
+          <EmptyState title={t.emptyTitle} text={t.emptyText} pose="think">
+            <Button variant="warm" onClick={clear}>{t.clear}</Button>
+          </EmptyState>
+        )}
+      </div>
     </PageShell>
   );
 }

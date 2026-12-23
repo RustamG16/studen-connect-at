@@ -1,6 +1,91 @@
-import PagePlaceholder from "@/components/layout/PagePlaceholder";
+import { Link } from "react-router-dom";
+import ConfirmDialog from "@/components/cards/ConfirmDialog";
+import EmptyState from "@/components/cards/EmptyState";
+import ProfileCard from "@/components/cards/ProfileCard";
+import PageHeader from "@/components/layout/PageHeader";
+import { usePageTitle } from "@/components/layout/usePageTitle";
+import { trackRoommateStep } from "@/components/app/trackStep";
+import { failed } from "@/components/app/util";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { store } from "@/data/store";
+import { useStoreQuery } from "@/data/store/hooks";
+import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 
+const t = appText.group;
+
 export default function Group() {
-  return <PagePlaceholder title={common.pageTitles.group} />;
+  usePageTitle(common.pageTitles.group);
+  const { user } = useAuth();
+  const { data } = useStoreQuery(async (s) => {
+    const [view, flats] = await Promise.all([s.groups.mine(), s.flats.list()]);
+    return { view, flats: flats.filter((f) => view?.group.flatIds.includes(f.id)) };
+  });
+  const view = data?.view;
+  const query = new URLSearchParams();
+  if (view?.totalBudget) query.set("budget", String(view.totalBudget));
+  if (view) query.set("rooms", String(view.size));
+
+  return (
+    <>
+      <PageHeader title={t.title} lead={t.lead} />
+      {data && !view && (
+        <EmptyState title={t.emptyTitle} text={t.emptyText}>
+          <Button variant="warm" asChild><Link to="/dashboard/roommates/matches">{t.matches}</Link></Button>
+        </EmptyState>
+      )}
+      {view && (
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <section className="space-y-3" aria-label={t.members}>
+            {view.members.map((p) => {
+              const self = p.id === user?.id;
+              return (
+                <ProfileCard
+                  key={p.id}
+                  profile={self ? { ...p, name: `${p.name} (${t.you})` } : p}
+                  variant="row"
+                  actions={self ? undefined : (
+                    <Button size="sm" variant="ghost" aria-label={`${t.remove}: ${p.name}`} onClick={() => store.groups.removeMember(p.id).catch(failed)}>{t.remove}</Button>
+                  )}
+                />
+              );
+            })}
+            <Button variant="outline" asChild><Link to="/dashboard/roommates/matches">{t.addMore}</Link></Button>
+            {!!data!.flats.length && (
+              <div className="surface-card p-4">
+                <h2 className="text-base">{t.looking}</h2>
+                <ul>
+                  {data!.flats.map((f) => (
+                    <li key={f.id} className="flex items-center justify-between gap-2">
+                      <Link to={`/flats/${f.id}`} className="py-2 text-sm font-semibold text-primary-text hover:underline">{f.title}</Link>
+                      <Button size="sm" variant="ghost" aria-label={`${t.removeFlat}: ${f.title}`} onClick={() => store.groups.removeFlat(f.id).catch(failed)}>{t.removeFlat}</Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+          </section>
+          <aside className="on-dark space-y-3 rounded-3xl bg-depth p-6 text-white">
+            <p className="text-sm font-bold text-warm">{t.total}</p>
+            <p className="type-page text-white">€{view.totalBudget}</p>
+            <p className="text-white/80">{t.perMonth}</p>
+            {view.members.some((p) => p.budget == null) && <p className="text-xs text-white/80">{t.missing}</p>}
+            <div className="flex flex-col gap-2 pt-2">
+              <Button variant="warm" asChild>
+                <Link to={`/flats?${query}`} onClick={() => void trackRoommateStep("flats")}>{t.flats}</Link>
+              </Button>
+              <ConfirmDialog
+                title={t.leaveTitle}
+                description={t.leaveText}
+                confirmLabel={t.leave}
+                onConfirm={() => void store.groups.leave().catch(failed)}
+                trigger={<Button variant="pill-light">{t.leave}</Button>}
+              />
+            </div>
+          </aside>
+        </div>
+      )}
+    </>
+  );
 }
