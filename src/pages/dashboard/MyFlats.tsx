@@ -78,7 +78,16 @@ export default function MyFlats() {
                 {data.group ? (
                   <>
                     <p className="font-bold">{t.groupMembers(data.group.size)}</p>
-                    <p>{t.groupBudget(data.group.totalBudget)}</p>
+                    {(() => {
+                      const entered = data.group.members.filter((p) => p.budget != null).length;
+                      if (entered === data.group.members.length) return <p>{t.groupBudget(data.group.totalBudget)}</p>;
+                      return (
+                        <p>
+                          {entered > 0 && <>{t.groupBudgetPartial(data.group.totalBudget)}<br /></>}
+                          <span className="font-bold">{appText.group.entered(entered, data.group.members.length)}</span>
+                        </p>
+                      );
+                    })()}
                     {!!data.groupFlats.length && (
                       <div>
                         <p className="text-sm font-bold">{t.groupFlats}</p>

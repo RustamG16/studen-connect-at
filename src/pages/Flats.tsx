@@ -26,7 +26,7 @@ const u = appText;
 const BUDGETS = ["400", "600", "1000", "1500"];
 const ROOMS = ["1", "2", "3", "4"];
 const DATES = ["2027-02-01", "2027-03-01", "2027-04-01"];
-/* The last tile of the board takes the rest of its row. Cells: every flat is 1, the first (large) one is 4. */
+/* The last tile of the board takes the rest of its row. Cells: every flat is 1, the first (wide) one is 2. */
 const fill = {
   sm: ["sm:col-span-1", "sm:col-span-2"],
   lg: ["lg:col-span-1", "lg:col-span-2", "lg:col-span-3"],
@@ -109,7 +109,7 @@ export default function Flats() {
   const rooms = get("rooms") && !ROOMS.includes(get("rooms")) ? [...ROOMS, get("rooms")] : ROOMS;
 
   const count = data?.flats.length ?? 0;
-  const cells = count + 3;
+  const cells = count + 1;
 
   return (
     <PageShell title={common.pageTitles.flats} className="!pb-0 md:!pt-24">

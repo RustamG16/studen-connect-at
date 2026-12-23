@@ -28,7 +28,8 @@ export default function Group() {
   const view = data?.view;
   const query = new URLSearchParams();
   /* A missing budget would make the total too low and hide every flat, so the price filter waits. */
-  const missing = !!view?.members.some((p) => p.budget == null);
+  const entered = view?.members.filter((p) => p.budget != null).length ?? 0;
+  const missing = !!view && entered < view.members.length;
   const mineMissing = !!view?.members.some((p) => p.id === user?.id && p.budget == null);
   if (view?.totalBudget && !missing) query.set("budget", String(view.totalBudget));
   if (view) query.set("rooms", String(view.size));
@@ -79,10 +80,15 @@ export default function Group() {
             )}
           </section>
           <aside className="on-dark space-y-3 rounded-[2rem] bg-depth p-6 text-white md:p-8">
-            <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.total}</p>
-            <p className="type-page text-white">€{view.totalBudget}</p>
-            <p className="text-white/80">{t.perMonth}</p>
-            <p className="text-xs text-white/80">{t.totalHelp}</p>
+            <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{missing ? t.totalPartial : t.total}</p>
+            {/* With no budget at all there is no sum to show. */}
+            {entered > 0 && (
+              <>
+                <p className="type-page text-white">€{view.totalBudget}</p>
+                <p className="text-white/80">{t.perMonth}</p>
+              </>
+            )}
+            {missing ? <p className="text-sm font-bold text-white">{t.entered(entered, view.members.length)}</p> : <p className="text-xs text-white/80">{t.totalHelp}</p>}
             {missing && (
               <p className="text-xs text-white/80">
                 {t.missing}{" "}

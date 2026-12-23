@@ -12,7 +12,15 @@ export function useFlipList<T extends HTMLElement = HTMLDivElement>(deps: Depend
   const state = useRef<ReturnType<typeof Flip.getState> | null>(null);
 
   const capture = useCallback(() => {
-    if (ref.current && window.matchMedia(MOTION_OK).matches) state.current = Flip.getState(ref.current.querySelectorAll(selector));
+    if (!ref.current || !window.matchMedia(MOTION_OK).matches) return;
+    const items = ref.current.querySelectorAll<HTMLElement>(selector);
+    /* An item still waiting for its scroll reveal is shown first: the glide would carry its opacity 0 along. */
+    items.forEach((el) => {
+      if (el.style.opacity === "") return;
+      gsap.killTweensOf(el, "opacity,y");
+      gsap.set(el, { clearProps: "opacity,transform" });
+    });
+    state.current = Flip.getState(items);
   }, [selector]);
 
   useLayoutEffect(() => {

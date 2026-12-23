@@ -41,7 +41,7 @@ interface FlatCardProps {
   /** Without it the heart saves through the store (signed out: sign-up first, the flat is kept). */
   onToggleSave?: (flat: Flat) => void;
   className?: string;
-  /** The large tile of a board: fills two columns and two rows from tablet width up. */
+  /** The wide tile of a board: fills two columns from tablet width up. */
   big?: boolean;
 }
 
@@ -59,18 +59,18 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className,
   };
 
   return (
-    <article data-flip-id={flat.id} data-reveal className={cn("relative flex min-w-0", big && "sm:col-span-2 sm:row-span-2", className)}>
+    <article data-flip-id={flat.id} data-reveal className={cn("relative flex min-w-0", big && "sm:col-span-2", className)}>
       <Link
         to={`/flats/${flat.id}`}
         className="group flex w-full rounded-[1.75rem] transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] motion-safe:hover:-translate-y-1.5"
       >
-        <span className={cn("relative block aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] shadow-card group-hover:shadow-card-hover sm:aspect-[4/3.4]", big && "sm:aspect-auto sm:min-h-[26rem]")}>
+        <span className={cn("relative block aspect-[4/5] w-full overflow-hidden rounded-[1.75rem] shadow-card group-hover:shadow-card-hover sm:aspect-[4/3.4]", big && "sm:aspect-auto sm:min-h-[22rem]")}>
           <span className="absolute inset-0">
             <FlatPhoto flat={flat} sizes={big ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 1536px) 24vw, (min-width: 640px) 48vw, 100vw"} className={cn("transition-transform duration-500 motion-safe:group-hover:scale-105", !flat.photos[0] && "!justify-start !pb-0 pt-[18%]")} />
           </span>
-          {!!flat.photos[0] && <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent", big && "[@media(min-width:1024px)_and_(max-height:850px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:850px)]:top-0 [@media(min-width:1024px)_and_(max-height:850px)]:rotate-180")} />}
+          {!!flat.photos[0] && <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent", big && "[@media(min-width:1024px)_and_(max-height:700px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:700px)]:top-0 [@media(min-width:1024px)_and_(max-height:700px)]:rotate-180")} />}
           <FlatBadges flat={flat} className="absolute left-3 top-3 max-w-[calc(100%-4.5rem)]" />
-          <span className={cn("absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 p-4", big && "md:p-6 [@media(min-width:1024px)_and_(max-height:850px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:850px)]:top-0 [@media(min-width:1024px)_and_(max-height:850px)]:pt-14", flat.photos[0] ? "text-white" : "bg-ink/90 text-white")}>
+          <span className={cn("absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 p-4", big && "md:p-6 [@media(min-width:1024px)_and_(max-height:700px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:700px)]:top-0 [@media(min-width:1024px)_and_(max-height:700px)]:pt-14", flat.photos[0] ? "text-white" : "bg-ink/90 text-white")}>
             <span className={cn("rounded-full bg-white px-3 py-1 font-extrabold text-ink", big ? "text-xl md:text-2xl" : "text-base")}>
               €{monthlyTotal(flat)} <span className="text-xs font-semibold">{common.labels.perMonth}</span>
             </span>
