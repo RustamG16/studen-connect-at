@@ -2,5 +2,3 @@ User-agent: *
 Allow: /
 Disallow: /dashboard
 Disallow: /realtor
-
-Sitemap: https://rustamg16.github.io/studen-connect-at/sitemap.xml

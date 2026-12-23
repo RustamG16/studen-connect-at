@@ -7,7 +7,8 @@ import { SITE_URL } from "@/siteUrl";
 
 /* Head tags and structured data for one route. */
 
-const absolute = (path: string) => new URL(path.replace(/^\//, ""), SITE_URL).href;
+/* With the trailing slash: the address GitHub Pages answers without a redirect, the same as in sitemap.xml. */
+const absolute = (path: string) => new URL(path.replace(/^\/(.*?)\/?$/, "$1/").replace(/^\/$/, ""), SITE_URL).href;
 
 function setTag(tag: "meta" | "link", key: "name" | "property" | "rel", id: string, value?: string) {
   let el = document.head.querySelector(`${tag}[${key}="${id}"]`);
@@ -73,7 +74,9 @@ export function applyPageMeta(pathname: string, title: string | undefined, fullT
   const path = pathname.replace(/(.)\/+$/, "$1").toLowerCase();
   const route = /^\/flats\/[^/]+$/.test(path) ? "/flats/:id" : path;
   const description = seoDescriptions[route];
-  if (description) write(fullTitle, description, absolute(path), undefined, structuredData(route, title ?? common.brand));
+  /* A single flat is an example while in preparation: its title must not turn up in search results as a real offer. */
+  const robots = route === "/flats/:id" ? "noindex" : undefined;
+  if (description) write(fullTitle, description, absolute(path), robots, structuredData(route, title ?? common.brand));
   else write(fullTitle, seoDescriptions["/"], undefined, "noindex");
   return () => write(common.brand, seoDescriptions["/"]);
 }

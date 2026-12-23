@@ -2,11 +2,12 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
+import { SITE_URL } from "./src/siteUrl";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
-  // GitHub Pages serves this repo at /studen-connect-at/
-  base: mode === "production" ? "/studen-connect-at/" : "/",
+  // the path part of the live address (GitHub Pages serves this repo in a folder)
+  base: mode === "production" ? new URL(SITE_URL).pathname : "/",
   server: {
     host: "::",
     port: 8080,

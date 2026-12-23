@@ -10,7 +10,7 @@ import { launch, limit, quiet } from "../qa-family/lib.mjs";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const source = (file) => readFile(path.join(ROOT, file), "utf8");
 
-/* The live address has one home, src/siteUrl.ts (a later own domain also needs "base" in vite.config.ts). */
+/* The live address has one home, src/siteUrl.ts (vite.config.ts takes its base path from it). */
 const SITE_URL = (await source("src/siteUrl.ts")).match(/SITE_URL = "([^"]+)"/)?.[1];
 /*
  * The public routes are the keys of seoDescriptions (src/i18n/en/seo.ts): a route of App.tsx without an entry there
@@ -31,7 +31,9 @@ const TYPES = {
 
 /* The empty app page as vite built it. On a second run index.html is already a snapshot, 404.html still is not. */
 let shell = await readFile(path.join(DIST, "index.html"), "utf8");
-if (shell.includes("data-prerender")) shell = await readFile(path.join(DIST, "404.html"), "utf8");
+/* 404.html is the shell plus noindex: the app-only and unknown addresses it answers are not for search results. */
+const NOINDEX = '<meta name="robots" content="noindex">';
+if (shell.includes("data-prerender")) shell = (await readFile(path.join(DIST, "404.html"), "utf8")).replace(NOINDEX, "");
 if (!shell.includes('<div id="root"></div>')) throw new Error("dist has no empty app page: run vite build first");
 
 /* Every address that is not a file gets the empty shell, so a snapshot is never built on top of a snapshot. */
@@ -123,7 +125,7 @@ async function snapshot(route) {
 const sitemap = [];
 try {
   /* First: app-only routes (dashboard and so on) keep loading through the 404 fallback. */
-  await writeFile(path.join(DIST, "404.html"), shell);
+  await writeFile(path.join(DIST, "404.html"), shell.replace("</head>", `${NOINDEX}</head>`));
   const add = async (route) => {
     const { noindex } = await snapshot(route);
     /* The trailing slash is the address GitHub Pages answers without a redirect. */
@@ -141,5 +143,8 @@ await writeFile(
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
     sitemap.map((u) => `  <url><loc>${u}</loc></url>\n`).join("") + "</urlset>\n",
 );
+/* The Sitemap line needs the full address, so it is added here and not written into public/robots.txt. */
+const robots = (await readFile(path.join(DIST, "robots.txt"), "utf8")).replace(/\s*^Sitemap:.*$/gm, "").trimEnd();
+await writeFile(path.join(DIST, "robots.txt"), `${robots}\n\nSitemap: ${SITE_URL}sitemap.xml\n`);
 console.log(`prerendered ${ROUTES.length + flats.size} pages (${flats.size} sample flats), sitemap ${sitemap.length} addresses, ${((Date.now() - started) / 1000).toFixed(1)} s`);
 process.exit(0);
