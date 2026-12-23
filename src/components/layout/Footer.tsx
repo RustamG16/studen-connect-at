@@ -1,6 +1,8 @@
 import { Link } from "react-router-dom";
 import { CONTACT_EMAIL } from "@/config";
+import { sisterSite } from "@/data/family";
 import { common } from "@/i18n/en/common";
+import { publicText } from "@/i18n/en/public";
 
 const links = [
   { to: "/how-it-works", label: common.footer.howItWorks },
@@ -19,6 +21,13 @@ export default function Footer() {
           <div>
             <p className="text-[clamp(2.5rem,7vw,5rem)] font-extrabold leading-none tracking-tight">{common.brand}</p>
             <p className="type-lead mt-4 max-w-md text-white/80">{common.footer.line}</p>
+            <p className="mt-4 flex flex-wrap items-center gap-x-1.5 text-white/80">
+              {common.family.footer}
+              <a href={sisterSite.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4">
+                {sisterSite.name}
+                <span className="sr-only"> {publicText.shared.newTab}</span>
+              </a>
+            </p>
           </div>
           <nav aria-label={common.footer.links}>
             <ul className="grid grid-cols-2 gap-x-10 md:grid-cols-1">
@@ -33,7 +42,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm text-white/85 md:flex-row md:justify-between">
-          <p>{common.footer.preparation} {common.footer.info}</p>
+          <p>{common.footer.info}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-white">
             {common.footer.email}: {CONTACT_EMAIL}
           </a>

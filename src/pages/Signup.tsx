@@ -47,7 +47,7 @@ export default function Signup() {
   };
 
   return (
-    <AuthFrame title={t.title} lead={t.lead} libi={t.libi}>
+    <AuthFrame title={t.title} lead={t.lead} libi={t.libi} pose="suitcase" backdrop="old-town" status={byMode(t.notice)}>
       {isAuthenticated && !busy ? (
         <SignedIn text={a.signedIn} action={a.goOn} to={returnTo} />
       ) : confirm ? (
@@ -70,7 +70,6 @@ export default function Signup() {
           <p className="text-sm text-ink-2">
             {t.legal} <Link to="/legal" className="font-bold text-primary-text underline underline-offset-4">{t.legalLink}</Link>.
           </p>
-          <p className="rounded-2xl bg-accent p-3 text-sm">{byMode(t.notice)}</p>
         </>
       )}
     </AuthFrame>

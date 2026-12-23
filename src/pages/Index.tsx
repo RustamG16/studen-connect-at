@@ -73,7 +73,7 @@ export default function Index() {
         />
 
         <div className="rounded-stack-top relative z-10 -mt-8 bg-primary pb-14 pt-7 text-ink md:pb-16 md:pt-9">
-          <Marquee label={t.citiesLabel} items={t.cities} />
+          <Marquee label={t.marqueeLabel} items={t.marquee} />
         </div>
 
         <SectionShell tone="sun" stacked>

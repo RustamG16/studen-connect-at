@@ -39,7 +39,7 @@ export default function Login() {
   };
 
   return (
-    <AuthFrame title={t.title} lead={t.lead} libi={t.libi}>
+    <AuthFrame title={t.title} lead={t.lead} libi={t.libi} backdrop="student-room" status={byMode(t.notice)}>
       {isAuthenticated && !busy ? (
         <SignedIn text={a.signedIn} action={a.goOn} to={returnTo} />
       ) : (
@@ -56,7 +56,6 @@ export default function Login() {
               {t.noAccount} <Link to="/signup" state={{ from: returnTo, why }} className={link}>{t.signup}</Link>
             </span>
           </p>
-          <p className="rounded-2xl bg-accent p-3 text-sm">{byMode(t.notice)}</p>
         </>
       )}
     </AuthFrame>
