@@ -1,11 +1,166 @@
-import PagePlaceholder from "@/components/layout/PagePlaceholder";
+import { Link } from "react-router-dom";
+import { toast } from "sonner";
+import { Mascot } from "@/components/family/Mascot";
+import AuthCta from "@/components/layout/AuthCta";
+import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
+import SectionShell from "@/components/layout/SectionShell";
+import MailtoButton from "@/components/cards/MailtoButton";
+import PriceCard from "@/components/cards/PriceCard";
+import { JumpNav } from "@/components/public/parts";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { PRICE_STATUS, SERVICES_STATUS, SERVICE_NOTES, getService, packages, singleServices } from "@/data/services";
+import { store } from "@/data/store";
 import { common } from "@/i18n/en/common";
+import { publicText } from "@/i18n/en/public";
+import { runIntent } from "@/lib/intent";
+import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
+
+const t = publicText.services;
+const tones = { start: "plain", arrival: "teal", "study-start": "warm" } as const;
 
 export default function Services() {
+  const hero = useHeroEntrance();
+  const reveal = useGsapReveal();
+  const { isAuthenticated } = useAuth();
+
+  /* Signed in: keep a note under My services. The email itself is sent by the visitor, not by us. */
+  const note = (id: string) => {
+    if (!isAuthenticated) return;
+    runIntent(store, { type: "add-service", id }).then(
+      () => toast.success(t.noted),
+      () => toast.error(common.auth.intentFailed),
+    );
+  };
+
+  const ask = (id: string, label: string, variant: "default" | "warm" = "default") => {
+    const service = getService(id)!;
+    return (
+      <MailtoButton variant={variant} subject={t.mailSubject(service.name)} body={t.mailBody(service.name, service.price)} onOpen={() => note(id)}>
+        {label}
+      </MailtoButton>
+    );
+  };
+
   return (
-    <PageShell>
-      <PagePlaceholder title={common.pageTitles.services} />
+    <PageShell title={common.pageTitles.services}>
+      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+        <PageHeader
+          title={t.title}
+          lead={<span className="inline-block rounded-2xl border border-warm bg-warm/15 px-4 py-2 text-base text-ink">{SERVICES_STATUS}</span>}
+          actions={
+            <JumpNav
+              label={t.jumpLabel}
+              items={[
+                { id: "packages", label: t.packagesNav },
+                { id: "single", label: t.singleNav },
+                { id: "not-sold", label: t.changedNav },
+              ]}
+            />
+          }
+          aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block lg:w-52" />}
+        />
+      </div>
+
+      <div ref={reveal}>
+        <section id="packages" tabIndex={-1} aria-label={t.packagesTitle} className="page-shell pb-20">
+          <h2 className="sr-only">{t.packagesTitle}</h2>
+          <div className="grid gap-5 lg:grid-cols-3">
+            {packages.map((p) => (
+              <PriceCard
+                key={p.id}
+                name={p.name}
+                price={p.price}
+                tone={tones[p.id]}
+                features={p.includes}
+                note={PRICE_STATUS}
+                footnote={
+                  <div className="space-y-2">
+                    <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
+                    <p><strong>{t.why}</strong> {p.why}</p>
+                  </div>
+                }
+                action={
+                  p.id === "start" ? (
+                    <Button asChild variant="pill-dark">
+                      <AuthCta to="/dashboard">{t.startFree}</AuthCta>
+                    </Button>
+                  ) : (
+                    ask(p.id, t.ask(p.name), p.id === "arrival" ? "warm" : "default")
+                  )
+                }
+              />
+            ))}
+          </div>
+        </section>
+
+        <SectionShell id="single" tabIndex={-1} tone="surface" stacked>
+          <h2 className="type-title">{t.singleTitle}</h2>
+          <p className="type-lead mt-2 text-ink-2">{t.singleLead}</p>
+          <table className="mt-8 block w-full text-left text-sm lg:table">
+            <thead className="sr-only lg:not-sr-only lg:table-header-group">
+              <tr className="border-b-2 border-ink/15">
+                {Object.values(t.columns).map((c) => (
+                  <th key={c} scope="col" className="py-3 pr-4 font-extrabold">{c}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="block space-y-4 lg:table-row-group">
+              {singleServices.map((s) => (
+                <tr key={s.id} data-reveal className="block rounded-2xl bg-background p-5 align-top lg:table-row lg:rounded-none lg:border-b lg:border-ink/10 lg:bg-transparent lg:p-0">
+                  <th scope="row" className="block font-normal lg:table-cell lg:w-[24%] lg:py-4 lg:pr-4">
+                    <span className="block text-base font-extrabold">{s.name}</span>
+                    <span className="block text-ink-2">{s.what}</span>
+                  </th>
+                  <td className="mt-3 block lg:mt-0 lg:table-cell lg:w-[24%] lg:py-4 lg:pr-4">
+                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.who}</span>
+                    {s.who}
+                  </td>
+                  <td className="mt-3 block lg:mt-0 lg:table-cell lg:w-[22%] lg:py-4 lg:pr-4">
+                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.price}</span>
+                    <span className="block text-base font-extrabold">{s.price}</span>
+                    <span className="block text-xs text-ink-2">{s.status}</span>
+                  </td>
+                  <td className="mt-3 block lg:mt-0 lg:table-cell lg:py-4">
+                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.market}</span>
+                    {s.marketFound}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <div className="mt-6">{ask("consulting-hour", t.askConsulting)}</div>
+        </SectionShell>
+
+        <SectionShell id="not-sold" tabIndex={-1} tone="accent" stacked>
+          <h2 className="type-title">{t.changedTitle}</h2>
+          <p className="type-lead mt-2 text-ink-2">{t.changedLead}</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {[
+              { title: t.legalTitle, text: t.legalText, button: t.legalButton, to: "/legal-help" },
+              { title: t.flatTitle, text: t.flatText, button: t.flatButton, to: "/for-realtors#partners" },
+            ].map((c) => (
+              <article key={c.to} data-reveal className="surface-card flex flex-col items-start gap-3 rounded-3xl p-6">
+                <h3 className="type-subtitle">{c.title}</h3>
+                <p className="text-ink-2">{c.text}</p>
+                <Button asChild variant="pill-dark" className="mt-auto">
+                  <Link to={c.to}>{c.button}</Link>
+                </Button>
+              </article>
+            ))}
+          </div>
+          <div data-reveal className="mt-8 max-w-3xl">
+            <h3 className="type-subtitle">{t.notesTitle}</h3>
+            <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-2">
+              {SERVICE_NOTES.map((n) => (
+                <li key={n}>{n}</li>
+              ))}
+              <li>{t.better}</li>
+            </ul>
+          </div>
+        </SectionShell>
+      </div>
     </PageShell>
   );
 }
