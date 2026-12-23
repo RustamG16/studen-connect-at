@@ -329,3 +329,44 @@ Model: claude-sonnet-5-6. Each problem was looked at in the browser or the code 
 | `journeys.mjs` | 32 PASS, 0 FAIL |
 | `sweep.mjs` | 0 failures |
 | `a11y.mjs` | 34 PASS, 0 failures |
+
+## Round 2b: fast tests and filter fix (23 Dec 2026)
+
+Full suite, `node qa-family/all.mjs`, one run, total 288.3 s (4 min 48 s):
+
+| Script | Passed | Failed | Seconds |
+|---|---|---|---|
+| a11y | 34 | 0 | 40.8 |
+| journeys (now with the flats filter check) | 48 | 0 | 122.8 |
+| buttons | 186 | 0 | 244.8 |
+| sweep | 152 | 0 | 244.5 |
+| All | 420 | 0 | 288.3 |
+
+Filter and sort fix (72157b5): cards on /flats stayed at opacity 0 after a filter. The old scripts missed it.
+
+New check (`journeys.mjs`, `flats-filters-1440` and `-390`, motion on): filter by city, sort, clear, typed search, empty search. Fails if a card is below full opacity or has no box 2 s after the change.
+
+| Code | Result |
+|---|---|
+| Before 72157b5 | fails at "filter by city": 2 of 4 (1440) and 3 of 4 (390) cards at opacity 0.00 |
+| After 72157b5 | failed 3 of 3 runs at "change sort": the first card stayed at 0.93 to 0.99 |
+| After 68ce72d | 16 of 16 in 3 runs, and in the full suite |
+
+The second bug: a sort during the reveal animation left a tween alive, and the glide then restored its half value. `useFlipList` now finishes that tween.
+
+Wide screens (screenshots `look/round2/wide-*`; cap `--content-max` 2240 px left unchanged):
+
+| Route | Width | Content px | % of viewport | Longest text line (characters) | Empty grid cells |
+|---|---|---|---|---|---|
+| home | 1920 | 1766 | 92.0 | 77 | none |
+| home | 2560 | 2240 | 87.5 | 80 | none |
+| flats | 1920 | 1766 | 92.0 | 76 | none |
+| flats | 2560 | 2240 | 87.5 | 76 | none |
+| services | 1920 | 1766 | 92.0 | 98 | none |
+| services | 2560 | 2240 | 87.5 | 98 | none |
+| dashboard | 1920 | 1532 | 79.8 | 73 | none |
+| dashboard | 2560 | 2095 | 81.8 | 73 | none |
+
+Opinion: 2240 px holds up (no holes, lines stay readable), but some wide tiles (flats "News from realtors", services "Universities") are mostly empty; the owner should decide.
+
+Not checked: the full suite ran once, so flakiness is unknown; screenshots were looked at for 2560 only; the home full-page shot has a long blank area under "You always see your next step" (probably the pinned scroll space, not checked by scrolling); no Firefox, Safari or touch device.
