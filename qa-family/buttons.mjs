@@ -498,7 +498,7 @@ const states = new Map();
 if (checks.some(([, signedIn]) => signedIn))
   await L.pool(viewports.map((viewport) => async () => {
     const size = `${viewport.width}x${viewport.height}`;
-    try { states.set(viewport, await L.signedInState(browsers.get(viewport), viewport)); }
+    try { states.set(viewport, await L.limit(L.signedInState(browsers.get(viewport), viewport), 90000, "test sign-up")); }
     catch (e) { results.push({ size, row: "test sign-up at /signup", status: "FAIL", reason: e.message.split("\n")[0] }); console.log(`FAIL ${size} test sign-up - ${e.message.split("\n")[0]}`); }
   }));
 await L.pool(viewports.flatMap((viewport) => checks.map(([row, signedIn, run]) => async () => {
@@ -512,12 +512,14 @@ await L.pool(viewports.flatMap((viewport) => checks.map(([row, signedIn, run]) =
   else for (let attempt = 1; attempt <= 2; attempt++) {
     errors.length = 0;
     status = "PASS", reason = "ok";
-    const { context, page } = await L.open(browsers.get(viewport), viewport, { state: signedIn ? state : undefined, errors });
-    let timer;
-    try { await Promise.race([run(page), new Promise((_, no) => { timer = setTimeout(() => no(new Error("row timed out")), 120000); })]); }
-    catch (e) { status = e.skip ? "SKIP" : "FAIL"; reason = `${e.message.split("\n")[0]} (at ${L.rel(page)})`; }
-    clearTimeout(timer);
-    await context.close().catch(() => {});
+    let context, page;
+    try {
+      await L.limit((async () => {
+        ({ context, page } = await L.open(browsers.get(viewport), viewport, { state: signedIn ? state : undefined, errors }));
+        await run(page);
+      })(), 120000, "row");
+    } catch (e) { status = e.skip ? "SKIP" : "FAIL"; reason = `${e.message.split("\n")[0]} (at ${page ? L.rel(page) : "no page"})`; }
+    await L.shut(context);
     if (!/crashed/i.test(reason)) break;
     console.log(`crashed, running again: ${size} ${row}`);
   }
@@ -525,7 +527,7 @@ await L.pool(viewports.flatMap((viewport) => checks.map(([row, signedIn, run]) =
   console.log(`${status} ${size} ${row} - ${reason} [${((Date.now() - t) / 1000).toFixed(1)}s]`);
   for (const e of errors) consoleErrors.push({ size, ...e });
 })));
-await Promise.all([...browsers.values()].map((b) => b.close()));
+await Promise.all([...browsers.values()].map((b) => L.shut(b)));
 
 const byRoute = new Map();
 for (const e of consoleErrors) {

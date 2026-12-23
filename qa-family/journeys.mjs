@@ -14,14 +14,16 @@ function journey(name, viewport, steps) {
 }
 async function walk(name, viewport, steps) {
   const errors = [];
-  const { context, page } = await L.open(browser, viewport, { errors });
+  let context, page;
+  try { ({ context, page } = await L.open(browser, viewport, { errors })); }
+  catch (e) { summary.push({ journey: name, step: "open", status: "FAIL", reason: e.message }); return console.log(`FAIL ${name} open - ${e.message}`); }
   const data = {};
   let i = 0, broken = false;
   for (const [label, run] of steps) {
     i++;
     if (broken) { summary.push({ journey: name, step: label, status: "SKIP", reason: "earlier step failed" }); continue; }
     let status = "PASS", reason = "ok";
-    try { await run(page, data); }
+    try { await L.limit(run(page, data), 90000, "step"); }
     catch (e) { status = "FAIL"; reason = `${e.message.split("\n")[0]} (at ${L.rel(page)})`; broken = true; }
     await page.waitForTimeout(600);
     await page.screenshot({ path: path.join(L.SHOTS, `${name}-${String(i).padStart(2, "0")}-${label.replace(/\W+/g, "-")}.png`) }).catch(() => {});
@@ -29,7 +31,7 @@ async function walk(name, viewport, steps) {
     console.log(`${status} ${name} ${i} ${label} - ${reason}`);
   }
   for (const e of errors) summary.push({ journey: name, step: `console ${e.route}`, status: "FAIL", reason: e.text });
-  await context.close();
+  await L.shut(context);
 }
 
 const main = (p) => p.locator("main, #main").first();
@@ -260,7 +262,7 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
   ]);
 }
 await L.pool(journeys);
-await browser.close();
+await L.shut(browser);
 const failed = summary.filter((r) => r.status === "FAIL");
 const passed = summary.filter((r) => r.status === "PASS").length;
 console.log(`\nPASS ${passed}  FAIL ${failed.length}  screenshots in ${L.SHOTS}`);

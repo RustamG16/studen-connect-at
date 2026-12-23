@@ -66,10 +66,14 @@ const jobs = [];
 const job = (name, viewport, run) => {
   if (!L.wantSize(viewport) || !L.wantRoute(name, run)) return;
   jobs.push(async () => {
-    const { context, page } = await L.open(browser, viewport);
-    try { await run(page); }
-    catch (e) { ok(false, `${name}: ${e.message.split("\n")[0]} (at ${L.rel(page)})`); }
-    await context.close();
+    let context, page;
+    try {
+      await L.limit((async () => {
+        ({ context, page } = await L.open(browser, viewport));
+        await run(page);
+      })(), 120000, "check");
+    } catch (e) { ok(false, `${name}: ${e.message.split("\n")[0]} (at ${page ? L.rel(page) : "no page"})`); }
+    await L.shut(context);
   });
 };
 const tab = async (page, r) => { await go(page, r); await page.waitForTimeout(900); await tabThrough(page, `keyboard ${r}`); };
@@ -181,10 +185,10 @@ async function motion(reducedMotion) {
 }
 for (const reducedMotion of ["no-preference", "reduce"]) {
   if (!L.wantSize(L.DESKTOP) || !L.wantRoute(`motion ${reducedMotion}`, motion)) continue;
-  jobs.push(() => motion(reducedMotion).catch((e) => ok(false, `${reducedMotion}: ${e.message.split("\n")[0]}`)));
+  jobs.push(() => L.limit(motion(reducedMotion), 150000, "motion check").catch((e) => ok(false, `${reducedMotion}: ${e.message.split("\n")[0]}`)));
 }
 await L.pool(jobs, Math.min(L.JOBS, 4));
-await browser.close();
+await L.shut(browser);
 console.log(`\n${passed} passed, ${bad.length} failures`);
 for (const b of bad) console.log(`FAIL ${b}`);
 L.finish(passed, bad.length);

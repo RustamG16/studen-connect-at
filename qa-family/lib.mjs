@@ -1,6 +1,7 @@
 // Shared helpers for the four qa-family scripts.
 import { chromium } from "playwright";
 import { fileURLToPath } from "node:url";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 const ARGS = process.argv.slice(2);
@@ -27,9 +28,35 @@ export function wantRoute(...texts) {
 export async function pool(tasks, size = JOBS) {
   let next = 0;
   await Promise.all(Array.from({ length: Math.min(size, tasks.length) }, async () => {
-    while (next < tasks.length) await tasks[next++]();
+    while (next < tasks.length) {
+      const task = tasks[next++];
+      const release = await slot();
+      try { await task(); } finally { release(); }
+    }
   }));
 }
+/* Under all.mjs every running check holds one of the slots shared by all scripts; alone there is no limit but --jobs. */
+const waiting = new Map();
+let asked = 0;
+const SHARED = !!(process.send && process.env.QA_SHARED);
+if (SHARED) process.on("message", (m) => { waiting.get(m.id)?.(); waiting.delete(m.id); });
+async function slot() {
+  if (!SHARED) return () => {};
+  const id = ++asked;
+  await new Promise((done) => { waiting.set(id, done); process.send({ slot: "take", id }); });
+  return () => process.send({ slot: "free", id });
+}
+/** Hard time limit for anything that may never settle (a stalled browser answers no call). */
+export function limit(promise, ms, what) {
+  let timer;
+  const late = new Promise((_, no) => { timer = setTimeout(() => no(new Error(`${what} timed out after ${ms / 1000} s`)), ms); });
+  return Promise.race([promise, late]).finally(() => clearTimeout(timer));
+}
+/** Closing is never worth waiting for: a browser still open is killed when the script exits. */
+export const shut = (thing, ms = 5000) => limit(Promise.resolve(thing?.close()), ms, "close").catch(() => {});
+/* Last resort for a script run on its own: it always ends. */
+const SCRIPT_S = +(process.env.QA_SCRIPT_S || 900);
+setTimeout(() => { console.log(`FAIL script still running after ${SCRIPT_S} s, stopped`); process.exit(1); }, SCRIPT_S * 1000).unref();
 const started = Date.now();
 /** Last line of every script; all.mjs reads it. Nothing checked counts as a failure. */
 export function finish(pass, fail) {
@@ -44,8 +71,22 @@ export const DESKTOP = { width: 1440, height: 780 };
 export const PHONE = { width: 390, height: 844 };
 const PREFIX = new URL(BASE + "/").pathname.replace(/\/$/, "");
 
-/** Bundled Chromium if installed, else the machine's Chrome or Edge. */
-export const launch = () => chromium.launch().catch(() => chromium.launch({ channel: "chrome" })).catch(() => chromium.launch({ channel: "msedge" }));
+/* The newest headless shell already on this machine, for when this Playwright version's own build is not installed. */
+function localShell() {
+  const root = process.env.PLAYWRIGHT_BROWSERS_PATH || path.join(process.env.LOCALAPPDATA || "", "ms-playwright");
+  const build = (d) => +d.split("-")[1];
+  try {
+    return readdirSync(root).filter((d) => /^chromium_headless_shell-\d+$/.test(d)).sort((a, b) => build(b) - build(a))
+      .map((d) => path.join(root, d, "chrome-headless-shell-win64", "chrome-headless-shell.exe")).find(existsSync);
+  } catch { return undefined; }
+}
+/** Playwright's own headless shell, else an older one on disk (much lighter than full Chrome), else Chrome or Edge. */
+export const launch = () => {
+  const start = (o) => chromium.launch({ timeout: 30000, ...o });
+  const shell = localShell();
+  return start({}).catch((e) => (shell ? start({ executablePath: shell }) : Promise.reject(e)))
+    .catch(() => start({ channel: "chrome" })).catch(() => start({ channel: "msedge" }));
+};
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
@@ -53,7 +94,7 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
  * The brand loader is marked as already seen (the app's own once-per-tab key); `loader: true` keeps it, for its own test.
  */
 export async function open(browser, viewport, { state, errors = [], reducedMotion = "no-preference", loader = false } = {}) {
-  const context = await browser.newContext({ viewport, storageState: state, reducedMotion, hasTouch: false });
+  const context = await limit(browser.newContext({ viewport, storageState: state, reducedMotion, hasTouch: false }), 30000, "new context");
   if (!loader) await context.addInitScript(() => { try { sessionStorage.setItem("c4s-loader-seen", "1"); } catch { /* about:blank */ } });
   await context.route(/\.supabase\.co\//, (route) => {
     errors.push({ route: "(network)", text: "Supabase request blocked: run the server without VITE_SUPABASE_* keys" });
@@ -61,7 +102,7 @@ export async function open(browser, viewport, { state, errors = [], reducedMotio
   });
   context.setDefaultTimeout(6000);
   context.setDefaultNavigationTimeout(30000);
-  const page = await context.newPage();
+  const page = await limit(context.newPage(), 30000, "new page");
   const watch = (p) => {
     p.on("console", (m) => m.type() === "error" && errors.push({ route: rel(p), text: m.text().slice(0, 300) }));
     p.on("pageerror", (e) => errors.push({ route: rel(p), text: String(e.message).slice(0, 300) }));
@@ -88,13 +129,13 @@ export const pathOf = (page) => rel(page).split("?")[0];
  * Network idle is not used: pages with looping clips never reach it.
  */
 export async function quiet(page, ms = 150, max = 3000) {
-  const wait = () => page.evaluate(([ms, max]) => new Promise((done) => {
+  const wait = () => limit(page.evaluate(([ms, max]) => new Promise((done) => {
     const end = () => { seen.disconnect(); clearTimeout(idle); clearTimeout(cap); done(); };
     const seen = new MutationObserver(() => { clearTimeout(idle); idle = setTimeout(end, ms); });
     seen.observe(document.body, { childList: true, subtree: true, characterData: true });
     let idle = setTimeout(end, ms);
     const cap = setTimeout(end, max);
-  }), [ms, max]);
+  }), [ms, max]), max + 10000, "page quiet");
   /* A navigation throws the page away mid-wait: wait again on the new one. */
   await wait().catch(() => page.waitForLoadState("domcontentloaded").then(wait).catch(() => {}));
 }
@@ -122,7 +163,7 @@ export async function swiped(page, action) {
 export async function settle(page) {
   await page.getByRole("status", { name: /loading/i }).waitFor({ state: "hidden", timeout: 10000 }).catch(() => {});
   await page.locator("h1, main, #main").first().waitFor({ timeout: 10000 }).catch(() => {});
-  await page.evaluate(() => document.fonts.ready.then(() => {})).catch(() => {});
+  await limit(page.evaluate(() => document.fonts.ready.then(() => {})), 10000, "fonts").catch(() => {});
   await quiet(page);
 }
 export async function go(page, route) {
@@ -198,7 +239,7 @@ export async function signedInState(browser, viewport) {
   const { context, page } = await open(browser, viewport);
   await signUp(page);
   const state = await context.storageState();
-  await context.close();
+  await shut(context);
   return state;
 }
 /** The menu as the user sees it: opens the burger on a phone. */
