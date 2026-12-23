@@ -81,8 +81,8 @@ export default function Navbar() {
   const linkClass = ({ isActive }: { isActive: boolean }) =>
     cn(
       "whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-semibold transition-colors",
-      dark ? "text-white/85 hover:bg-white/10 hover:text-white" : "text-ink hover:bg-ink/5",
-      isActive && (dark ? "bg-white/15 text-white" : "bg-ink/10"),
+      dark ? "text-white hover:bg-white/10" : "text-ink hover:bg-ink/5",
+      isActive && (dark ? "bg-black/20 text-white" : "bg-ink/10"),
     );
 
   return (
@@ -96,7 +96,7 @@ export default function Navbar() {
             aria-hidden
             className={cn(
               "absolute inset-0 -z-10 rounded-full border shadow-lg backdrop-blur-xl transition-opacity duration-300",
-              "border-white/15 bg-depth/90",
+              "border-white/15 bg-depth/[0.97]",
               dark ? "opacity-100" : "opacity-0",
             )}
           />

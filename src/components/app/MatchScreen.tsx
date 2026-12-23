@@ -69,7 +69,7 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
         ))}
       </div>
       {other.isExample && <ExampleBadge kind="profile" />}
-      <MascotClip name="celebrate" size={160} priority className="mx-auto w-28 rounded-3xl [@media(max-height:700px)]:hidden" />
+      <MascotClip name="celebrate" size={160} priority className="mx-auto w-28 brightness-[1.01] [mask-image:radial-gradient(circle,black_60%,transparent_72%)] [@media(max-height:700px)]:hidden" />
       <LibiLine face={false} className="[@media(max-height:700px)]:hidden">{t.libi}</LibiLine>
       <ol data-after className="flex justify-center gap-2 text-xs font-bold">
         {t.steps.map((s, i) => (
@@ -88,7 +88,16 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
 export default function MatchScreen({ me, other, onClose }: { me: RoommateProfile; other: RoommateProfile | null; onClose: () => void }) {
   return (
     <Dialog open={!!other} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[95svh] max-w-md overflow-y-auto overflow-x-hidden rounded-3xl" data-lenis-prevent>
+      <DialogContent className="max-h-[95svh] max-w-md overflow-y-auto overflow-x-hidden rounded-3xl" data-lenis-prevent
+        /* Opened by a swipe, so there is no trigger to go back to: focus the deck's Like button. */
+        onCloseAutoFocus={(e) => {
+          const like = document.querySelector<HTMLElement>("[data-deck-like]");
+          if (like) {
+            e.preventDefault();
+            like.focus();
+          }
+        }}
+      >
         {other && <Body me={me} other={other} onClose={onClose} />}
       </DialogContent>
     </Dialog>

@@ -53,6 +53,23 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
       await p.waitForTimeout(700);
       if ((await main(p).innerText()) === before) throw new Error("ArrowLeft changed nothing");
     }],
+    ["swipe by drag, then keyboard undo", async (p) => {
+      const card = p.locator("[data-top]").first();
+      const box = await card.boundingBox();
+      if (!box) throw new Error("no swipe card to drag");
+      const before = await card.innerText();
+      const x = box.x + box.width / 2, y = box.y + Math.min(box.height / 2, 200);
+      await p.mouse.move(x, y);
+      await p.mouse.down();
+      await p.mouse.move(x - 320, y, { steps: 12 });
+      await p.screenshot({ path: path.join(L.SHOTS, `student-${w}-drag-tilt.png`) });
+      await p.mouse.up();
+      await p.waitForTimeout(800);
+      if ((await card.innerText()) === before) throw new Error("drag changed nothing");
+      await p.keyboard.press("z");
+      await p.waitForTimeout(800);
+      if ((await card.innerText()) !== before) throw new Error("Z did not bring the card back");
+    }],
     ["reach a match", (p) => L.likeUntilMatch(p, true)],
     ["add to group", async (p) => {
       await click(p, /add (\w+ )?to (my |the )?group/i);

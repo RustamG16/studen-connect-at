@@ -46,7 +46,7 @@ export default function ForRealtors() {
           <div data-hero-fade className="mt-3"><LibiLine>{t.libi}</LibiLine></div>
         </div>
         <div data-hero-fade className="hidden justify-center [mask-image:radial-gradient(closest-side,black_82%,transparent)] md:flex">
-          <MascotClip name="key" size={360} priority className="aspect-square brightness-[1.01] w-[min(100%,52svh,24rem)]" />
+          <MascotClip name="key" size={360} priority className="aspect-square brightness-[1.01] [mask-image:radial-gradient(circle,black_60%,transparent_72%)] w-[min(100%,52svh,24rem)]" />
         </div>
       </div>
 

@@ -64,7 +64,7 @@ export default function Feed() {
 
   return (
     <PageShell title={common.pageTitles.feed}>
-      <div ref={hero} className="page-shell">
+      <div ref={hero} className="page-shell pb-20">
         <PageHeader title={t.title} lead={t.lead} actions={<Button variant="outline" asChild><Link to="/flats">{t.seeFlats}</Link></Button>} />
         <div ref={reveal} className="space-y-4">
           {first && <PostCard post={first} flats={data!.flats} featured />}

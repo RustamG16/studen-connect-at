@@ -37,6 +37,19 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
   const next = tracker.steps.find((s) => !s.doneAt);
   const share = tracker.steps.length ? done.length / tracker.steps.length : 0;
 
+  /* A newly ticked step pops in. */
+  const count = useRef(done.length);
+  useGSAP(
+    () => {
+      const ticked = done.length > count.current;
+      count.current = done.length;
+      if (!ticked || !window.matchMedia(MOTION_OK).matches) return;
+      const items = ref.current?.querySelectorAll("[data-done-item]");
+      if (items?.length) gsap.from(items[items.length - 1], { scale: 0.85, opacity: 0, duration: 0.4, ease: "back.out(2)", clearProps: "all" });
+    },
+    { scope: ref, dependencies: [done.length] },
+  );
+
   /* The rail draws in, and grows or shrinks on a tick. */
   useGSAP(
     () => {
@@ -71,7 +84,7 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
           {done.length ? (
             <ul className="mt-1 space-y-1">
               {done.map((s) => (
-                <li key={s.id} className="flex items-start gap-2 text-sm text-ink-2">
+                <li key={s.id} data-done-item className="flex items-start gap-2 text-sm text-ink-2">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-depth" aria-hidden />
                   <span>
                     {s.label} <span className="whitespace-nowrap">({day(s.doneAt!)})</span>

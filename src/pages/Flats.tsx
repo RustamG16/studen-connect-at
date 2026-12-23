@@ -82,8 +82,8 @@ export default function Flats() {
 
   return (
     <PageShell title={common.pageTitles.flats}>
-      <div ref={hero} className="page-shell">
-        <PageHeader title={t.title} lead={t.lead} className="pb-5" aside={<MascotClip name="key" size={128} priority className="hidden w-28 rounded-3xl md:block lg:w-32" />} />
+      <div ref={hero} className="page-shell pb-20">
+        <PageHeader title={t.title} lead={t.lead} className="pb-5" aside={<MascotClip name="key" size={128} priority className="hidden w-28 brightness-[1.01] [mask-image:radial-gradient(circle,black_60%,transparent_72%)] md:block lg:w-32" />} />
         <div className="surface-card space-y-2 p-3 md:p-4">
           <label className="relative block">
             <span className="sr-only">{t.search}</span>

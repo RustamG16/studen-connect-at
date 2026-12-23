@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { PRICE_STATUS, packages } from "@/data/services";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
-import { useGsapReveal, useHeroEntrance, useMagneticButton } from "@/lib/motion";
+import { useGsapReveal, useHeroEntrance, useMagneticButton, useFloat } from "@/lib/motion";
 
 const t = publicText.home;
 
@@ -22,6 +22,7 @@ export default function Index() {
   const hero = useHeroEntrance();
   const magnet = useMagneticButton<HTMLSpanElement>();
   const reveal = useGsapReveal();
+  const float = useFloat();
 
   return (
     <PageShell title={common.pageTitles.home} flush>
@@ -44,7 +45,9 @@ export default function Index() {
           </div>
           {/* The clip has the canvas colour behind Libi; the soft mask hides its edges. */}
           <div data-hero-fade className="flex justify-center [mask-image:radial-gradient(closest-side,black_82%,transparent)]">
-            <MascotClip name="welcome-loop" size={480} priority className="aspect-square brightness-[1.01] md:scale-110 w-[min(100%,22rem)] md:w-[min(100%,58svh,30rem)]" />
+            <div ref={float} className="flex w-full justify-center">
+              <MascotClip name="welcome-loop" size={480} priority className="aspect-square brightness-[1.01] md:scale-110 w-[min(100%,22rem)] md:w-[min(100%,58svh,30rem)]" />
+            </div>
           </div>
         </div>
       </div>

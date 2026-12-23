@@ -67,7 +67,7 @@ export default function Group() {
             )}
           </section>
           <aside className="on-dark space-y-3 rounded-3xl bg-depth p-6 text-white">
-            <p className="text-sm font-bold text-warm">{t.total}</p>
+            <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.total}</p>
             <p className="type-page text-white">€{view.totalBudget}</p>
             <p className="text-white/80">{t.perMonth}</p>
             <p className="text-xs text-white/80">{t.totalHelp}</p>

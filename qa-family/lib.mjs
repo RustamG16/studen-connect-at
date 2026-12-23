@@ -211,7 +211,10 @@ export async function createProfile(page, onStep) {
       await settle(page);
       return i;
     }
-    await click(page, /^(next|continue)\b|^skip\b/i, page, ["button"]);
+    const next = control(page, /^(next|continue)\b/i, ["button"]);
+    if (await has(next, 400)) await next.click();
+    else await click(page, /^skip\b/i, page, ["button"]);
+    await page.waitForTimeout(250);
   }
   throw new Error("profile: no Finish button after 10 steps");
 }

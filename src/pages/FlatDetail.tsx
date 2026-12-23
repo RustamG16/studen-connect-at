@@ -149,7 +149,7 @@ export default function FlatDetail() {
 
   return (
     <PageShell title={data?.flat?.title ?? common.pageTitles.flatDetail}>
-      <div className="page-shell">
+      <div className="page-shell pb-20">
         <Button variant="ghost" size="sm" asChild className="mb-3">
           <Link to="/flats">
             <ArrowLeft aria-hidden />

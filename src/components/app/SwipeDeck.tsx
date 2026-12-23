@@ -174,7 +174,7 @@ export function DeckButtons({ onPass, onUndo, onLike }: { onPass?: () => void; o
         <RotateCcw aria-hidden />
       </Button>
       {onLike && (
-        <Button variant="warm" size="icon" className="h-16 w-16 [&_svg]:size-7" onClick={onLike} aria-label={t.like}>
+        <Button data-deck-like variant="warm" size="icon" className="h-16 w-16 [&_svg]:size-7" onClick={onLike} aria-label={t.like}>
           <Heart className="fill-ink" aria-hidden />
         </Button>
       )}

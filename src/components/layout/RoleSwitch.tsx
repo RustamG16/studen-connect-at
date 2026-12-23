@@ -14,9 +14,9 @@ export default function RoleSwitch({ dark, showLabel, onSwitch, className }: { d
     navigate(next === "realtor" ? "/realtor" : "/dashboard");
   };
   return (
-    <div role="group" aria-label={common.nav.viewAs} className={cn("flex items-center gap-2 text-xs font-semibold", dark ? "text-white/80" : "text-ink-2", className)}>
+    <div role="group" aria-label={common.nav.viewAs} className={cn("flex items-center gap-2 text-xs font-semibold", dark ? "text-white" : "text-ink-2", className)}>
       <span aria-hidden className={cn("whitespace-nowrap", !showLabel && "sr-only")}>{common.nav.viewAs}</span>
-      <span className={cn("flex rounded-full p-0.5", dark ? "bg-white/15" : "bg-ink/10")}>
+      <span className={cn("flex rounded-full p-0.5", dark ? "bg-black/15" : "bg-ink/10")}>
         {(["student", "realtor"] as const).map((r) => (
           <button
             key={r}

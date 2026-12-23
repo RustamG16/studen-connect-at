@@ -482,7 +482,7 @@ const rows = [
 ];
 
 const browser = await L.launch();
-for (const viewport of [L.DESKTOP, L.PHONE]) {
+for (const viewport of [L.DESKTOP, L.PHONE].filter((v) => !process.env.QA_WIDTH || `${v.width}` === process.env.QA_WIDTH)) {
   const size = `${viewport.width}x${viewport.height}`;
   console.log(`\n=== ${size} ===`);
   let state;

@@ -1,4 +1,5 @@
-import { forwardRef, type HTMLAttributes } from "react";
+import { forwardRef, useImperativeHandle, useRef, type HTMLAttributes } from "react";
+import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 const tones = {
@@ -18,11 +19,28 @@ interface SectionShellProps extends HTMLAttributes<HTMLElement> {
 }
 
 const SectionShell = forwardRef<HTMLElement, SectionShellProps>(
-  ({ tone = "canvas", stacked, contained = true, className, children, ...props }, ref) => (
-    <section ref={ref} className={cn("section-y relative", tones[tone], stacked && "rounded-stack-top z-10 -mt-8", className)} {...props}>
-      {contained ? <div className="page-shell">{children}</div> : children}
-    </section>
-  ),
+  ({ tone = "canvas", stacked, contained = true, className, children, ...props }, ref) => {
+    const own = useRef<HTMLElement>(null);
+    useImperativeHandle(ref, () => own.current!, []);
+
+    /* A stacked section slides up over the one above while it scrolls in. Its 32 px travel equals the overlap, so no gap opens. */
+    useGSAP(
+      () => {
+        if (!stacked) return;
+        const mm = gsap.matchMedia();
+        mm.add(`${MOTION_OK} and (min-width: 768px)`, () => {
+          gsap.fromTo(own.current, { y: 32 }, { y: 0, ease: "none", scrollTrigger: { trigger: own.current, start: "top bottom", end: "top 55%", scrub: true } });
+        });
+      },
+      { dependencies: [stacked] },
+    );
+
+    return (
+      <section ref={own} className={cn("section-y relative", tones[tone], stacked && "rounded-stack-top z-10 -mt-8", className)} {...props}>
+        {contained ? <div className="page-shell">{children}</div> : children}
+      </section>
+    );
+  },
 );
 SectionShell.displayName = "SectionShell";
 

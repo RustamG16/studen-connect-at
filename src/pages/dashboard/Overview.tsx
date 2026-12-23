@@ -86,7 +86,7 @@ export default function Overview() {
       {priority && (
         <section data-reveal className="on-dark relative mb-4 overflow-hidden rounded-3xl bg-depth p-6 text-white md:p-8">
           <div className="relative z-10 max-w-xl sm:pr-4">
-            <p className="text-sm font-bold text-warm">{t.nextStep}</p>
+            <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.nextStep}</p>
             <h2 className="type-title mt-1 text-white">{priority.title}</h2>
             <p className="mt-2 text-white/85">{priority.text}</p>
             <div className="mt-5 flex flex-wrap gap-3">

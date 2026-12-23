@@ -27,7 +27,7 @@ export default function SayHello({ other, onOpen }: { other: RoommateProfile; on
   return (
     <div className="flex flex-col gap-2 text-center">
       {button}
-      <p className="break-all text-xs text-ink-2">
+      <p className="break-words text-xs text-ink-2">
         {contact ? `${t.shared(contact)}. ${t.hint}` : t.noContact}
         {other.isExample && ` ${t.exampleHint}`}
       </p>

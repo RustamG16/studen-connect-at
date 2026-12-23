@@ -38,3 +38,13 @@
 
   input, select, textarea { font-size: max(16px, 1em); }
 }
+
+/* Toasts must not cover the phone tab bar. */
+@media (max-width: 767.98px) {
+  html:has(.m-tabbar) [data-sonner-toaster][data-y-position="bottom"] { bottom: calc(var(--tab-h) + 8px) !important; }
+}
+
+/* A "saved" toast must not sit on a dialog button (match screen). Errors still show. */
+@media (max-width: 767.98px) {
+  body:has([role="dialog"]) [data-sonner-toast][data-type="success"] { opacity: 0 !important; pointer-events: none; }
+}

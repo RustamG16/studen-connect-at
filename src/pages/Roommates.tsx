@@ -54,9 +54,9 @@ export default function Roommates() {
           <p className="mt-6 text-sm text-ink-2">{t.testNote}</p>
         </SectionShell>
         <SectionShell tone="accent" stacked>
-          <div data-reveal className="surface-card max-w-3xl rounded-3xl p-6 md:p-8">
+          <div data-reveal className="surface-card rounded-3xl p-6 md:p-8">
             <h2 className="type-title">{t.safetyTitle}</h2>
-            <ul className="mt-5 space-y-3">
+            <ul className="mt-5 grid gap-3 md:grid-cols-2 md:gap-x-10">
               {t.safety.map((s) => (
                 <li key={s} className="flex gap-3">
                   <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-depth" aria-hidden />
