@@ -1,0 +1,120 @@
+# Care4Students redesign: morning report
+
+23 Dec 2026. Branch `family-redesign`, 14 local commits, last one `1c9eed1`. **Nothing was pushed, published, merged to `main` or sent to anyone.** The live site is unchanged.
+
+Open it: http://localhost:8080 (the local server is running). If it is down: `npm run dev` in this folder.
+
+## 1. The result in one table
+
+| Thing | State | How it was checked |
+|---|---|---|
+| Family look (colours, font, pill menu, pill buttons, rounded cards, loader) | built | tester compared with live Education4Students; I looked at 6 pages myself |
+| Mascot Libi: 10 poses, 3 clips, 4 screen pictures | built | pictures viewed; clips checked as sampled frames only |
+| Services and prices, bonus checker, Get legal help | built | texts checked line by line against FACTS.md by a second agent |
+| Dashboard: now / done / next, no document upload | built | button test, both journeys |
+| Roommates: 6-step profile, swipe, match, group, joint budget | built | journey test; both blind reviewers played it through |
+| Flats board, feed, realtor area, For realtors | built | journey test; reviewers published a flat and saw it on the board |
+| Who-pays model (your last request) | built | `/for-universities`, tiers on `/for-realtors`, strip on `/services`, "Sponsored" + "How we sort" |
+| Database (Supabase) | **written, never run** | the schema has not been run in your project |
+
+## 2. Review score (blind, real)
+
+The reviewer saw only the browser and a plain fact sheet, nothing about our intentions.
+
+| Round | Score | Design /40 | Usability /30 | Creativity /20 | Content /10 |
+|---|---|---|---|---|---|
+| First look | 78 | 31 | 23 | 15 | 9 |
+| After one fix round | **81** | 32 | 25 | 16 | 8 |
+
+No hard cap applied in either round (no dead button, no sideways scroll on a phone, no console error, no invented proof).
+
+After the 81 a second, short fix round ran on the reviewer's concrete findings (section 5). **That last round was not re-scored.** So 81 is the last measured number, not the final state.
+
+What still holds the score down, in the reviewer's words: long pages of similar cards (`/services`, `/bonuses`), the same mascot-plus-bubble on almost every page, flats shown as drawn rooms instead of photos, mostly one kind of motion (fade on scroll), and so many "in preparation / proposal" notes that the offer sounds weak.
+
+## 3. Tests (last run, after the final fix round)
+
+| Check | Result |
+|---|---|
+| `npm run build` | passes (I ran it myself; one warning: main file 938 kB) |
+| `npm run lint` | 0 errors, 12 warnings (I ran it myself) |
+| Button map, 1440x780 and 390x844 | 186 pass, 0 fail (agent's run) |
+| Two journeys (student, realtor) | 32 steps pass (agent's run) |
+| Sweep at 1265x600, 1440x780, 1905x950, 390x844 | 0 failures, console clean (agent's run) |
+| Keyboard, dialogs, reduced motion, motion | 34 pass (agent's run) |
+| Search: document upload, "completely free", removed figures, "in partnership with" | 0 hits (I ran it myself) |
+
+Not tested by anyone: Supabase mode (login, reset password, photos, the schema itself), a real phone and touch dragging, Safari, Firefox, a screen reader, 200% zoom. Email buttons were checked by their link, no mail app was opened.
+
+## 4. Your words, line by line
+
+| You said | Result | Missing or different |
+|---|---|---|
+| Redesign with the dragonfly mascot, start with studen-connect-at | done | Education4Students is not started (own plan, handover list at the end of PLAN.md) |
+| Pricing and services properly explained, best solutions and average prices | done: `/services`, market prices with place and year | all our prices are proposals; no Klagenfurt or Graz price was found for any service |
+| House finding, roommate finding, bonuses, legal work, consulting | done, with two limits | **we do not sell flat finding or legal work**: both are licensed trades in Austria. Flats are free for students, legal cases go to the student union or a lawyer |
+| Dashboard without dead ends | done | a step is ticked by the student; four roommate steps are ticked by the site when you do them, and it says so |
+| Tinder-style roommate finding, profile with photo and optional details | done | no chat: contact is by email, only if the other person chose to share an address |
+| Look for bigger houses together | done: group adds the budgets and opens the flats board filtered | |
+| Platform where students see all offers; realtors publish and make posts | done | works on one device only until the database runs |
+| No dead ends for the buttons | 186 button rows pass | |
+| No uploads for the documents (bonuses); show state, next step, done so far | done: tick boxes only | **photo** pickers exist (profile photo, up to 6 flat photos, images only). Your rule was about documents; say if you want these gone too |
+| UI like education-hub-connect, same mascot, colours and loader, only the name changes | done | E4S itself still has the old look until its own run |
+| Together with a university | page `/for-universities` and the partner slot, no name, no logo | nobody was contacted; nothing is agreed. No law clinic was found at Klagenfurt |
+| Do not overcomplicate | one tracker pattern everywhere | the info pages are still long |
+| Find more effective ways to monetize, mind the university | `.olympus/MONETIZATION.md` and on the site | every paid line needs a lawyer's yes before anything is charged |
+
+## 5. What the last fix round changed (after the 81)
+
+| Finding | Fix |
+|---|---|
+| Tracker showed "3 of 5 done" before the student ticked anything | cause: the site ticked roommate steps as you used it, and ticked "Say hello" just for opening an email. That one is removed; the others now say why they are ticked |
+| "Say hello" opened an email with no recipient | now a plain note, no button, when the match shared no address |
+| Match dialog overflowed at 1440x780 | two columns, fits |
+| Flat form used the browser's own error bubbles (German on an English site) | the site's own inline errors, focus on the first bad field |
+| `/flats` showed almost no flats in the first screen | one filter row; first row of cards visible |
+| `/for-universities` button cut by the next section; toast over buttons on a phone; `/roommates` said "you need an account" when signed in | fixed |
+
+## 6. Who did what
+
+| Step | Model (as each agent reported) |
+|---|---|
+| Plan, merges, checks, this report | Fable 5.2 |
+| Setup, foundation, both builders, integration, tester, three fix rounds | claude-sonnet-5-6 |
+| Mascot and look, copy decks and fact checks, final texts, both blind reviews | claude-opus-5-6 |
+
+- **Fast mode was off** the whole run (`sdk_opt_in_required`: only your own toggle can switch it on). Speed came from parallel agents.
+- **Higgsfield: 52.75 of 150 credits** (log: `.olympus/mascot-spend.md`). The fix rounds spent nothing; room and city pictures are drawn in code.
+
+## 7. Where I disagreed with the plan or with you
+
+| Point | What happened |
+|---|---|
+| "Proposal, owner decides" on every price | shortened to "Proposal", explained once on `/services` |
+| University of Klagenfurt as a checker answer | removed: no fund depends on it and no university may be named |
+| "University of Vienna" | still appears once, only as the name of its student union's own fund. Your rule says no university name: your call |
+| Fines (€16,000, €3,600) on the services page | removed: they concern you, not students |
+| Plan said €90 per hour is "consulting" | it is a housing consultation; agency bundles are €1,490 to €3,350; corrected from FACTS.md |
+
+## 8. What you must decide or do
+
+| # | Item |
+|---|---|
+| 1 | Run `supabase/schema.sql` in the Supabase SQL editor, then `npm run dev -- --mode supabase`. Until then everything is saved on the device only. Add `<site>/reset-password` to the allowed redirect URLs |
+| 2 | All prices: coaching €149 / €390 / €60; listings €39 / €99; boost €19; university €6,000 a year |
+| 3 | Does `hello@care4students.at` exist? Every email button uses it |
+| 4 | Company details, privacy notice, terms for the Legal page (today "in preparation") |
+| 5 | A lawyer or the trade authority on: paid listings and boosts, the referral contract, the university contract, coaching scope |
+| 6 | Mascot name "Libi"; who owns the dragonfly artwork |
+| 7 | Keep or remove the photo pickers (section 4) |
+| 8 | VAT on your own prices; "first listing free" once or always |
+| 9 | Proof for the removed numbers and quotes, or they stay removed |
+
+## 9. Known weak points (not fixed)
+
+- Flat photos are stored inside the listing row. Move them to file storage before real use.
+- Clip backgrounds are 1 to 3 colour steps off the page colour; the celebrate clip ends mid-air.
+- Main script file is 938 kB (slow first load on a weak phone).
+- Carinthia housing aid is "not checked yet", although Klagenfurt is your first city: it is not in FACTS.md.
+- `media-src/` (old video tool) points at a removed folder; `README.md` still describes the old site.
+- Left over from the run: worktrees `Care4Students-wt-a` and `-wt-b`, branches `build-a` and `build-b` (already merged, safe to remove), folder `.playwright-mcp/` (ignored by git).
