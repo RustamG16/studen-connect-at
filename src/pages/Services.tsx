@@ -1,28 +1,30 @@
 import LibiLine from "@/components/family/LibiLine";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import CityArt from "@/components/art/CityArt";
 import AuthCta from "@/components/layout/AuthCta";
-import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import MailtoButton from "@/components/cards/MailtoButton";
 import PriceCard from "@/components/cards/PriceCard";
+import PoseSwap from "@/components/family/PoseSwap";
+import FamilyCard from "@/components/public/FamilyCard";
+import PageHero from "@/components/public/PageHero";
+import Tile from "@/components/public/Tile";
 import { JumpNav } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { SERVICES_STATUS, SERVICE_NOTES, packages, singleServices } from "@/data/services";
+import { SERVICE_NOTES, packages, singleServices } from "@/data/services";
 import { store } from "@/data/store";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
 import { runIntent } from "@/lib/intent";
-import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = publicText.services;
-const tones = { start: "plain", arrival: "teal", "study-start": "warm" } as const;
+const tones = { start: "plain", arrival: "teal" } as const;
+const spans = { start: "lg:col-span-4", arrival: "lg:col-span-5" } as const;
 
 export default function Services() {
-  const hero = useHeroEntrance();
   const reveal = useGsapReveal();
   const { isAuthenticated } = useAuth();
 
@@ -44,84 +46,86 @@ export default function Services() {
   };
 
   return (
-    <PageShell title={common.pageTitles.services}>
-      <div ref={hero} className="page-shell">
-        <PageHeader
-          title={t.title}
-          lead={<span className="inline-block rounded-2xl border border-warm bg-warm/15 px-4 py-2 text-base text-ink">{SERVICES_STATUS}</span>}
-          libi={t.libi}
-          actions={
-            <JumpNav
-              label={t.jumpLabel}
-              items={[
-                { id: "packages", label: t.packagesNav },
-                { id: "single", label: t.singleNav },
-                { id: "not-sold", label: t.changedNav },
-              ]}
-            />
-          }
-          aside={<CityArt className="hidden w-80 md:block" />}
-        />
-      </div>
+    <PageShell title={common.pageTitles.services} className="!pb-0">
+      <PageHero
+        title={t.title}
+        lead={t.lead}
+        libi={t.libi}
+        status={t.status}
+        actions={
+          <JumpNav
+            label={t.jumpLabel}
+            items={[
+              { id: "packages", label: t.packagesNav },
+              { id: "single", label: t.singleNav },
+              { id: "not-sold", label: t.changedNav },
+            ]}
+          />
+        }
+        scene={{ pose: "explain", backdrop: "desk-window", alt: t.roomAlt }}
+      />
 
       <div ref={reveal}>
-        <section aria-labelledby="who-pays" className="page-shell pb-12">
-          <h2 id="who-pays" className="type-subtitle">{t.whoPaysTitle}</h2>
-          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <SectionShell id="packages" tabIndex={-1} tone="surface" stacked aria-label={t.packagesTitle}>
+          <h2 className="type-title">{t.packagesTitle}</h2>
+          <p className="mt-2 text-ink-2">{t.mailHint}</p>
+          <div className="mt-8 grid gap-5 lg:grid-cols-12">
+            {packages.map((p) => (
+              <div key={p.id} className={`flex ${spans[p.id]}`}>
+                <PriceCard
+                  className="w-full border border-line !bg-background"
+                  name={p.name}
+                  price={p.price}
+                  tone={tones[p.id]}
+                  description={p.line}
+                  features={p.includes}
+                  footnote={
+                    <div className="space-y-2">
+                      {p.not && <p><strong>{t.not}</strong> {p.not}</p>}
+                      <p><strong>{t.who}</strong> {p.who}</p>
+                      <details>
+                        <summary className="min-h-11 cursor-pointer py-3 font-bold text-primary-text">{t.compare}</summary>
+                        <div className="space-y-2">
+                          <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
+                          <p><strong>{t.why}</strong> {p.why}</p>
+                        </div>
+                      </details>
+                    </div>
+                  }
+                  action={
+                    p.id === "start" ? (
+                      <Button asChild variant="pill-dark">
+                        <AuthCta to="/dashboard">{t.startFree}</AuthCta>
+                      </Button>
+                    ) : (
+                      ask(p.id, t.ask(p.name), "warm")
+                    )
+                  }
+                />
+              </div>
+            ))}
+            <FamilyCard span="lg:col-span-3" />
+          </div>
+        </SectionShell>
+
+        <SectionShell tone="lagoon" stacked aria-labelledby="who-pays">
+          <h2 id="who-pays" className="type-title">{t.whoPaysTitle}</h2>
+          <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
             {t.whoPays.map((w, i) => (
-              <li key={w.who} data-reveal className={`rounded-2xl p-4 ${i === 0 ? "bg-primary" : "bg-accent"}`}>
-                <span className="block font-extrabold">{w.who}</span>
-                <span className="block text-sm">{w.what}</span>
-              </li>
+              <Tile key={w.who} as="li" span={i < 2 ? "lg:col-span-3" : "lg:col-span-2"} className={i === 0 ? "bg-primary" : "bg-surface"}>
+                <span className="type-subtitle block">{w.who}</span>
+                <span className="mt-2 block">{w.what}</span>
+                {i < 2 && <PoseSwap rest={i === 0 ? "welcome" : "think"} active={i === 0 ? "high-five" : "checklist"} size={240} className="ml-auto mt-4 h-32 w-32 3xl:h-44 3xl:w-44" />}
+              </Tile>
             ))}
           </ul>
-        </section>
+        </SectionShell>
 
-        <section id="packages" tabIndex={-1} aria-label={t.packagesTitle} className="page-shell pb-20">
-          <h2 className="type-title">{t.packagesTitle}</h2>
-          <p className="mb-6 mt-2 text-ink-2">{t.allProposals} {t.mailHint}</p>
-          <div className="grid gap-5 lg:grid-cols-3">
-            {packages.map((p) => (
-              <PriceCard
-                key={p.id}
-                name={p.name}
-                price={p.price}
-                tone={tones[p.id]}
-                description={p.line}
-                features={p.includes}
-                note=""
-                footnote={
-                  <div className="space-y-2">
-                    {p.not && <p><strong>{t.not}</strong> {p.not}</p>}
-                    <p><strong>{t.who}</strong> {p.who}</p>
-                    <details>
-                      <summary className="min-h-11 cursor-pointer py-3 font-bold text-primary-text">{t.compare}</summary>
-                      <div className="space-y-2">
-                        <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
-                        <p><strong>{t.why}</strong> {p.why}</p>
-                      </div>
-                    </details>
-                  </div>
-                }
-                action={
-                  p.id === "start" ? (
-                    <Button asChild variant="pill-dark">
-                      <AuthCta to="/dashboard">{t.startFree}</AuthCta>
-                    </Button>
-                  ) : (
-                    ask(p.id, t.ask(p.name), p.id === "arrival" ? "warm" : "default")
-                  )
-                }
-              />
-            ))}
-          </div>
-        </section>
-
-        <SectionShell id="single" tabIndex={-1} tone="surface" stacked>
+        <SectionShell id="single" tabIndex={-1} tone="depth" stacked>
           <h2 className="type-title">{t.singleTitle}</h2>
-          <p className="type-lead mt-2 text-ink-2">{t.singleLead}</p>
-          <p className="mt-2 text-sm font-semibold">{t.allProposals}</p>
-          <table className="mt-8 block w-full text-left text-sm lg:table">
+          <p className="type-lead mt-2 text-white/85">{t.singleLead}</p>
+          <div className="mt-8 rounded-[2rem] bg-surface p-4 text-ink md:p-8 [&_:focus-visible]:!outline-depth">
+          <table className="block w-full text-left text-sm lg:table">
             <thead className="sr-only lg:not-sr-only lg:table-header-group">
               <tr className="border-b-2 border-ink/15">
                 {Object.values(t.columns).map((c) => (
@@ -155,34 +159,40 @@ export default function Services() {
               ))}
             </tbody>
           </table>
-          <div className="mt-6">{ask("consulting-hour", t.askConsulting)}</div>
+          </div>
+          <div className="mt-6">{ask("consulting-hour", t.askConsulting, "warm")}</div>
         </SectionShell>
 
-        <SectionShell id="not-sold" tabIndex={-1} tone="accent" stacked>
+        <SectionShell id="not-sold" tabIndex={-1} tone="sun" stacked className="!pb-[calc(var(--section-y)+2rem)]">
           <h2 className="type-title">{t.changedTitle}</h2>
           <p className="type-lead mt-2 text-ink-2">{t.changedLead}</p>
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            {t.limits.map((c) => (
-              <article key={c.to} data-reveal className="surface-card flex flex-col items-start gap-3 rounded-3xl p-6">
+          <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+            {t.limits.map((c, i) => (
+              <Tile key={c.to} as="li" span={i === 0 ? "lg:col-span-5 lg:row-span-2" : "lg:col-span-7"} className="items-start gap-3 bg-surface">
                 <h3 className="type-subtitle">{c.title}</h3>
                 <p className="text-ink-2">{c.why}</p>
                 <p>{c.now}</p>
-                <Button asChild variant="pill-dark" className="mt-auto">
+                <Button asChild variant="pill-dark" className={i === 0 ? "" : "mt-auto"}>
                   <Link to={c.to}>{c.button}</Link>
                 </Button>
-              </article>
+                {i === 0 && <PoseSwap rest="legal" active="explain" size={320} className="mx-auto mt-auto hidden h-56 w-full lg:block 3xl:h-72" />}
+              </Tile>
             ))}
-          </div>
+          </ul>
           <LibiLine className="mt-6">{t.limitsLibi}</LibiLine>
-          <div data-reveal className="mt-8 max-w-3xl">
+          <div className="mt-10 grid gap-8 lg:grid-cols-2">
+            <div data-reveal>
             <h3 className="type-subtitle">{t.notesTitle}</h3>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-2">
               {SERVICE_NOTES.map((n) => (
                 <li key={n}>{n}</li>
               ))}
             </ul>
-            <h3 className="type-subtitle mt-8">{t.betterTitle}</h3>
+            </div>
+            <div data-reveal>
+            <h3 className="type-subtitle">{t.betterTitle}</h3>
             <p className="mt-3 text-ink-2">{t.better}</p>
+            </div>
           </div>
         </SectionShell>
       </div>

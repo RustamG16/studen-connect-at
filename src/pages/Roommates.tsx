@@ -1,23 +1,30 @@
 import { useNavigate } from "react-router-dom";
-import { ShieldCheck } from "lucide-react";
-import { Mascot } from "@/components/family/Mascot";
-import PageHeader from "@/components/layout/PageHeader";
+import { Heart, ShieldCheck } from "lucide-react";
+import ExampleBadge from "@/components/cards/ExampleBadge";
+import PinnedSteps, { type Step } from "@/components/family/PinnedSteps";
+import PoseSwap from "@/components/family/PoseSwap";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
+import PageHero from "@/components/public/PageHero";
+import Tile from "@/components/public/Tile";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useStoreQuery } from "@/data/store/hooks";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
-import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = publicText.roommates;
 const PROFILE = "/dashboard/roommates/profile";
 const DECK = "/dashboard/roommates";
 
+const poses = ["phone", "think", "high-five", "box"] as const;
+const steps: Step[] = t.steps.map((step, i) => ({ ...step, pose: poses[i] }));
+
+const chip = "absolute z-10 flex items-center gap-2 rounded-2xl bg-white p-2.5 text-ink shadow-card-hover md:gap-3 md:p-3";
+
 export default function Roommates() {
-  const hero = useHeroEntrance();
   const reveal = useGsapReveal();
   const authIntent = useAuthIntent();
   const navigate = useNavigate();
@@ -29,50 +36,71 @@ export default function Roommates() {
   const open = async () => {
     if ((await authIntent(undefined, to)) === "done") navigate(to);
   };
+  const action = (
+    <Button variant="warm" size="lg" onClick={open}>
+      {to === DECK ? t.deck : t.create}
+    </Button>
+  );
 
   return (
-    <PageShell title={common.pageTitles.roommatesPublic}>
-      <div ref={hero} className="page-shell pb-10">
-        <PageHeader
-          title={t.title}
-          lead={t.lead}
-          libi={t.libi}
-          actions={
-            <div>
-              <Button variant="warm" size="lg" onClick={open}>{to === DECK ? t.deck : t.create}</Button>
-              {!isAuthenticated && <p className="mt-3 text-sm text-ink-2">{t.createHint}</p>}
-            </div>
-          }
-          aside={<Mascot pose="celebrate" size={240} priority className="hidden w-48 md:block" />}
-        />
-      </div>
+    <PageShell title={common.pageTitles.roommatesPublic} className="!pb-0">
+      <PageHero
+        title={t.title}
+        lead={t.lead}
+        libi={t.libi}
+        status={t.testNote}
+        actions={
+          <>
+            {action}
+            {!isAuthenticated && <p className="basis-full text-sm text-ink-2">{t.createHint}</p>}
+          </>
+        }
+        scene={{
+          pose: "high-five",
+          backdrop: "student-room",
+          chips: (
+            <>
+              <div data-depth={24} className="absolute -left-1 top-[8%] z-10 lg:-left-5">
+                <div data-drift className={`${chip} !static`}>
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm">
+                    <Heart className="h-5 w-5 fill-ink" aria-hidden />
+                  </span>
+                  <span className="text-sm font-extrabold md:text-base">{t.matchChip}</span>
+                  <ExampleBadge className="!px-2 !text-[10px]" />
+                </div>
+              </div>
+              <div data-depth={14} className="absolute -bottom-2 right-0 z-10">
+                <div data-drift className={`${chip} !static`}>
+                  <span className="text-xs font-bold md:text-sm">{t.profileChip}</span>
+                  <ExampleBadge className="!px-2 !text-[10px]" />
+                </div>
+              </div>
+            </>
+          ),
+        }}
+      />
+
       <div ref={reveal}>
-        <SectionShell tone="surface" stacked>
-          <h2 className="type-title">{t.howTitle}</h2>
-          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-            {t.steps.map((s, i) => (
-              <li key={s.title} data-reveal className="rounded-3xl bg-background p-6">
-                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-lg font-extrabold">{i + 1}</span>
-                <h3 className="type-subtitle mt-4">{s.title}</h3>
-                <p className="mt-2 text-ink-2">{s.text}</p>
-              </li>
-            ))}
-          </ol>
-          <p className="mt-6 text-sm text-ink-2">{t.testNote}</p>
-        </SectionShell>
-        <SectionShell tone="accent" stacked>
-          <div data-reveal className="surface-card rounded-3xl p-6 md:p-8">
-            <h2 className="type-title">{t.safetyTitle}</h2>
-            <ul className="mt-5 grid gap-3 md:grid-cols-2 md:gap-x-10">
-              {t.safety.map((s) => (
-                <li key={s} className="flex gap-3">
-                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-depth" aria-hidden />
-                  {s}
-                </li>
-              ))}
-            </ul>
-            <h3 className="type-subtitle mt-8">{t.honestTitle}</h3>
-            <p className="mt-2 text-ink-2">{t.honestText}</p>
+        <PinnedSteps title={t.howTitle} lead={t.stepsLead} steps={steps} stepLabel={t.stepLabel} footer={action} />
+
+        <SectionShell tone="sun" stacked className="!pb-[calc(var(--section-y)+2rem)]">
+          <h2 className="type-title">{t.safetyTitle}</h2>
+          <div className="mt-8 grid gap-4 lg:grid-cols-12 lg:gap-5">
+            <Tile span="lg:col-span-8" className="bg-surface">
+              <ul className="grid gap-4 md:grid-cols-2 md:gap-x-10">
+                {t.safety.map((s) => (
+                  <li key={s} className="flex gap-3">
+                    <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-depth" aria-hidden />
+                    {s}
+                  </li>
+                ))}
+              </ul>
+            </Tile>
+            <Tile span="lg:col-span-4" className="ground-lagoon items-start gap-3">
+              <h3 className="type-subtitle">{t.honestTitle}</h3>
+              <p>{t.honestText}</p>
+              <PoseSwap rest="think" active="explain" size={280} className="mx-auto mt-auto h-48 w-full 3xl:h-64" />
+            </Tile>
           </div>
         </SectionShell>
       </div>

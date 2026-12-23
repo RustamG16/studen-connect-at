@@ -44,8 +44,8 @@ export const publicText = {
       bonus: "Bonus: may be open to you",
       bonusMeta: "Bonus checker",
     },
-    citiesLabel: "Student cities in Austria",
-    cities: ["Vienna", "Graz", "Linz", "Salzburg", "Innsbruck", "Klagenfurt"],
+    marqueeLabel: "What you find here",
+    marquee: ["Flats", "Klagenfurt", "Roommates", "Graz", "Bonuses", "Vienna", "Checklists"],
     teaser: {
       title: "Rooms like these",
       lead: "These six pictures are examples, so you can try the flats board. They are not real offers.",
@@ -67,7 +67,7 @@ export const publicText = {
       "Help students find each other as roommates",
       "Show which bonuses may be open to you, with official links",
       "Explain general rules in simple words",
-      "Prepare paid coaching about study and settling in. You cannot buy it yet.",
+      "Prepare paid coaching about settling in. You cannot buy it yet.",
     ],
     dontTitle: "We do not",
     dont: [
@@ -78,7 +78,7 @@ export const publicText = {
       "Ask you to pay to see a realtor's contact details",
     ],
     servicesTitle: "Need a person, not a page?",
-    servicesText: "We plan paid coaching for your first weeks and for study choice. All prices are proposals, and we show what others charge.",
+    servicesText: "We plan paid coaching for your first weeks in Austria. All prices are proposals, and we show what others charge.",
     servicesLink: "See services",
     legalTitle: "Rules in simple words",
     legalText: "We explain the general rules for free. For your own case, we show you who can help. The student union (ÖH) gives free advice.",
@@ -90,7 +90,9 @@ export const publicText = {
   services: {
     title: "Services and prices",
     libi: "I read the price lists, so you can keep your evening.",
-    allProposals: "Every price here is a proposal.",
+    lead: "What we do for you once you are in Austria, what it may cost, and what we leave to licensed people.",
+    status: "Care4Students is in preparation. Nothing can be bought yet. Every price here is a proposal.",
+    roomAlt: "Libi explaining, beside a tidy desk by a window",
     compare: "What others charge, and why this price",
     mailHint: "The \"Ask\" buttons open your email app with a ready text. Nothing is sent until you send it yourself.",
     jumpLabel: "On this page",
@@ -105,7 +107,7 @@ export const publicText = {
       { who: "Partners", what: "Offers, always labelled as advertising. No partner yet." },
       { who: "Coaching", what: "Optional. Only the student who wants it pays." },
     ],
-    packagesTitle: "Three ways to start",
+    packagesTitle: "Two ways to start",
     who: "Who does it:",
     marketFound: "What others charge:",
     why: "Why this price:",
@@ -149,6 +151,7 @@ export const publicText = {
   },
   bonuses: {
     title: "Which bonuses are open to you?",
+    status: "Care4Students is in preparation. The checker gives general information. No grant is guaranteed.",
     lead: "Answer five short questions. We show what is open, what is unclear and what is usually not open.",
     honest: "Most cash aid in Austria is not open to a student who only has a student permit. We tell you before you spend time on it.",
     libi: "Be honest with me. I am a dragonfly, not an office.",
@@ -228,6 +231,7 @@ export const publicText = {
   },
   legalHelp: {
     title: "Get legal help",
+    contactsTitle: "Who can help you",
     lead: "We explain the general rules for free. For your own case, we show you who can help.",
     libi: "I have read the law books. I still do not get to wear the robe.",
     notAdvice: "This is general information, not legal advice. We do not look at your contract, write letters for you or represent you.",
@@ -315,6 +319,7 @@ export const publicText = {
     title: "How it works",
     lead: "You decide, you apply, you sign. We show the way and keep the list.",
     libi: "Three ways in. I counted twice.",
+    status: "Care4Students is in preparation. You can try all three ways with example data.",
     paths: [
       {
         title: "Find a flat",
@@ -348,14 +353,17 @@ export const publicText = {
     title: "Questions and answers",
     lead: "Short, honest answers. If the answer is no, we say no.",
     libi: "Ask me anything. Except why flats are never as big as in the photos.",
+    status: "Care4Students is in preparation. Nothing can be bought yet.",
+    topicsLabel: "Jump to a topic",
     groups: [
       {
         title: "The basics",
         items: [
           { q: "Is it free?", a: ["You can start for free. The flats board, roommate matching, bonus checker and checklists cost students €0 (proposal). Personal coaching will cost money. Nothing can be bought yet, and all prices are proposals."] },
           { q: "Can I use Care4Students now?", a: ["You can try it. The platform is in test mode. Flats and people marked \"Example\" are not real, so please do not plan your move around them."] },
-          { q: "What will coaching cost?", a: ["Our proposals are: €60 (proposal) for one consulting hour, €149 (proposal) for Arrival coaching and €390 (proposal) for Study start. The services page shows what is included and what others charge."], link: { to: "/services", label: "See services" } },
+          { q: "What will coaching cost?", a: ["Our proposals are: €60 (proposal) for one consulting hour and €149 (proposal) for Arrival coaching. The services page shows what is included and what others charge."], link: { to: "/services", label: "See services" } },
           { q: "The student union is free. Why use Care4Students?", a: ["Use both. The student union gives free personal advice on grants, leases and permits. We put flats, roommates, bonuses and your next steps in one place."] },
+          { q: "I am not in Austria yet. Can you help me choose a programme?", a: ["No. Care4Students helps from your arrival in Austria. Choosing a programme and applying is handled by our sister site, Education4Students."], external: true },
           { q: "What does the university do?", a: ["At the moment, nothing. We have no university partner. We would like to work with one later, for example so that it can check our general information and tell new students about it. If that happens, we will say so here. We will not give your data to a university unless you agree to it separately."] },
         ],
       },
@@ -444,6 +452,7 @@ export const publicText = {
     subject: "Question for Care4Students",
     body: "Hello Care4Students team,\n\nmy question is:\n\n\nBest regards\n",
     addressLabel: "Our email address",
+    status: "Care4Students is in preparation. We answer by email.",
     other: "Maybe there is a faster way",
     topics: [
       { title: "A legal question", text: "We cannot answer questions about your own case. We can show you who can.", button: "Get legal help", to: "/legal-help" },
@@ -456,6 +465,7 @@ export const publicText = {
     title: "Legal information",
     pending: "Care4Students is in preparation. This page shows what we can already say and what is still missing.",
     jumpLabel: "On this page",
+    libi: "The long words are on this page. I kept them short.",
     sections: [
       { id: "company", title: "Company details", text: ["Company details follow before launch.", `Until then you can write to ${CONTACT_EMAIL}.`] },
       {
@@ -508,6 +518,7 @@ export const publicText = {
     title: "Show your flats to students first",
     lead: "Publish flats and write posts. Students who look for a home in Austria can email you directly.",
     status: "The platform is in preparation. You can try publishing in test mode. Nothing is charged.",
+    roomAlt: "Libi holding a house key in an old-town street",
     libi: "Good light, honest photos, real costs. Students notice.",
     publish: "Publish your first flat",
     pricing: "Ask about pricing",
@@ -570,7 +581,7 @@ export const publicText = {
   },
   universities: {
     title: "An arrival and housing service for your students",
-    lead: "One link to send before arrival: flats, roommates, checklists and rules in simple words. You point to it, we run it.",
+    lead: "One link for your new students: flats, roommates, checklists and rules in simple words. You point to it, we run it.",
     status: "An offer in preparation. No university has agreed to anything.",
     libi: "New students ask me everything twice. I do not mind.",
     talk: "Talk to us",
@@ -578,7 +589,7 @@ export const publicText = {
     body: "Hello Care4Students team,\n\nI would like to talk about the arrival and housing service.\n\nInstitution:\nOffice:\nMy question:\n\n\nBest regards\n",
     getTitle: "What a university gets",
     get: [
-      { want: "International students who arrive and stay", gets: "One link to send before arrival: flats, roommates and checklists. In English today." },
+      { want: "International students who arrive and stay", gets: "One link to send to new students: flats, roommates and checklists. In English today." },
       { want: "Fewer repeated questions at the international office", gets: "The checklist and \"Get legal help\" pages answer common ones. The university's own services can be shown there too." },
       { want: "To know what new students struggle with", gets: "A yearly anonymous report. It is planned, and only for groups large enough to stay anonymous." },
       { want: "No responsibility for housing itself", gets: "We run the board. The university only points to it." },
@@ -623,6 +634,10 @@ export const publicText = {
     honestTitle: "What we cannot promise",
     honestText: "We do not check who people are, and we cannot promise a match. Take your time before you sign a lease together.",
     testNote: "Test mode. Profiles marked \"Example profile\" are not real people.",
+    stepsLead: "From a short profile to a flat you look at together.",
+    stepLabel: (n: number) => `Step ${n}`,
+    matchChip: "It's a match",
+    profileChip: "Quiet at home, cooks often",
   },
   auth: {
     email: "Email",

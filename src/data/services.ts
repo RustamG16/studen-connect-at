@@ -4,7 +4,7 @@ export const SERVICES_STATUS = "Care4Students is in preparation. Nothing can be 
 export const PRICE_STATUS = "Proposal";
 
 export interface Package {
-  id: "start" | "arrival" | "study-start";
+  id: "start" | "arrival";
   name: string;
   /** One line under the price. */
   line: string;
@@ -46,22 +46,9 @@ export const packages: Package[] = [
     ],
     not: "No flat search, no legal advice, no forms filled in for you.",
     marketFound:
-      "One Vienna agency lists €90 for a 1-hour talk about housing (2026). Vienna bundles with a housing, admission or permit service cost €1,490 to €3,350 (two agencies, 2026; the lowest is a reduced price). Those bundles contain more than ours.",
-    why: "You pay for our time. We do no admission or permit work, so the price is lower.",
+      "One Vienna agency lists €90 for a 1-hour talk about housing (2026). Larger Vienna bundles with more services cost €1,490 to €3,350 (two agencies, 2026; the lowest is a reduced price). Those bundles contain more than ours.",
+    why: "You pay for our time. We file nothing for you, so the price is lower.",
     who: "Care4Students does it and would bill you.",
-    status: PRICE_STATUS,
-  },
-  {
-    id: "study-start",
-    name: "Study start",
-    line: "Arrival coaching plus help with choosing your studies.",
-    priceEur: 390,
-    price: "€390",
-    includes: ["Everything in Arrival coaching", "Three sessions on study choice and admission steps", "A clear list of what you file, and where"],
-    not: "We do not apply for you, and we cannot promise a study place.",
-    marketFound: "Admission service only: €1,200 to €1,875 (two Vienna agencies, 2026).",
-    why: "We explain, we do not file. That is less work than a full admission service, so it costs less.",
-    who: "Care4Students explains and would bill you. You file everything yourself.",
     status: PRICE_STATUS,
   },
 ];
@@ -84,7 +71,7 @@ export const singleServices: SingleService[] = [
   single({
     id: "consulting-hour",
     name: "Consulting hour",
-    what: "One call about studying or settling in. 60 minutes and your questions. General information only, no legal advice.",
+    what: "One call about settling in. 60 minutes and your questions. General information only, no legal advice.",
     who: "Care4Students does it and would bill you.",
     price: "€60 per hour",
     priceEur: 60,

@@ -2,11 +2,10 @@ import LibiLine from "@/components/family/LibiLine";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
-import { Mascot } from "@/components/family/Mascot";
-import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import StatusBadge from "@/components/cards/StatusBadge";
+import PageHero from "@/components/public/PageHero";
 import { ExternalButton, jumpTo } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
 import { housingAidUnchecked, bonuses, type Bonus, type Openness, type Result } from "@/data/bonuses";
@@ -18,7 +17,7 @@ import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
 import { formatDate } from "@/lib/format";
 import { QUESTIONS, useLedger } from "@/lib/ledger";
-import { useFlipList, useHeroEntrance } from "@/lib/motion";
+import { useFlipList } from "@/lib/motion";
 import { scrollToElement } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
@@ -50,7 +49,7 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
   };
 
   return (
-    <article data-flip-id={bonus.id} aria-labelledby={`bonus-${bonus.id}`} className="surface-card flex flex-col gap-3 rounded-3xl p-6">
+    <article data-flip-id={bonus.id} aria-labelledby={`bonus-${bonus.id}`} className="surface-card flex flex-col gap-3 rounded-[2rem] p-6 transition-shadow duration-300 hover:shadow-card-hover">
       <div>
         {result && <StatusBadge status={result.status} className="mb-3" />}
         <h3 id={`bonus-${bonus.id}`} className="type-subtitle">{bonus.name}</h3>
@@ -103,7 +102,6 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
 }
 
 export default function Bonuses() {
-  const hero = useHeroEntrance();
   const ledger = useLedger();
   const [shown, setShown] = useState(ledger.complete);
   const [missing, setMissing] = useState(0);
@@ -148,19 +146,19 @@ export default function Bonuses() {
   };
 
   return (
-    <PageShell title={common.pageTitles.bonuses}>
-      <div ref={hero} className="page-shell">
-        <PageHeader title={t.title} lead={t.lead} libi={t.libi} aside={<Mascot pose="think" size={200} priority className="hidden w-40 md:block" />} />
+    <PageShell title={common.pageTitles.bonuses} className="!pb-0">
+      <PageHero title={t.title} lead={t.lead} libi={t.libi} status={t.status} scene={{ pose: "coin", ground: "warm" }} />
 
-        <section id="checker" tabIndex={-1} aria-labelledby="checker-title" className="surface-card mb-16 rounded-3xl p-6 md:p-8">
-          <h2 id="checker-title" className="type-subtitle">{t.checkerTitle}</h2>
-          <p className="mt-2 max-w-3xl xl:max-w-[36em] text-ink-2">{t.honest} {t.private}</p>
-          <div className="mt-6 space-y-5">
+      <SectionShell id="checker" tabIndex={-1} tone="depth" stacked aria-labelledby="checker-title">
+        <h2 id="checker-title" className="type-title">{t.checkerTitle}</h2>
+        <p className="type-lead mt-3 max-w-3xl text-white/85">{t.honest} {t.private}</p>
+        <div className="mt-8 rounded-[2rem] bg-surface p-5 text-ink md:p-8 [&_:focus-visible]:!outline-depth">
+          <div className="grid gap-x-12 gap-y-6 wide:grid-cols-2">
             {QUESTIONS.map((q) => {
               const unanswered = missing > 0 && !ledger.answers[q.id];
               const first = unanswered && QUESTIONS.find((x) => !ledger.answers[x.id])?.id === q.id;
               return (
-              <fieldset key={q.id} id={`q-${q.id}`} aria-describedby={unanswered ? `q-${q.id}-error` : undefined} className={cn("grid gap-2 md:grid-cols-[16rem_1fr] md:items-center", unanswered && "rounded-2xl bg-destructive/5 p-3 ring-2 ring-destructive/60")}>
+              <fieldset key={q.id} id={`q-${q.id}`} aria-describedby={unanswered ? `q-${q.id}-error` : undefined} className={cn("grid gap-2 md:grid-cols-[16rem_1fr] md:content-start md:items-center", unanswered && "rounded-2xl bg-destructive/5 p-3 ring-2 ring-destructive/60")}>
                 <legend className="float-left mb-2 w-full text-sm font-extrabold md:mb-0 md:w-auto">
                   {q.label}
                   {q.help && <span className="mt-0.5 block font-normal text-ink-2">{q.help}</span>}
@@ -196,10 +194,10 @@ export default function Bonuses() {
             {withResults && <Button variant="outline" size="lg" onClick={change}>{t.change}</Button>}
             <p role="status" className="text-sm font-semibold">{missing > 0 ? t.missing(missing) : ""}</p>
           </div>
-        </section>
-      </div>
+        </div>
+      </SectionShell>
 
-      <SectionShell id="results" tabIndex={-1} tone="accent" stacked>
+      <SectionShell id="results" tabIndex={-1} tone="lagoon" stacked className="!pb-[calc(var(--section-y)+2rem)]">
         <h2 className="type-title">{withResults ? t.resultsTitle : t.listTitle}</h2>
         <p className="mt-2 text-ink-2">{withResults ? t.resultsLead : t.listLead}</p>
         {hint && <p className="mt-3 max-w-3xl xl:max-w-[36em] font-semibold">{hint}</p>}
@@ -230,7 +228,7 @@ export default function Bonuses() {
         </div>
         {!visible.length && <p className="mt-6">{t.empty}</p>}
         {(!withResults || (filter === "all" && housingAidUnchecked(ledger.answers.city))) && (
-          <aside className="mt-5 flex flex-col items-start gap-3 rounded-3xl border-2 border-dashed border-depth/40 p-6">
+          <aside className="mt-5 flex flex-col items-start gap-3 rounded-[2rem] border-2 border-dashed border-depth/40 p-6 md:p-8">
             <h3 className="type-subtitle">{t.otherProvinces.title}</h3>
             <p className="text-sm">{t.otherProvinces.text}</p>
             <ExternalButton href={union.url!} variant="outline" size="sm">{t.otherProvinces.button}</ExternalButton>

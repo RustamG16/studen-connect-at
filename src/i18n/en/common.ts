@@ -45,7 +45,6 @@ export const common = {
   },
   footer: {
     line: "Free to start. Coaching is paid. You pay no commission for flats on this platform.",
-    preparation: "Care4Students is in preparation. Nothing can be bought yet.",
     howItWorks: "How it works",
     faq: "Questions and answers",
     contact: "Contact",
@@ -55,6 +54,14 @@ export const common = {
     email: "Email us",
     links: "More pages",
     info: "General information, not legal advice.",
+  },
+  /* The sister site (data/family.ts). It does study choice and applications, before arrival. */
+  family: {
+    footer: "Part of the same family:",
+    menu: "Not in Austria yet?",
+    cardTitle: "Not in Austria yet?",
+    cardText: "Choosing a programme and applying is handled by our sister site Education4Students.",
+    cardButton: "Go to Education4Students",
   },
   labels: {
     example: "Example",
@@ -227,10 +234,6 @@ export const common = {
     arrival: {
       subject: "Question about Arrival coaching",
       body: "Hello Care4Students,\n\nI am interested in Arrival coaching (€149, proposal). I know it cannot be bought yet.\n\nMy city: [city]\nI arrive or arrived on: [date]\nWhat I need help with: [your words]\n\nPlease tell me when it starts.\n\nThank you\n",
-    },
-    "study-start": {
-      subject: "Question about Study start",
-      body: "Hello Care4Students,\n\nI am interested in Study start (€390, proposal). I know it cannot be bought yet, and that I file every application myself.\n\nWhat I want to study: [subject]\nWhere I am now: [country or city]\nWhen I want to start: [semester]\nMy question: [your words]\n\nThank you\n",
     },
     "consulting-hour": {
       subject: "Question about a consulting hour",

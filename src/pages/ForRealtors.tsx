@@ -1,7 +1,10 @@
 import LibiLine from "@/components/family/LibiLine";
+import PoseSwap from "@/components/family/PoseSwap";
+import PageHero from "@/components/public/PageHero";
+import Tile from "@/components/public/Tile";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
-import { Mascot, MascotClip } from "@/components/family/Mascot";
+import { Mascot } from "@/components/family/Mascot";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import MailtoButton from "@/components/cards/MailtoButton";
@@ -13,14 +16,13 @@ import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { boost, realtorTiers, referenceLine } from "@/data/plans";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
-import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = publicText.realtors;
 const NEW_FLAT = "/realtor/flats/new";
 const tones = { free: "plain", pro: "teal", agency: "warm" } as const;
 
 export default function ForRealtors() {
-  const hero = useHeroEntrance();
   const reveal = useGsapReveal();
   const { setRole } = useAuth();
   const authIntent = useAuthIntent();
@@ -33,55 +35,62 @@ export default function ForRealtors() {
   };
 
   return (
-    <PageShell title={common.pageTitles.forRealtors}>
-      <div ref={hero} className="page-shell grid items-center gap-6 pb-16 md:grid-cols-[1.3fr_1fr]">
-        <div>
-          <h1 data-split className="type-page">{t.title}</h1>
-          <p data-hero-fade className="type-lead mt-4 max-w-md text-ink-2">{t.lead}</p>
-          <div data-hero-fade className="mt-6 flex flex-wrap gap-3">
+    <PageShell title={common.pageTitles.forRealtors} className="!pb-0">
+      <PageHero
+        title={t.title}
+        lead={t.lead}
+        libi={t.libi}
+        status={t.status}
+        actions={
+          <>
             <Button variant="warm" size="lg" onClick={() => void open(NEW_FLAT)}>{t.publish}</Button>
             <MailtoButton variant="pill-light" size="lg" subject={t.pricingSubject} body={t.pricingBody}>{t.pricing}</MailtoButton>
-          </div>
-          <p data-hero-fade className="mt-4 max-w-md text-sm text-ink-2">{t.status}</p>
-          <div data-hero-fade className="mt-3"><LibiLine>{t.libi}</LibiLine></div>
-        </div>
-        <div data-hero-fade className="hidden justify-center [mask-image:radial-gradient(closest-side,black_82%,transparent)] md:flex">
-          <MascotClip name="key" size={360} priority className="aspect-square brightness-[1.01] [mask-image:radial-gradient(circle,black_60%,transparent_72%)] w-[min(100%,52svh,24rem)]" />
-        </div>
-      </div>
+          </>
+        }
+        scene={{ pose: "key", backdrop: "old-town", alt: t.roomAlt }}
+      />
 
       <div ref={reveal}>
         <SectionShell tone="surface" stacked>
           <h2 className="type-title">{t.getTitle}</h2>
-          <ul className="mt-8 grid gap-4 md:grid-cols-2">
-            {t.get.map((g) => (
-              <li key={g.title} data-reveal className="rounded-3xl bg-background p-6">
+          <ul className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-12 lg:gap-5">
+            {t.get.map((g, i) => (
+              <Tile key={g.title} as="li" span={i === 0 || i === 3 ? "lg:col-span-7" : "lg:col-span-5"} className={["bg-primary", "bg-background", "bg-background", "ground-lagoon"][i]}>
                 <h3 className="type-subtitle">{g.title}</h3>
-                <p className="mt-2 text-ink-2">{g.text}</p>
-              </li>
+                <p className="mt-2">{g.text}</p>
+                {(i === 0 || i === 3) && <PoseSwap rest={i === 0 ? "key" : "welcome"} active={i === 0 ? "box" : "high-five"} size={280} className="ml-auto mt-4 h-36 w-36 3xl:h-52 3xl:w-52" />}
+              </Tile>
             ))}
           </ul>
-          <p className="mt-4 font-semibold">{t.honest}</p>
-          <div className="mt-12 grid gap-10 md:grid-cols-2">
+          <p className="mt-6 font-semibold">{t.honest}</p>
+        </SectionShell>
+
+        <SectionShell tone="depth" stacked>
+          <div className="grid gap-10 md:grid-cols-2 lg:gap-16">
             <div data-reveal>
               <h2 className="type-title">{t.howTitle}</h2>
-              <ol className="mt-4 list-decimal space-y-3 pl-5 marker:font-extrabold">
-                {t.how.map((h) => <li key={h}>{h}</li>)}
+              <ol className="mt-6 space-y-3">
+                {t.how.map((h, i) => (
+                  <li key={h} className="flex gap-4 rounded-3xl bg-white/10 p-4">
+                    <span aria-hidden className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-warm font-extrabold text-ink">{i + 1}</span>
+                    <span className="self-center">{h}</span>
+                  </li>
+                ))}
               </ol>
             </div>
-            <div data-reveal>
+            <div data-reveal className="flex flex-col">
               <h2 className="type-title">{t.firstTitle}</h2>
-              <div className="mt-4 space-y-3 text-ink-2">
+              <div className="mt-6 space-y-3 text-white/85">
                 {t.firstText.map((p) => <p key={p}>{p}</p>)}
               </div>
+              <Mascot pose="laptop" size={360} className="mx-auto mt-8 w-48 md:mt-auto 3xl:w-64" />
             </div>
           </div>
         </SectionShell>
 
-        <SectionShell tone="accent" stacked>
+        <SectionShell tone="sun" stacked>
           <h2 className="type-title">{t.priceTitle}</h2>
           <p className="mt-2 max-w-3xl xl:max-w-[36em] text-ink-2">{t.lawyer} {t.vat}</p>
-          <p className="mt-2 text-sm font-semibold">{t.allProposals}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {realtorTiers.map((tier) => (
               <PriceCard
@@ -132,7 +141,7 @@ export default function ForRealtors() {
           </article>
         </SectionShell>
 
-        <SectionShell id="partners" tabIndex={-1} tone="canvas" stacked>
+        <SectionShell id="partners" tabIndex={-1} tone="lagoon" stacked className="!pb-[calc(var(--section-y)+2rem)]">
           <div data-reveal className="flex flex-col gap-6 md:flex-row md:items-center">
             <Mascot pose="key" size={180} className="w-32" />
             <div className="flex max-w-2xl flex-col items-start gap-3">

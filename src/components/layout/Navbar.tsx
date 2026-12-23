@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation, useNavigate } from "react-router-dom";
-import { Menu, X } from "lucide-react";
+import { ExternalLink, Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { TEST_MODE } from "@/config";
+import { sisterSite } from "@/data/family";
 import { common } from "@/i18n/en/common";
+import { publicText } from "@/i18n/en/public";
 import { setScrollLocked } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 import Logo from "./Logo";
@@ -111,6 +113,13 @@ export default function Navbar() {
           </div>
 
           <div className="hidden items-center gap-2 lg:flex">
+            <a href={sisterSite.url} target="_blank" rel="noopener noreferrer" className={cn(linkClass({ isActive: false }), "hidden items-center gap-1.5 wide:inline-flex")}>
+              {common.family.menu}
+              <ExternalLink aria-hidden className="h-3.5 w-3.5" />
+              <span className="sr-only">
+                {sisterSite.name} {publicText.shared.newTab}
+              </span>
+            </a>
             {TEST_MODE && <RoleSwitch dark={dark} />}
             {isAuthenticated ? (
               <>
@@ -157,6 +166,11 @@ export default function Navbar() {
                 </li>
               ))}
             </ul>
+            <a href={sisterSite.url} target="_blank" rel="noopener noreferrer" className="flex min-h-12 items-center gap-2 rounded-2xl px-4 text-sm font-semibold text-white/85">
+              {common.family.menu} {sisterSite.name}
+              <ExternalLink aria-hidden className="h-4 w-4" />
+              <span className="sr-only">{publicText.shared.newTab}</span>
+            </a>
             <div className="mt-3 flex flex-col gap-3 border-t border-white/15 px-1 pt-3">
               {TEST_MODE && <RoleSwitch dark showLabel onSwitch={() => setOpen(false)} className="px-3" />}
               {isAuthenticated ? (

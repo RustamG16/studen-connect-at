@@ -26,7 +26,7 @@ export default function ResetPassword() {
   };
 
   return (
-    <AuthFrame title={common.pageTitles.resetPassword} pose="think">
+    <AuthFrame title={common.pageTitles.resetPassword} pose="key" backdrop="desk-window">
       {loading ? (
         <p role="status">{common.loader.loading}</p>
       ) : state === "done" ? (
