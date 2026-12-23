@@ -36,7 +36,7 @@ export default function Group() {
 
   return (
     <>
-      <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="box" />
+      <AppHero title={t.title} lead={t.lead} libi={view && view.size > 1 ? t.libi(view.size) : undefined} pose="box" />
       {data && !view && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
           <EmptyState title={t.emptyTitle} text={t.emptyText} pose={null} className="justify-center rounded-[2rem] py-14">

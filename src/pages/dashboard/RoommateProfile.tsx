@@ -4,7 +4,6 @@ import { Camera, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
 import AppHero from "@/components/app/AppHero";
-import { Mascot, type MascotPose } from "@/components/family/Mascot";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { chipClass, failed, inputClass, savedMessage } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -19,8 +18,6 @@ import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 
 const t = appText.profile;
 const u = appText.ui;
-/* Libi, one pose for each of the six steps. */
-const poses: MascotPose[] = ["welcome", "explain", "rest", "coin", "map", "suitcase"];
 const LAST = t.steps.length - 1;
 /* An email address, or a phone number with at least six digits. */
 const isContact = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || (/^\+?[\d\s()/-]+$/.test(value) && value.replace(/\D/g, "").length >= 6);
@@ -32,6 +29,9 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   const [step, setStep] = useState(() => (initial?.isAdult ? Math.min(Math.max(Number(params.get("step")) || 1, 1), t.steps.length) - 1 : 0));
   const [adultError, setAdultError] = useState(false);
   const [contactError, setContactError] = useState(false);
+  /* A typed contact without the tick: the student decides, we never keep or drop it silently. */
+  const [contactAsk, setContactAsk] = useState<"ask" | "dropped" | null>(null);
+  const savedContact = useRef(initial?.contact ?? "");
   const [adult, setAdult] = useState(initial?.isAdult ?? false);
   const [photo, setPhoto] = useState(initial?.photo);
   const [name, setName] = useState(initial?.name ?? fallbackName);
@@ -68,10 +68,10 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
     setStep(next);
   };
 
-  const patch = (): ProfilePatch => {
+  const patch = (share: boolean): ProfilePatch => {
     const parts: ProfilePatch[] = [
       { photo },
-      { name: name.trim() || fallbackName, age: age ? Number(age) : undefined, university: university.trim() || undefined, about: about.trim() || undefined, contact: shareContact && contact.trim() ? contact.trim() : undefined },
+      { name: name.trim() || fallbackName, age: age ? Number(age) : undefined, university: university.trim() || undefined, about: about.trim() || undefined, contact: share && contact.trim() ? contact.trim() : undefined },
       { habits },
       { budget: budget ? Number(budget) : undefined },
       { city: city || undefined },
@@ -81,20 +81,28 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   };
 
   /* Skip keeps what is stored; Next and Finish store what is on the screen. Both keep the 18+ confirmation. */
-  const advance = async (keep: boolean) => {
+  const advance = async (keep: boolean, share = shareContact) => {
     if (!adult) {
       setAdultError(true);
       document.getElementById("adult")?.focus();
       return;
     }
-    if (keep && step === 1 && contact.trim() && !isContact(contact.trim())) {
+    const typed = step === 1 ? contact.trim() : "";
+    if (keep && typed && !isContact(typed)) {
       setContactError(true);
       document.getElementById("contact")?.focus();
       return;
     }
+    /* Skip would drop a new contact too, so it asks as well. */
+    if (typed && (keep ? !share : typed !== savedContact.current)) {
+      setContactAsk("ask");
+      return;
+    }
     setBusy(true);
     try {
-      await store.profiles.save({ isAdult: true, name: initial?.name ?? fallbackName, ...(keep ? patch() : {}) });
+      await store.profiles.save({ isAdult: true, name: initial?.name ?? fallbackName, ...(keep ? patch(share) : {}) });
+      if (keep && step === 1) savedContact.current = share ? typed : "";
+      setContactAsk(null);
       if (step < LAST) go(step + 1);
       else {
         const tracker = await store.trackers.add(roommateTracker());
@@ -138,15 +146,15 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
       </div>
       <p className="mt-2 text-sm font-semibold text-ink-2" aria-live="polite">{t.step(step + 1, t.steps.length)}: {t.steps[step]}</p>
 
-      <div ref={panel} className="mt-5 min-h-[17rem]">
+      <div ref={panel} className="mt-4 min-h-[15rem]">
         <h2 ref={heading} tabIndex={-1} className="type-subtitle outline-none">{title}</h2>
 
         {step === 0 && (
-          <div className="mt-3 flex flex-col items-center gap-4 text-center">
-            <p className="text-ink-2">{t.photoText}</p>
-            <div className="h-40 w-40 overflow-hidden rounded-3xl text-5xl"><ProfilePhoto profile={preview} /></div>
+          <div className="mt-3 space-y-4">
+            <p className="max-w-xl text-ink-2">{t.photoText}</p>
+            <div className="h-32 w-32 overflow-hidden rounded-3xl text-5xl"><ProfilePhoto profile={preview} /></div>
             <input ref={file} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden />
-            <div className="flex flex-wrap justify-center gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button type="button" variant="outline" onClick={() => file.current?.click()}>
                 <Camera aria-hidden />
                 {photo ? t.changePhoto : t.addPhoto}
@@ -167,13 +175,31 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
             <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
             <p className="text-xs text-ink-2 sm:col-span-2">{t.aboutHint}</p>
-            <label className="text-sm font-bold sm:col-span-2">{t.contact}<span className="block font-normal text-ink-2">{t.contactWhy}</span><input id="contact" aria-invalid={contactError} aria-describedby={contactError ? "contact-error" : undefined} value={contact} onChange={(e) => { setContact(e.target.value); setContactError(false); }} maxLength={120} autoComplete="off" className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.contact}<span className="block font-normal text-ink-2">{t.contactWhy}</span><input id="contact" aria-invalid={contactError} aria-describedby={contactError ? "contact-error" : undefined} value={contact} onChange={(e) => { setContact(e.target.value); setContactError(false); setContactAsk(null); }} maxLength={120} autoComplete="off" className={inputClass} /></label>
             {contactError && <p id="contact-error" role="alert" className="text-sm font-semibold text-destructive sm:col-span-2">{t.contactInvalid}</p>}
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold sm:col-span-2">
-              <input type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="h-5 w-5 accent-depth" />
+              <input type="checkbox" checked={shareContact} onChange={(e) => { setShareContact(e.target.checked); setContactAsk(null); }} className="h-5 w-5 accent-depth" />
               {t.contactShare}
             </label>
             <p className="text-xs text-ink-2 sm:col-span-2">{t.contactHint}</p>
+            {contactAsk === "ask" && (
+              <div role="alert" className="ground-sun space-y-3 rounded-2xl p-4 sm:col-span-2" ref={(el) => el?.scrollIntoView({ block: "nearest" })}>
+                <p className="text-sm font-bold">{t.contactAsk}</p>
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" variant="warm" size="sm" onClick={() => {
+                    if (!isContact(contact.trim())) {
+                      setContactAsk(null);
+                      setContactError(true);
+                      return;
+                    }
+                    setShareContact(true);
+                    void advance(true, true);
+                  }}>{t.contactAskShare}</Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => { setContact(""); setContactAsk("dropped"); }}>{t.contactAskDrop}</Button>
+                </div>
+              </div>
+            )}
+            {contactAsk === "dropped" && <p role="status" className="text-sm font-semibold sm:col-span-2">{t.contactDropped}</p>}
           </div>
         )}
         {step === 2 && (
@@ -233,10 +259,7 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
         </div>
       </div>
     </form>
-    <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
-      <div className="ground-lagoon flex h-64 items-end justify-center overflow-hidden rounded-[2rem] pt-4 max-sm:hidden 3xl:h-96">
-        <Mascot key={step} pose={poses[step]} size={320} className="!h-full w-auto object-contain" />
-      </div>
+    <aside className="grid gap-4">
       <div className="ground-sun rounded-[2rem] p-5 shadow-card md:p-6">
         <h2 className="type-subtitle">{u.yourCard}</h2>
         <div className="mt-3 flex items-center gap-4">
@@ -273,7 +296,7 @@ export default function RoommateProfile() {
 
   return (
     <>
-      <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="portrait" />
+      <AppHero title={t.title} lead={t.lead} pose="portrait" compact />
       {loaded && <Wizard initial={loaded.profile} fallbackName={user?.name ?? t.fallbackName} />}
     </>
   );

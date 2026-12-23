@@ -3,7 +3,7 @@ import { Check, ListChecks, Euro, LifeBuoy } from "lucide-react";
 import LibiLine from "@/components/family/LibiLine";
 import { FlatPhoto } from "@/components/cards/FlatCard";
 import ExampleBadge from "@/components/cards/ExampleBadge";
-import TrackerCard from "@/components/cards/TrackerCard";
+import TrackerCard from "@/components/app/TrackerCard";
 import { Mascot } from "@/components/family/Mascot";
 import PageHeader from "@/components/layout/PageHeader";
 import { usePageTitle } from "@/components/layout/usePageTitle";
@@ -19,6 +19,7 @@ import type { Tracker } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { useGsapReveal } from "@/lib/motion";
+import { loadStepState, mainStep } from "@/lib/nextStep";
 
 const t = appText.overview;
 const u = appText.ui;
@@ -36,48 +37,23 @@ const greeting = () => {
   return hour < 12 ? t.morning : hour < 18 ? t.afternoon : t.evening;
 };
 
-interface Priority {
-  title: string;
-  text: string;
-  action: { label: string; to?: string; href?: string };
-  step?: { trackerId: string; stepId: string };
-}
-
 export default function Overview() {
   usePageTitle(common.pageTitles.overview);
   const { user } = useAuth();
   const { data } = useStoreQuery(async (s) => {
-    const [account, trackers, saved, matches, profile, flats] = await Promise.all([s.account.get(), s.trackers.list(), s.saved.list(), s.matches.list(), s.profiles.mine(), s.flats.list()]);
-    return { account, trackers, saved, matches, profile, flats };
+    const [account, trackers, saved, flats, state] = await Promise.all([s.account.get(), s.trackers.list(), s.saved.list(), s.flats.list(), loadStepState(s)]);
+    return { account, trackers, saved, flats, state, matches: state.matches, profile: state.profile };
   });
   const ref = useGsapReveal([!!data]);
   const name = (data?.account?.name ?? user?.name ?? "").split(" ")[0];
   const isNew = data && !data.trackers.length && !data.saved.length && !data.matches.length && !data.profile;
 
-  /* One next step: the tracker already started wins, then any open one, then what the account is missing. */
-  let priority: Priority | null = null;
-  if (data && !isNew) {
-    const open = data.trackers.filter((x) => x.steps.some((s) => !s.doneAt));
-    const tracker = open.find((x) => x.steps.some((s) => s.doneAt)) ?? open[0];
-    /* With no address to write to, "say hello" is not a next step: the group is. */
-    const silent = data.matches.length > 0 && !data.matches.some((m) => m.profile.contact);
-    const step = tracker?.steps.find((s) => !s.doneAt && !(silent && s.id === "match"));
-    const group: Priority = { title: t.groupTitle, text: t.groupText, action: { label: t.goMatches, to: "/dashboard/roommates/matches" } };
-    if (silent && tracker?.kind === "roommate-search" && (!step || step.id === "group")) {
-      priority = group;
-    } else if (tracker && step) {
-      priority = {
-        title: step.label,
-        text: t.inTracker(tracker.title),
-        action: step.action ?? { label: home[tracker.kind].label, to: home[tracker.kind].to },
-        step: { trackerId: tracker.id, stepId: step.id },
-      };
-    } else if (!data.profile) priority = { title: t.createProfileTitle, text: t.createProfileText, action: { label: t.createProfile, to: "/dashboard/roommates/profile" } };
-    else if (silent) priority = group;
-    else if (data.matches.length) priority = { title: t.matchTitle, text: t.matchText, action: { label: t.goMatches, to: "/dashboard/roommates/matches" } };
-    else if (data.saved.length) priority = { title: t.savedTitle, text: t.savedText, action: { label: t.goSaved, to: "/dashboard/flats" } };
-    else priority = { title: t.swipeTitle, text: t.swipeText, action: { label: t.goSwipe, to: "/dashboard/roommates" } };
-  }
+  const step = data && !isNew ? mainStep(data.trackers, data.state) : null;
+  const priority = step && {
+    ...step,
+    text: step.from ? t.inTracker(step.from.title) : step.text,
+    action: step.action ?? (step.from ? { label: home[step.from.kind].label, to: home[step.from.kind].to } : undefined),
+  };
 
   const savedFlats = data?.flats.filter((f) => data.saved.includes(f.id)) ?? [];
   const others = data?.flats.filter((f) => !data.saved.includes(f.id)) ?? [];
@@ -94,18 +70,20 @@ export default function Overview() {
               {priority ? (
                 <>
                   <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.nextStep}</p>
-                  <h2 className="type-page mt-3 text-white">{priority.title}</h2>
+                  <h2 data-next-step className="type-page mt-3 text-white">{priority.label}</h2>
                   <p className="type-lead mt-3 text-white/85">{priority.text}</p>
                   <div className="mt-6 flex flex-wrap gap-3">
-                    <Button variant="warm" size="lg" asChild>
-                      {priority.action.to ? (
-                        <Link to={priority.action.to}>{priority.action.label}</Link>
-                      ) : (
-                        <a href={priority.action.href} target="_blank" rel="noreferrer">{priority.action.label}</a>
-                      )}
-                    </Button>
-                    {priority.step && (
-                      <Button variant="pill-light" size="lg" onClick={() => store.trackers.tick(priority!.step!.trackerId, priority!.step!.stepId).catch(failed)}>
+                    {priority.action && (
+                      <Button variant="warm" size="lg" asChild>
+                        {priority.action.to ? (
+                          <Link to={priority.action.to}>{priority.action.label}</Link>
+                        ) : (
+                          <a href={priority.action.href} target="_blank" rel="noreferrer">{priority.action.label}</a>
+                        )}
+                      </Button>
+                    )}
+                    {priority.canMark && priority.from && priority.id && (
+                      <Button variant="pill-light" size="lg" onClick={() => store.trackers.tick(priority.from!.id, priority.id!).catch(failed)}>
                         <Check aria-hidden />
                         {t.mark}
                       </Button>
@@ -148,15 +126,38 @@ export default function Overview() {
           </div>
           <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:gap-5 xl:col-span-4">
             <div data-reveal>
-              <Link to="/dashboard/roommates/matches" className={`${stat} ground-lagoon min-h-44`}>
+              <Link to="/dashboard/roommates/matches" className={`${stat} ground-lagoon`}>
                 <span className="text-sm font-bold">{t.matches}</span>
                 <span className="type-page">{data.matches.length}</span>
+                {data.matches.length ? (
+                  <span className="mt-auto space-y-1 text-sm">
+                    {data.matches.slice(0, 3).map((m) => (
+                      <span key={m.profile.id} className="block break-words">
+                        <span className="font-bold">{m.profile.name}</span>
+                        {m.profile.isExample && ` (${common.labels.example})`}: {m.profile.contact ? t.matchContact : t.matchNoContact}
+                      </span>
+                    ))}
+                    <span className="block font-semibold">{t.matchesGroup(data.state.others)}</span>
+                  </span>
+                ) : (
+                  <span className="mt-auto text-sm font-semibold">{t.matchesNone}</span>
+                )}
               </Link>
             </div>
             <div data-reveal>
-              <Link to="/dashboard/roommates/profile" className={`${stat} min-h-44 bg-surface`}>
+              <Link to="/dashboard/roommates/profile" className={`${stat} bg-surface`}>
                 <span className="text-sm font-bold">{t.profile}</span>
                 <span className="type-subtitle">{profileState}</span>
+                {data.profile ? (
+                  <span className="mt-auto space-y-1 text-sm">
+                    <span className="block font-semibold">
+                      {[data.profile.city, data.profile.budget != null && `${common.labels.budget} €${data.profile.budget}`].filter(Boolean).join(", ")}
+                    </span>
+                    <span className="block">{data.profile.contact ? t.contactOn : t.contactOff}</span>
+                  </span>
+                ) : (
+                  <span className="mt-auto text-sm font-semibold">{t.profileNone}</span>
+                )}
               </Link>
             </div>
           </div>

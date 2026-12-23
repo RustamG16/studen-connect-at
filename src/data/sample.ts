@@ -88,7 +88,17 @@ const people: P[] = [
   [8, "Toni", 26, "Vienna", 560, "2027-02-15", ["night-owl", "social-home"], "Works part time in the evenings.", true],
   [9, "Charlie", 23, "Vienna", 430, "2027-03-01", ["tidy", "cooks-often", "non-smoker"], "Looking to take a bigger flat with two or three others.", true],
   [10, "Ezra", 21, "Klagenfurt", 370, "2027-01-15", ["quiet-home", "pets-ok"], "Plays guitar, quietly.", false],
+  [11, "Luca", 22, "Klagenfurt", 400, "2027-02-01", ["tidy", "cooks-often"], "Likes a shared shopping list.", true],
+  [12, "Nika", 24, "Klagenfurt", 450, "2027-03-01", ["early-riser", "quiet-home"], "Has early lectures and goes to bed on time.", false],
+  [13, "Andi", 23, "Graz", 370, "2027-02-15", ["night-owl", "non-smoker"], "Studies late and keeps the headphones on.", true],
+  [14, "Pat", 20, "Graz", 420, "2027-02-01", ["early-riser", "tidy"], "Wants a cleaning plan from day one.", false],
+  [15, "Elia", 25, "Graz", 480, "2027-03-01", ["pets-ok", "social-home"], "Likes board games in the evening.", true],
+  [16, "Kai", 22, "Vienna", 450, "2027-02-01", ["quiet-home", "non-smoker"], "Reads more than watches.", true],
+  [17, "Sascha", 24, "Vienna", 520, "2027-03-01", ["cooks-often", "social-home"], "Happy to cook for the whole flat once a week.", false],
+  [18, "Luan", 20, "Vienna", 400, "2027-04-01", ["early-riser", "tidy"], "First year, would like a calm flat.", true],
 ];
+
+const SHARED = [2, 4, 8, 11, 13, 16];
 
 export const sampleProfiles: RoommateProfile[] = people.map(([n, name, age, city, budget, moveIn, habits, about, likesBack]) => ({
   id: `sample-s${n}`,
@@ -103,6 +113,6 @@ export const sampleProfiles: RoommateProfile[] = people.map(([n, name, age, city
   hidden: false,
   isExample: true,
   likesBack,
-  /* One example shared a contact (an @example.com address that reaches nobody), so both cases can be seen. */
-  ...(n === 2 ? { contact: "sam@example.com" } : {}),
+  /* Some examples shared a contact (@example.com addresses that reach nobody), so "Say hello" can be tried in every city. */
+  ...(SHARED.includes(n) ? { contact: `${name.toLowerCase()}@example.com` } : {}),
 }));

@@ -2,7 +2,7 @@ import { Search, LifeBuoy } from "lucide-react";
 import { Link } from "react-router-dom";
 import EmptyState from "@/components/cards/EmptyState";
 import FlatCard from "@/components/cards/FlatCard";
-import TrackerCard from "@/components/cards/TrackerCard";
+import TrackerCard from "@/components/app/TrackerCard";
 import AppHero from "@/components/app/AppHero";
 import FlatStrip from "@/components/app/FlatStrip";
 import Tile from "@/components/app/Tile";

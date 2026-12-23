@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
 import MailtoButton from "@/components/cards/MailtoButton";
-import TrackerCard from "@/components/cards/TrackerCard";
+import TrackerCard from "@/components/app/TrackerCard";
 import AppHero from "@/components/app/AppHero";
 import Tile, { Split } from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
