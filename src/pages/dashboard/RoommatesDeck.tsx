@@ -7,7 +7,9 @@ import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
 import ReportDialog from "@/components/cards/ReportDialog";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile from "@/components/app/Tile";
+import { Mascot } from "@/components/family/Mascot";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { store } from "@/data/store";
@@ -17,6 +19,7 @@ import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 
 const t = appText.swipe;
+const u = appText.ui;
 
 export default function RoommatesDeck() {
   usePageTitle(common.pageTitles.swipe);
@@ -34,15 +37,25 @@ export default function RoommatesDeck() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} className="pb-4 [@media(max-height:700px)]:pb-2 [@media(max-height:700px)]:[&_h1]:text-3xl [@media(max-height:700px)]:[&_p]:hidden" />
+      <AppHero title={t.title} lead={t.lead} pose="phone" tone="lagoon" compact className="!mb-4 [@media(max-height:700px)]:!mb-2 [@media(max-height:700px)]:[&>div]:!py-2" />
       {data && !me && (
-        <EmptyState title={t.noProfileTitle} text={t.noProfileText} pose="welcome">
-          <Button variant="warm" asChild><Link to="/dashboard/roommates/profile">{t.create}</Link></Button>
-        </EmptyState>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
+          <EmptyState title={t.noProfileTitle} text={t.noProfileText} pose="welcome" className="justify-center rounded-[2rem] py-12">
+            <Button variant="warm" asChild><Link to="/dashboard/roommates/profile">{t.create}</Link></Button>
+          </EmptyState>
+          <div className="grid gap-4">
+            <Tile to="/dashboard/roommates/matches" tone="sun" poses={["think", "high-five"]} title={appText.matches.title} text={appText.matches.lead} action={t.seeMatches} />
+            <Tile to="/dashboard/roommates/group" tone="depth" poses={["box", "celebrate"]} {...u.group} />
+          </div>
+        </div>
       )}
       {me && (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
-          <div>
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_minmax(22rem,1.2fr)_minmax(0,1fr)]">
+          <div className="ground-sun hidden flex-col items-center gap-4 rounded-[2rem] p-6 text-center xl:flex">
+            <p className="font-bold">{appText.match.steps.join(" → ")}</p>
+            <Mascot pose={data.matches.length ? "celebrate" : "high-five"} size={280} className="w-40 3xl:w-56" />
+          </div>
+          <div className="min-w-0">
             {me.hidden && (
               <p className="mb-4 rounded-2xl bg-warm/30 px-4 py-3 text-sm font-semibold">
                 {t.hidden} <Link to="/dashboard/settings" className="underline">{t.settings}</Link>
@@ -73,7 +86,7 @@ export default function RoommatesDeck() {
               </>
             )}
           </div>
-          <aside className="surface-card space-y-3 p-5">
+          <aside className="surface-card space-y-3 rounded-[2rem] p-5 md:p-6">
             <p className="text-sm text-ink-2">{me.city ? t.showing(me.city) : t.showingAll}</p>
             {!!data.matches.length && (
               <ul className="flex -space-x-2">

@@ -237,6 +237,8 @@ export async function makeGroup(page) {
 }
 export async function publishFlat(page, title = `QA flat ${Date.now()}`) {
   if (pathOf(page) !== "/realtor/flats/new") await go(page, "/realtor/flats/new");
+  /* The form renders after the store answers: filling earlier would fill nothing. */
+  await page.locator("main form input").first().waitFor();
   await fillForm(page, [[/title/i, title]]);
   const cls = control(page.locator("main"), /^B$/, ["radio", "button"]);
   if (await has(cls, 300)) await cls.click();
@@ -248,6 +250,8 @@ export async function publishFlat(page, title = `QA flat ${Date.now()}`) {
 }
 export async function writePost(page, flatTitle, title = `QA post ${Date.now()}`) {
   await go(page, "/realtor/posts/new");
+  /* The form renders after the store answers: filling earlier would fill nothing. */
+  await page.locator("main form input").first().waitFor();
   await fillForm(page, [[/title|headline/i, title]]);
   if (flatTitle) {
     const esc = new RegExp(flatTitle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i");

@@ -3,7 +3,8 @@ import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
 import MailtoButton from "@/components/cards/MailtoButton";
 import TrackerCard from "@/components/cards/TrackerCard";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile, { Split } from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -14,8 +15,10 @@ import type { ServiceRequest } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { formatDate } from "@/lib/format";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.services;
+const u = appText.ui;
 
 export default function MyServices() {
   usePageTitle(common.pageTitles.myServices);
@@ -23,6 +26,7 @@ export default function MyServices() {
     const [requests, trackers] = await Promise.all([s.services.list(), s.trackers.list()]);
     return { requests, trackers: trackers.filter((x) => x.kind === "service") };
   });
+  const ref = useGsapReveal([!!data]);
   const empty = data && !data.requests.length && !data.trackers.length;
 
   const remove = async (request: ServiceRequest) => {
@@ -37,21 +41,31 @@ export default function MyServices() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} actions={empty ? undefined : <Button variant="warm" asChild><Link to="/services">{t.browse}</Link></Button>} />
+      <AppHero title={t.title} lead={t.lead} pose="explain" tone="lagoon" actions={empty ? undefined : <Button variant="warm" asChild><Link to="/services">{t.browse}</Link></Button>} />
+      <div ref={ref}>
+      <Split
+        aside={
+          <>
+            <Tile to="/dashboard/bonuses" tone="warm" poses={["coin", "celebrate"]} {...u.myBonuses} />
+            <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} {...u.legal} />
+            <Tile to="/faq" poses={["think", "explain"]} className="sm:col-span-2 xl:col-span-1" {...u.faq} />
+          </>
+        }
+      >
       {empty && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="explain">
+        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="laptop" className="rounded-[2rem] py-14">
           <Button variant="warm" asChild><Link to="/services">{t.browse}</Link></Button>
         </EmptyState>
       )}
       {!!data?.requests.length && (
-        <section className="mb-8">
+        <section>
           <h2 className="type-subtitle mb-4">{t.requests}</h2>
           <ul className="space-y-3">
             {data.requests.map((r) => {
               const name = getService(r.serviceId)?.name ?? r.serviceId;
               const mail = r.serviceId in common.serviceMail ? common.serviceMail[r.serviceId as keyof typeof common.serviceMail] : null;
               return (
-                <li key={r.id} className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
+                <li key={r.id} data-reveal className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">
                   <div>
                     <p className="font-bold">{name}</p>
                     <p className="text-sm text-ink-2">{t.opened(formatDate(r.createdAt))}</p>
@@ -72,8 +86,10 @@ export default function MyServices() {
           </ul>
         </section>
       )}
-      <div className="grid items-start gap-4 lg:grid-cols-2">
-        {data?.trackers.map((x) => <TrackerCard key={x.id} tracker={x} />)}
+      <div className="grid items-start gap-4 sm:grid-cols-[repeat(auto-fit,minmax(19rem,1fr))]">
+        {data?.trackers.map((x) => <TrackerCard key={x.id} tracker={x} className="rounded-[2rem]" />)}
+      </div>
+      </Split>
       </div>
     </>
   );

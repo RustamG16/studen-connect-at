@@ -1,6 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import { Link } from "react-router-dom";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile, { Split } from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -12,11 +13,12 @@ import { common } from "@/i18n/en/common";
 import { cn } from "@/lib/utils";
 
 const t = appText.checklist;
+const u = appText.ui;
 
 function List({ bonus, done, open }: { bonus: Bonus; done: Record<string, boolean>; open: boolean }) {
   const count = bonus.documents.filter((d) => done[d.id]).length;
   return (
-    <details open={open} className="surface-card px-5 py-3">
+    <details open={open} className="surface-card rounded-3xl px-5 py-3 md:px-6">
       <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-2">
         <span className="font-bold">{bonus.name}</span>
         <span className="text-sm text-ink-2">{t.count(count, bonus.documents.length)}</span>
@@ -52,13 +54,31 @@ export default function Checklist() {
     const [done, trackers] = await Promise.all([s.checklist.all(), s.trackers.list()]);
     return { done, mine: trackers.filter((x) => x.kind === "bonus").map((x) => x.refId) };
   });
-  if (!data) return <PageHeader title={t.title} lead={t.lead} />;
+  const hero = <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="checklist" actions={<Button variant="outline" asChild><Link to="/bonuses">{t.checker}</Link></Button>} />;
+  if (!data) return hero;
   const mine = bonuses.filter((b) => data.mine.includes(b.id));
   const others = bonuses.filter((b) => !data.mine.includes(b.id));
+  const counted = (mine.length ? mine : others).flatMap((b) => b.documents);
+  const ready = counted.filter((d) => data.done[d.id]).length;
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} libi={t.libi} actions={<Button variant="outline" asChild><Link to="/bonuses">{t.checker}</Link></Button>} />
+      {hero}
+      <Split
+        aside={
+          <>
+            <div className="ground-lagoon rounded-[2rem] p-6 shadow-card">
+              <p className="type-page">{ready} / {counted.length}</p>
+              <p className="font-bold">{mine.length ? `${t.yours}: ${u.ready}` : u.ready}</p>
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-white">
+                <div className="h-full origin-left bg-depth transition-transform duration-300" style={{ transform: `scaleX(${counted.length ? ready / counted.length : 0})` }} />
+              </div>
+            </div>
+            <Tile to="/dashboard/bonuses" tone="warm" poses={["coin", "celebrate"]} {...u.myBonuses} />
+            <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} className="sm:col-span-2 xl:col-span-1" {...u.legal} />
+          </>
+        }
+      >
       {mine.length ? (
         <section className="space-y-3">
           <h2 className="type-subtitle">{t.yours}</h2>
@@ -72,6 +92,7 @@ export default function Checklist() {
         <p className="text-sm text-ink-2">{t.rules}</p>
         {others.map((b) => <List key={b.id} bonus={b} done={data.done} open={false} />)}
       </div>
+      </Split>
     </>
   );
 }

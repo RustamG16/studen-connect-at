@@ -3,7 +3,9 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import ListingIssues from "@/components/app/ListingIssues";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import { FlatPhoto } from "@/components/cards/FlatCard";
+import ExampleBadge from "@/components/cards/ExampleBadge";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,6 +16,7 @@ import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 
 const t = appText.postForm;
+const u = appText.ui;
 
 function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
   const { user } = useAuth();
@@ -41,9 +44,12 @@ function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
     }
   };
 
+  const cover = flats.find((f) => flatIds.includes(f.id));
+
   return (
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:gap-6">
     <form onSubmit={submit} className="space-y-4">
-      <div className="surface-card space-y-4 p-5 md:p-6">
+      <div className="surface-card space-y-4 rounded-[2rem] p-5 md:p-7">
         <label className="block text-sm font-bold">{t.title}<input required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></label>
         <label className="block text-sm font-bold">{t.author}<input required maxLength={80} value={author} onChange={(e) => setAuthor(e.target.value)} className={inputClass} /></label>
         <label className="block text-sm font-bold">{t.body}<textarea required rows={6} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} className={inputClass} /></label>
@@ -68,6 +74,23 @@ function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
         <Button variant="outline" size="lg" asChild><Link to="/realtor/posts">{t.cancel}</Link></Button>
       </div>
     </form>
+    <aside className="ground-sun space-y-3 rounded-[2rem] p-5 shadow-card md:p-6 lg:sticky lg:top-6">
+      <h2 className="type-subtitle">{u.preview}</h2>
+      <div className="surface-card overflow-hidden rounded-3xl">
+        {cover && (
+          <div className="relative aspect-[16/9]">
+            <FlatPhoto flat={cover} />
+            {cover.isExample && <ExampleBadge kind="flat" className="absolute left-3 top-3" />}
+          </div>
+        )}
+        <div className="space-y-1 break-words p-4">
+          <p className="type-subtitle">{title.trim() || u.previewTitle}</p>
+          <p className="text-sm text-ink-2">{author}</p>
+          <p className="whitespace-pre-line">{body.trim() || u.previewBody}</p>
+        </div>
+      </div>
+    </aside>
+    </div>
   );
 }
 
@@ -89,8 +112,8 @@ export default function PostForm() {
   }, [id, user?.id]);
 
   return (
-    <div className="max-w-3xl xl:max-w-5xl">
-      <PageHeader title={id ? t.editTitle : t.newTitle} />
+    <div>
+      <AppHero title={id ? t.editTitle : t.newTitle} pose="phone" tone="lagoon" compact />
       {loaded && (id && !loaded.post ? (
         <EmptyState title={t.notFound}>
           <Button asChild><Link to="/realtor/posts">{t.back}</Link></Button>

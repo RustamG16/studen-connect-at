@@ -2,7 +2,8 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -13,8 +14,10 @@ import { CITIES, type City, type UserAccount } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { clearDeviceData } from "@/lib/clearDevice";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.settings;
+const u = appText.ui;
 
 function Details({ account }: { account: UserAccount }) {
   const { updateName } = useAuth();
@@ -34,7 +37,7 @@ function Details({ account }: { account: UserAccount }) {
   };
 
   return (
-    <form onSubmit={save} className="surface-card space-y-4 p-5 md:p-6">
+    <form onSubmit={save} className="surface-card space-y-4 rounded-[2rem] p-5 md:p-7">
       <h2 className="type-subtitle">{t.you}</h2>
       <label className="block text-sm font-bold">
         {t.name}
@@ -86,19 +89,20 @@ export default function Settings() {
     }
   };
   const profile = data?.profile;
+  const ref = useGsapReveal();
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} />
-      <div className="grid items-start gap-4 lg:grid-cols-2">
+      <AppHero title={t.title} lead={t.lead} pose="laptop" tone="lagoon" />
+      <div ref={ref} className="grid items-start gap-4 lg:grid-cols-2 2xl:grid-cols-3 2xl:gap-5">
         {account && <Details account={account} />}
         <div className="space-y-4">
           {data && (
-            <section className="surface-card space-y-3 p-5 md:p-6">
+            <section className="ground-sun space-y-3 rounded-[2rem] p-5 shadow-card md:p-7">
               <h2 className="type-subtitle">{t.roommate}</h2>
               {profile ? (
                 <>
-                  <p className="text-ink-2">{profile.hidden ? t.hidden : t.visible}</p>
+                  <p>{profile.hidden ? t.hidden : t.visible}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button variant="outline" asChild><Link to="/dashboard/roommates/profile">{t.edit}</Link></Button>
                     <Button variant="outline" onClick={() => store.profiles.setHidden(!profile.hidden).then(savedMessage, failed)}>
@@ -115,13 +119,13 @@ export default function Settings() {
                 </>
               ) : (
                 <>
-                  <p className="text-ink-2">{t.noProfile}</p>
+                  <p>{t.noProfile}</p>
                   <Button asChild><Link to="/dashboard/roommates/profile">{t.create}</Link></Button>
                 </>
               )}
             </section>
           )}
-          <section className="surface-card space-y-3 p-5 md:p-6">
+          <section className="surface-card space-y-3 rounded-[2rem] p-5 md:p-7">
             <h2 className="type-subtitle">{t.account}</h2>
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" onClick={leave}>{t.logout}</Button>
@@ -134,6 +138,10 @@ export default function Settings() {
               />
             </div>
           </section>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2 2xl:col-span-1 2xl:grid-cols-1">
+          <Tile to="/dashboard/flats" tone="teal" poses={["key", "celebrate"]} {...u.savedFlats} />
+          <Tile to="/dashboard/help" tone="depth" poses={["legal", "explain"]} {...u.help} />
         </div>
       </div>
     </>

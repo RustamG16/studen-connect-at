@@ -10,6 +10,7 @@ import { isDemo } from "@/data/store";
 import { TEST_MODE } from "@/config";
 import { common } from "@/i18n/en/common";
 import { cn } from "@/lib/utils";
+import StatusNote from "@/components/family/StatusNote";
 import Logo from "./Logo";
 import RoleSwitch from "./RoleSwitch";
 import RouteFade from "./RouteFade";
@@ -103,7 +104,6 @@ export default function AppShell({ area }: { area: "student" | "realtor" }) {
         </nav>
         <div className="border-t border-line pt-3">
           <p className="truncate px-4 text-xs text-ink-2">{user?.email}</p>
-          {isDemo && <p className="px-4 pt-1 text-xs text-ink-2">{common.demo.notice}</p>}
           <button type="button" onClick={signOut} className={cn(link({ isActive: false }), "mt-2 w-full")}>
             <LogOut className="h-4 w-4" aria-hidden />
             {common.nav.logout}
@@ -122,7 +122,7 @@ export default function AppShell({ area }: { area: "student" | "realtor" }) {
             <Outlet />
           </RouteFade>
         </Suspense>
-        {isDemo && <p className="mt-10 text-xs text-ink-2 md:hidden">{common.demo.notice}</p>}
+        {isDemo && <StatusNote className="mt-8">{common.demo.notice}</StatusNote>}
       </main>
 
       <nav aria-label={t.tabs} className="m-tabbar">

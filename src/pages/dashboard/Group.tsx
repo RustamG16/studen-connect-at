@@ -2,7 +2,8 @@ import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
 import ProfileCard from "@/components/cards/ProfileCard";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { trackRoommateStep } from "@/components/app/trackStep";
 import { failed } from "@/components/app/util";
@@ -14,6 +15,7 @@ import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 
 const t = appText.group;
+const u = appText.ui;
 
 export default function Group() {
   usePageTitle(common.pageTitles.group);
@@ -32,14 +34,20 @@ export default function Group() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} libi={t.libi} />
+      <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="box" />
       {data && !view && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText}>
-          <Button variant="warm" asChild><Link to="/dashboard/roommates/matches">{t.matches}</Link></Button>
-        </EmptyState>
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
+          <EmptyState title={t.emptyTitle} text={t.emptyText} pose="welcome" className="justify-center rounded-[2rem] py-14">
+            <Button variant="warm" asChild><Link to="/dashboard/roommates/matches">{t.matches}</Link></Button>
+          </EmptyState>
+          <div className="grid gap-4">
+            <Tile to="/dashboard/roommates" tone="lagoon" poses={["welcome", "high-five"]} {...u.roommates} />
+            <Tile to="/flats" tone="depth" poses={["map", "key"]} {...u.browse} />
+          </div>
+        </div>
       )}
       {view && (
-        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] xl:gap-6">
           <section className="space-y-3" aria-label={t.members}>
             {view.members.map((p) => {
               const self = p.id === user?.id;
@@ -69,7 +77,7 @@ export default function Group() {
               </div>
             )}
           </section>
-          <aside className="on-dark space-y-3 rounded-3xl bg-depth p-6 text-white">
+          <aside className="on-dark space-y-3 rounded-[2rem] bg-depth p-6 text-white md:p-8">
             <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.total}</p>
             <p className="type-page text-white">€{view.totalBudget}</p>
             <p className="text-white/80">{t.perMonth}</p>

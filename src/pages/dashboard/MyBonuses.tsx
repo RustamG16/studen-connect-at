@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import EmptyState from "@/components/cards/EmptyState";
 import TrackerCard from "@/components/cards/TrackerCard";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile, { Split } from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { useStoreQuery } from "@/data/store/hooks";
@@ -10,18 +11,20 @@ import { common } from "@/i18n/en/common";
 import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.bonuses;
+const u = appText.ui;
 
 export default function MyBonuses() {
   usePageTitle(common.pageTitles.myBonuses);
   const { data } = useStoreQuery((s) => s.trackers.list());
   const list = data?.filter((x) => x.kind === "bonus");
-  const ref = useGsapReveal([!!list?.length]);
+  const ref = useGsapReveal([!!list]);
 
   return (
     <>
-      <PageHeader
+      <AppHero
         title={t.title}
         lead={t.lead}
+        pose="coin"
         actions={list?.length ? (
           <>
             <Button variant="warm" asChild><Link to="/bonuses">{t.add}</Link></Button>
@@ -29,15 +32,26 @@ export default function MyBonuses() {
           </>
         ) : undefined}
       />
-      {list && !list.length && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="think">
-          <Button variant="warm" asChild><Link to="/bonuses">{t.check}</Link></Button>
-        </EmptyState>
-      )}
-      <div ref={ref} className="grid items-start gap-4 lg:grid-cols-2">
-        {list?.map((x) => (
-          <div key={x.id} data-reveal><TrackerCard tracker={x} /></div>
-        ))}
+      <div ref={ref}>
+        <Split
+          aside={
+            <>
+              <Tile to="/dashboard/checklist" tone="lagoon" poses={["checklist", "celebrate"]} {...u.checklist} />
+              <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} {...u.legal} />
+            </>
+          }
+        >
+          {list && !list.length && (
+            <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="think" className="rounded-[2rem] py-14">
+              <Button variant="warm" asChild><Link to="/bonuses">{t.check}</Link></Button>
+            </EmptyState>
+          )}
+          <div className="grid items-start gap-4 sm:grid-cols-[repeat(auto-fit,minmax(19rem,1fr))]">
+            {list?.map((x) => (
+              <div key={x.id} data-reveal><TrackerCard tracker={x} className="rounded-[2rem]" /></div>
+            ))}
+          </div>
+        </Split>
       </div>
     </>
   );

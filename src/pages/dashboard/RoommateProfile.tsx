@@ -3,7 +3,8 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import { Mascot, type MascotPose } from "@/components/family/Mascot";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { chipClass, failed, inputClass, savedMessage } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,9 @@ import { imageToDataUrl } from "@/lib/image";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 
 const t = appText.profile;
+const u = appText.ui;
+/* Libi, one pose for each of the six steps. */
+const poses: MascotPose[] = ["welcome", "explain", "rest", "coin", "map", "suitcase"];
 const LAST = t.steps.length - 1;
 /* An email address, or a phone number with at least six digits. */
 const isContact = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || (/^\+?[\d\s()/-]+$/.test(value) && value.replace(/\D/g, "").length >= 6);
@@ -125,7 +129,8 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   const preview: Profile = { id: initial?.id ?? "me", name: name || fallbackName, photo, isAdult: adult, hidden: false, isExample: false };
 
   return (
-    <form onSubmit={submit} className="surface-card mx-auto max-w-xl rounded-3xl p-5 md:p-8">
+    <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] xl:gap-6">
+    <form onSubmit={submit} className="surface-card rounded-[2rem] p-5 md:p-8 3xl:p-10">
       <div className="flex gap-1.5" aria-hidden>
         {t.steps.map((s, i) => (
           <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-primary" : "bg-muted"}`} />
@@ -228,6 +233,28 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
         </div>
       </div>
     </form>
+    <aside className="grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+      <div className="ground-lagoon flex h-64 items-end justify-center overflow-hidden rounded-[2rem] pt-4 max-sm:hidden 3xl:h-96">
+        <Mascot key={step} pose={poses[step]} size={320} className="!h-full w-auto object-contain" />
+      </div>
+      <div className="ground-sun rounded-[2rem] p-5 shadow-card md:p-6">
+        <h2 className="type-subtitle">{u.yourCard}</h2>
+        <div className="mt-3 flex items-center gap-4">
+          <div aria-hidden className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl text-2xl"><ProfilePhoto profile={preview} /></div>
+          <p className="min-w-0 break-words text-lg font-bold">{preview.name}{age && `, ${age}`}</p>
+        </div>
+        {city || budget || habits.length ? (
+          <ul className="mt-3 flex flex-wrap gap-1.5 text-xs font-bold">
+            {city && <li className="rounded-full bg-white px-3 py-1">{city}</li>}
+            {budget && <li className="rounded-full bg-white px-3 py-1">{common.labels.budget} €{budget}</li>}
+            {habits.map((h) => <li key={h} className="rounded-full bg-white px-3 py-1">{common.habits[h]}</li>)}
+          </ul>
+        ) : (
+          <p className="mt-3 text-sm">{u.cardEmpty}</p>
+        )}
+      </div>
+    </aside>
+    </div>
   );
 }
 
@@ -246,7 +273,7 @@ export default function RoommateProfile() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} libi={t.libi} className="mx-auto max-w-xl" />
+      <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="portrait" />
       {loaded && <Wizard initial={loaded.profile} fallbackName={user?.name ?? t.fallbackName} />}
     </>
   );

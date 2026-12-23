@@ -1,23 +1,26 @@
-import { useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Heart, Users } from "lucide-react";
+import FlatStrip from "@/components/app/FlatStrip";
+import Gallery from "@/components/app/Gallery";
+import Tile from "@/components/app/Tile";
 import { toast } from "sonner";
 import EmptyState from "@/components/cards/EmptyState";
-import ExampleBadge from "@/components/cards/ExampleBadge";
-import { FlatPhoto } from "@/components/cards/FlatCard";
+import { FlatBadges } from "@/components/cards/FlatCard";
 import MailtoButton from "@/components/cards/MailtoButton";
 import ReportDialog from "@/components/cards/ReportDialog";
+import StatusNote from "@/components/family/StatusNote";
 import PageShell from "@/components/layout/PageShell";
+import SectionShell from "@/components/layout/SectionShell";
 import { Button } from "@/components/ui/button";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
-import { isBoosted, monthlyTotal, store } from "@/data/store";
+import { monthlyTotal, store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { Flat } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
-import { asset } from "@/lib/asset";
 import { formatDate } from "@/lib/format";
+import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.detail;
 
@@ -37,7 +40,6 @@ function Rows({ rows }: { rows: Array<[string, string | number | undefined]> }) 
 function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
   const run = useAuthIntent();
   const navigate = useNavigate();
-  const [photo, setPhoto] = useState(0);
   const failed = () => toast.error(t.failed);
 
   const save = async () => {
@@ -55,40 +57,34 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
       failed();
     }
   };
-  const card = "surface-card p-5";
+  const card = "surface-card rounded-3xl p-5 md:p-6";
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
+    <div className="space-y-5">
+      <Gallery
+        photos={flat.photos}
+        title={flat.title}
+        overlay={
+          <>
+            <FlatBadges flat={flat} className="pointer-events-none absolute left-4 top-4" />
+            <span className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-ink px-4 py-2 text-lg font-extrabold text-white md:bottom-4 md:left-4 md:text-2xl">
+              €{monthlyTotal(flat)} <span className="text-sm font-semibold">{common.labels.perMonth}</span>
+            </span>
+          </>
+        }
+      />
+      <div>
+        <h1 className="type-page">{flat.title}</h1>
+        <p className="type-lead mt-2 text-ink-2">{[flat.district, flat.city].filter(Boolean).join(", ")}</p>
+        <ul className="mt-3 flex flex-wrap gap-2 text-sm font-bold">
+          <li className="ground-sun rounded-full px-4 py-1.5">{flat.rooms} {flat.rooms === 1 ? common.labels.room : common.labels.rooms}</li>
+          <li className="ground-lagoon rounded-full px-4 py-1.5">{flat.size} {common.labels.sqm}</li>
+          <li className="rounded-full bg-muted px-4 py-1.5">{common.labels.from} {formatDate(flat.availableFrom)}</li>
+        </ul>
+      </div>
+      {flat.isExample && <StatusNote>{t.exampleHint}</StatusNote>}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem] 3xl:grid-cols-[minmax(0,1fr)_26rem]">
       <div className="space-y-4">
-        <div className={`relative overflow-hidden rounded-3xl ${flat.photos.length ? "aspect-[16/10]" : "h-[200px] md:h-[260px]"}`}>
-          <FlatPhoto flat={{ ...flat, photos: flat.photos.slice(photo) }} />
-          <div className="absolute left-3 top-3 flex gap-1.5">
-            {isBoosted(flat) && <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">{common.labels.sponsored}</span>}
-            {flat.firstHere && <span className="rounded-full bg-warm px-2.5 py-0.5 text-xs font-bold text-ink">{common.labels.firstHere}</span>}
-            {flat.isExample && <ExampleBadge kind="flat" />}
-          </div>
-          {!flat.photos.length && <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2.5 py-0.5 text-xs font-bold">{common.labels.illustration}</span>}
-        </div>
-        {flat.photos.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto p-1">
-            {flat.photos.map((p, i) => (
-              <button key={p} type="button" onClick={() => setPhoto(i)} aria-pressed={photo === i} aria-label={`${common.labels.photoOf} ${flat.title} ${i + 1}`} className="h-16 w-20 shrink-0 overflow-hidden rounded-xl aria-pressed:ring-2 aria-pressed:ring-depth">
-                <img src={asset(p)} alt="" className="h-full w-full object-cover" />
-              </button>
-            ))}
-          </div>
-        )}
-        <div>
-          <h1 className="type-title">{flat.title}</h1>
-          <p className="mt-1 text-ink-2">{[flat.district, flat.city].filter(Boolean).join(", ")}</p>
-          {/* Phone: price, rooms and date right under the title. */}
-          <div className="mt-3 flex flex-wrap items-center gap-1.5 text-sm font-bold lg:hidden">
-            <span className="rounded-full bg-ink px-3 py-1.5 text-white">€{monthlyTotal(flat)} {common.labels.perMonth}</span>
-            <span className="rounded-full bg-muted px-3 py-1.5">{flat.rooms} {flat.rooms === 1 ? common.labels.room : common.labels.rooms}</span>
-            <span className="rounded-full bg-muted px-3 py-1.5">{flat.size} {common.labels.sqm}</span>
-            <span className="rounded-full bg-muted px-3 py-1.5">{common.labels.from} {formatDate(flat.availableFrom)}</span>
-          </div>
-        </div>
         <section className={card}>
           <h2 className="type-subtitle mb-2">{t.about}</h2>
           <p className="whitespace-pre-line">{flat.description}</p>
@@ -114,13 +110,10 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
 
       <aside className="space-y-4 lg:sticky lg:top-24">
         <div className={`${card} space-y-3`}>
-          <p className="hidden lg:block"><span className="type-title">€{monthlyTotal(flat)}</span> <span className="text-ink-2">{common.labels.perMonth}</span></p>
-          <div className="hidden lg:block">
-            <Rows rows={[[t.rooms, flat.rooms], [t.size, `${flat.size} ${common.labels.sqm}`], [t.availableFrom, formatDate(flat.availableFrom)]]} />
-          </div>
+          <p><span className="type-title">€{monthlyTotal(flat)}</span> <span className="text-ink-2">{common.labels.perMonth}</span></p>
           <div className="flex flex-col gap-2">
             <MailtoButton variant="warm" size="lg" to={flat.realtor.email} subject={t.subject(flat.title)} body={t.body(flat.realtor.name, flat.title, flat.city)}>{t.contact}</MailtoButton>
-            <p className="text-xs text-ink-2">{flat.isExample ? t.exampleHint : t.contactHint}</p>
+            {!flat.isExample && <p className="text-xs text-ink-2">{t.contactHint}</p>}
             <Button variant="outline" onClick={() => void save()} aria-pressed={saved}>
               <Heart className={saved ? "fill-warm" : ""} aria-hidden />
               {saved ? t.saved : t.save}
@@ -147,6 +140,7 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
           </div>
         </section>
       </aside>
+      </div>
       {/* Outside the page wrapper: its route-fade transform would pin "fixed" to the page, not the screen. */}
       {createPortal(
         <div data-contact-bar className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-3 border-t border-line bg-surface px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] shadow-card-hover lg:hidden">
@@ -169,9 +163,13 @@ export default function FlatDetail() {
     return { flat, saved: saved.includes(id) };
   }, [id]);
 
+  const flat = data?.flat;
+  const { data: others } = useStoreQuery(async (s) => (flat ? (await s.flats.list({ city: flat.city })).filter((f) => f.id !== flat.id) : []), [flat?.id]);
+  const reveal = useGsapReveal([!!others?.length]);
+
   return (
-    <PageShell title={data?.flat?.title ?? common.pageTitles.flatDetail}>
-      <div className="page-shell pb-20">
+    <PageShell title={data?.flat?.title ?? common.pageTitles.flatDetail} className="!pb-0">
+      <div className="page-shell pb-16">
         <Button variant="ghost" size="sm" asChild className="mb-3">
           <Link to="/flats">
             <ArrowLeft aria-hidden />
@@ -184,6 +182,20 @@ export default function FlatDetail() {
             <Button variant="warm" asChild><Link to="/flats">{t.back}</Link></Button>
           </EmptyState>
         )}
+      </div>
+      <div ref={reveal}>
+        <SectionShell tone="depth" stacked>
+          <div className="grid items-center gap-6 lg:grid-cols-[1.5fr_1fr]">
+            <div data-reveal>
+              <h2 className="type-title">{appText.bands.groupTitle}</h2>
+              <p className="type-lead mt-3 max-w-xl text-white/85">{appText.bands.groupText}</p>
+            </div>
+            <Tile to="/roommates" tone="surface" poses={["welcome", "high-five"]} title={appText.ui.roommates.title} text={appText.ui.roommates.text} action={appText.bands.groupAction} className="text-ink [&_h2]:!text-ink" />
+          </div>
+        </SectionShell>
+        <SectionShell tone="sun" stacked className="!pb-[calc(var(--section-y)+2rem)]">
+          <FlatStrip flats={others ?? []} title={appText.ui.moreFlats} />
+        </SectionShell>
       </div>
     </PageShell>
   );
