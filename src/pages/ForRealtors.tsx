@@ -80,7 +80,7 @@ export default function ForRealtors() {
 
         <SectionShell tone="accent" stacked>
           <h2 className="type-title">{t.priceTitle}</h2>
-          <p className="mt-2 max-w-3xl text-ink-2">{t.lawyer} {t.vat}</p>
+          <p className="mt-2 max-w-3xl xl:max-w-[36em] text-ink-2">{t.lawyer} {t.vat}</p>
           <p className="mt-2 text-sm font-semibold">{t.allProposals}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {realtorTiers.map((tier) => (

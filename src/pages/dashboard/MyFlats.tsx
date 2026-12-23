@@ -42,7 +42,7 @@ export default function MyFlats() {
           <section>
             <h2 className="type-subtitle mb-4">{t.saved}</h2>
             {data.saved.length ? (
-              <div ref={ref} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div ref={ref} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 4xl:grid-cols-5">
                 {data.saved.map((f) => <FlatCard key={f.id} flat={f} saved onToggleSave={toggle} />)}
               </div>
             ) : (

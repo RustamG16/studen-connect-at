@@ -62,6 +62,8 @@
 
     --pad-inline: clamp(1.25rem, 2.5vw, 3rem);
     --section-y: clamp(5rem, 10vh, 9rem);
+    --content-max: 1920px;
+    --content-width: min(92vw, var(--content-max));
     --tab-h: 0px;
   }
 
@@ -76,6 +78,17 @@
   body {
     @apply bg-background text-foreground font-sans antialiased;
     line-height: 1.55;
+  }
+
+  /* Wide screens: the whole rem scale (type, spacing, cards) grows, 16 px up to 1440, 18 px at 1920, 20 px from 2400. */
+  @media (min-width: 1440px) {
+    html { font-size: clamp(100%, calc(100% + (100vw - 1440px) / 240), 125%); }
+  }
+
+  /* Wider boxes, same line length. */
+  @media (min-width: 1280px) {
+    main p:not([class*="bg-"]) { max-width: 36em; } /* about 70 characters in this font; "ch" runs to 90+ */
+    main .text-center p { margin-inline: auto; }
   }
 
   h1, h2, h3, h4 {
@@ -107,7 +120,13 @@
     .type-hero { font-size: clamp(2.5rem, 12vw, 3.5rem); }
   }
 
+  /* The one content column: pages, footer and the menu pill (.nav-shell) share its width. */
   .page-shell { width: 100%; max-width: 1200px; margin-inline: auto; padding-inline: var(--pad-inline); }
+  .nav-shell { max-width: 1200px; margin-inline: auto; }
+  @media (min-width: 1280px) {
+    .page-shell { max-width: var(--content-width); padding-inline: 0; }
+    .nav-shell { max-width: var(--content-width); }
+  }
   .section-y { padding-block: var(--section-y); }
 
   /* Stacked sections: each one slides over the one above (pair with SectionShell stacked). */
@@ -138,5 +157,14 @@
 @media (max-width: 1023px) {
   body:has([data-contact-bar]) {
     padding-bottom: 5rem;
+  }
+}
+
+/* Dashboard and realtor column. Unlayered on purpose: it replaces the utility padding on wide screens. */
+@media (min-width: 1280px) {
+  #main.app-main {
+    --app-pad: clamp(2rem, calc(4vw - 1.5rem), 6rem);
+    max-width: calc(var(--content-max) + 2 * var(--app-pad));
+    padding-inline: var(--app-pad);
   }
 }

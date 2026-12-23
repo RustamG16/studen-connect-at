@@ -89,7 +89,7 @@ export default function PostForm() {
   }, [id, user?.id]);
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-3xl xl:max-w-5xl">
       <PageHeader title={id ? t.editTitle : t.newTitle} />
       {loaded && (id && !loaded.post ? (
         <EmptyState title={t.notFound}>

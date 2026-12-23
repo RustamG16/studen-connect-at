@@ -90,7 +90,7 @@ export default function Navbar() {
       <a href="#main" className="pointer-events-auto sr-only rounded-full bg-warm px-4 py-2 text-sm font-bold text-ink focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-10">
         {common.nav.skip}
       </a>
-      <div className="pointer-events-auto mx-auto max-w-[1200px]">
+      <div className="nav-shell pointer-events-auto">
         <nav aria-label={common.nav.main} className="relative isolate flex items-center justify-between gap-3 rounded-full py-1.5 pl-3 pr-2 md:pl-4">
           <span
             aria-hidden

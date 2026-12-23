@@ -116,7 +116,7 @@ export default function AppShell({ area }: { area: "student" | "realtor" }) {
         {TEST_MODE && <RoleSwitch />}
       </header>
 
-      <main id="main" className="mx-auto w-full max-w-[1100px] px-4 pb-12 pt-4 md:px-8 md:pt-10">
+      <main id="main" className="app-main mx-auto w-full max-w-[1100px] px-4 pb-12 pt-4 md:px-8 md:pt-10">
         <Suspense fallback={<div className="min-h-[60vh]" />}>
           <RouteFade>
             <Outlet />

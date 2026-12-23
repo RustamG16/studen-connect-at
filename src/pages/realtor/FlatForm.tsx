@@ -286,7 +286,7 @@ export default function FlatForm() {
   }, [id, user?.id]);
 
   return (
-    <div className="max-w-3xl">
+    <div className="max-w-3xl xl:max-w-6xl">
       <PageHeader title={id ? t.editTitle : t.newTitle} lead={t.lead} />
       {loaded && (id && !loaded.flat ? (
         <EmptyState title={t.notFound}>

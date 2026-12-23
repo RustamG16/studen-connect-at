@@ -8,9 +8,11 @@ export default {
   darkMode: ["class"],
   content: ["./src/**/*.{ts,tsx}"],
   future: { hoverOnlyWhenSupported: true },
+  corePlugins: { container: false },
   theme: {
-    container: { center: true, padding: "1.5rem", screens: { "2xl": "1200px" } },
     extend: {
+      /* Wide screens, after 2xl (1536). */
+      screens: { wide: "1700px", "3xl": "1920px", "4xl": "2200px" },
       fontFamily: { sans: font, display: font },
       colors: {
         border: hsl("border"),

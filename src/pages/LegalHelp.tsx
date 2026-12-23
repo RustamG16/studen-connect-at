@@ -36,7 +36,7 @@ export default function LegalHelp() {
       <div ref={reveal}>
         <section aria-labelledby="rules-title" className="page-shell pb-20">
           <h2 id="rules-title" className="type-title">{t.rulesTitle}</h2>
-          <p className="mt-2 max-w-3xl text-ink-2">{t.notAdvice} {t.checked}</p>
+          <p className="mt-2 max-w-3xl xl:max-w-[36em] text-ink-2">{t.notAdvice} {t.checked}</p>
           <div className="surface-card mt-5 flex flex-col items-start gap-3 rounded-3xl p-6 md:flex-row md:items-center md:justify-between">
             <div>
               <h3 className="type-subtitle">{t.unionFirstTitle}</h3>

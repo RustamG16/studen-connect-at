@@ -21,7 +21,7 @@ Source: `.olympus/PLAN.md` sections 1 and 2.
 | Colours | primary `#18b1bf`, depth `#316272`, warm `#f6bd13`, ink `#283848`, canvas `#f6f6f3`, surface white |
 | Font | Plus Jakarta Sans 400-800, self-hosted. No Instrument Serif |
 | Radii | base 12 px; cards 20-24 px; pill 9999 |
-| Menu | floating rounded pill, max 1200 px, `bg-depth/85` + blur, on above 80 px scroll, off below 40 |
+| Menu | floating rounded pill, as wide as the content column (`min(92vw, 1920px)` from 1280 px), `bg-depth/85` + blur, on above 80 px scroll, off below 40 |
 | Buttons | pills: `warm`, `pill-dark`, `pill-light`; sizes `lg`/`xl` must not override `rounded-full`; darker lower edge |
 | Cards | white, rounded-2xl/3xl, `--shadow-card`, hover `--shadow-card-hover` |
 | Sections | stacked rounded tops (`.rounded-stack-top`, `mt-[-2rem]`) |

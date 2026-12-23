@@ -14,7 +14,7 @@ interface SectionShellProps extends HTMLAttributes<HTMLElement> {
   tone?: keyof typeof tones;
   /** Rounded top that slides over the section above. */
   stacked?: boolean;
-  /** false: no inner 1200 px column. */
+  /** false: no inner content column. */
   contained?: boolean;
 }
 

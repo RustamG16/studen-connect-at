@@ -154,7 +154,7 @@ export default function Bonuses() {
 
         <section id="checker" tabIndex={-1} aria-labelledby="checker-title" className="surface-card mb-16 rounded-3xl p-6 md:p-8">
           <h2 id="checker-title" className="type-subtitle">{t.checkerTitle}</h2>
-          <p className="mt-2 max-w-3xl text-ink-2">{t.honest} {t.private}</p>
+          <p className="mt-2 max-w-3xl xl:max-w-[36em] text-ink-2">{t.honest} {t.private}</p>
           <div className="mt-6 space-y-5">
             {QUESTIONS.map((q) => {
               const unanswered = missing > 0 && !ledger.answers[q.id];
@@ -202,7 +202,7 @@ export default function Bonuses() {
       <SectionShell id="results" tabIndex={-1} tone="accent" stacked>
         <h2 className="type-title">{withResults ? t.resultsTitle : t.listTitle}</h2>
         <p className="mt-2 text-ink-2">{withResults ? t.resultsLead : t.listLead}</p>
-        {hint && <p className="mt-3 max-w-3xl font-semibold">{hint}</p>}
+        {hint && <p className="mt-3 max-w-3xl xl:max-w-[36em] font-semibold">{hint}</p>}
         {withResults && <LibiLine className="mt-3">{t.resultsLibi}</LibiLine>}
         {withResults && (
           <div role="group" aria-label={t.filterLabel} className="mt-5 flex flex-wrap gap-2">
@@ -223,7 +223,7 @@ export default function Bonuses() {
           </div>
         )}
         {withResults && filter !== "all" && <p className="mt-4 text-sm">{t.explain[filter]}</p>}
-        <div ref={ref} className="mt-8 grid gap-5 md:grid-cols-2">
+        <div ref={ref} className="mt-8 grid gap-5 md:grid-cols-2 wide:grid-cols-3">
           {visible.map((r) => (
             <BonusCard key={r.bonus.id} bonus={r.bonus} result={r.result} added={added.has(r.bonus.id)} />
           ))}

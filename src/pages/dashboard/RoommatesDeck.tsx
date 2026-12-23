@@ -41,7 +41,7 @@ export default function RoommatesDeck() {
         </EmptyState>
       )}
       {me && (
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_280px]">
+        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_17.5rem]">
           <div>
             {me.hidden && (
               <p className="mb-4 rounded-2xl bg-warm/30 px-4 py-3 text-sm font-semibold">

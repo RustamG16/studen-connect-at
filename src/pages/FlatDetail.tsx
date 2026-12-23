@@ -58,7 +58,7 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
   const card = "surface-card p-5";
 
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_22.5rem]">
       <div className="space-y-4">
         <div className={`relative overflow-hidden rounded-3xl ${flat.photos.length ? "aspect-[16/10]" : "h-[200px] md:h-[260px]"}`}>
           <FlatPhoto flat={{ ...flat, photos: flat.photos.slice(photo) }} />

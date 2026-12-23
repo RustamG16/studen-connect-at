@@ -166,7 +166,7 @@ export default function Flats() {
           </EmptyState>
         )}
         <div ref={reveal}>
-          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5">
             {data?.flats.map((f) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} compact />)}
           </div>
         </div>

@@ -140,7 +140,7 @@ export default function SwipeDeck({ profiles, onMatch, paused }: Props) {
   const stamp = "pointer-events-none absolute top-12 rounded-xl border-4 bg-white/90 px-4 py-1 text-3xl font-extrabold opacity-0";
 
   return (
-    <div ref={ref} className="mx-auto w-full max-w-[360px]">
+    <div ref={ref} className="mx-auto w-full max-w-[22.5rem]">
       <p className="sr-only" aria-live="polite">{said}</p>
       <div className="relative h-[calc(min(250px,28svh)+205px)]">
         {profiles.slice(1, 3).reverse().map((p, i, all) => {

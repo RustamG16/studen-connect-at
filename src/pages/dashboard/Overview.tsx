@@ -121,7 +121,7 @@ export default function Overview() {
           {!!data.trackers.length && (
             <>
               <h2 className="type-subtitle mb-4 mt-10">{t.trackers}</h2>
-              <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3 wide:grid-cols-4">
                 {data.trackers.map((x) => (
                   <div key={x.id} data-reveal>
                     <TrackerCard tracker={x} compact removable={false} />
