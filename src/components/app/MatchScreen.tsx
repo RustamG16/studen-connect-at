@@ -1,15 +1,16 @@
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import MailtoButton from "@/components/cards/MailtoButton";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
 import ExampleBadge from "@/components/cards/ExampleBadge";
 import { MascotClip } from "@/components/family/Mascot";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { store } from "@/data/store";
+import { useStoreQuery } from "@/data/store/hooks";
 import type { RoommateProfile } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
+import SayHello from "./SayHello";
 import { trackRoommateStep } from "./trackStep";
 import { failed } from "./util";
 
@@ -20,6 +21,9 @@ const colours = ["bg-primary", "bg-warm", "bg-depth"];
 function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProfile; onClose: () => void }) {
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
+  /* The deck never carries a contact; it comes with the match. */
+  const { data: matches } = useStoreQuery((s) => s.matches.list(), [other.id]);
+  const matched = matches?.find((m) => m.profile.id === other.id)?.profile ?? other;
 
   useGSAP(
     () => {
@@ -71,11 +75,10 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
         ))}
       </ol>
       <div data-after className="flex flex-col gap-2">
-        <MailtoButton variant="warm" to="" subject={t.subject} body={t.body(other.name)} onOpen={() => void trackRoommateStep("match")}>{t.hello}</MailtoButton>
+        <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
         <Button onClick={() => void add()}>{t.add}</Button>
         <Button variant="outline" onClick={onClose}>{t.keep}</Button>
       </div>
-      <p data-after className="text-xs text-ink-2">{other.isExample ? t.exampleHint : t.hint}</p>
     </div>
   );
 }

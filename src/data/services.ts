@@ -1,4 +1,5 @@
 /** PLAN.md section 3. Every price is a proposal; market figures carry place and age. Nothing can be bought yet. */
+import { realtorTiers } from "./plans";
 export const SERVICES_STATUS = "Care4Students is in preparation. Nothing can be bought yet. Prices are proposals.";
 export const PRICE_STATUS = "Proposal, owner decides";
 
@@ -77,7 +78,7 @@ export const singleServices: SingleService[] = [
   single({ id: "forms", name: "Help with grant or permit forms", what: "Not for sale until a lawyer confirms it may be offered", who: "Nobody yet", price: "Not for sale", priceEur: null, marketFound: "Permit help €905 to €1,800 (Vienna) plus the €218 state fee" }),
   single({ id: "rules", name: "Rules explained", what: "Short general explanations: flats, roommates, bonuses, permits", who: "Care4Students, free", price: "Free", priceEur: 0, marketFound: "Student union: free" }),
   single({ id: "legal-case", name: "An individual legal case", what: "Advice, letters, representation", who: "Student union today (free); a university partner once agreed (free); a partner lawyer when someone must act for you, billed by the lawyer", price: "Not ours", priceEur: null, marketFound: "Lawyer first talk €180 to €240 (Vienna, undated); tenant association €124.37 per year (Vienna, 2027 rate)" }),
-  single({ id: "realtor-listing", name: "Realtor listing", what: "Publish flats and posts", who: "The platform", price: "First listing free, then €39 per month per active listing", priceEur: 39, marketFound: "€49.90 plus VAT per month for one listing (WG-Gesucht Pro, Germany)" }),
+  single({ id: "realtor-listing", name: "Realtor listing", what: "Publish flats and posts", who: "The platform", price: `First listing free, then ${realtorTiers[1].price} per further active listing`, priceEur: 39, marketFound: "€49.90 plus VAT per month for one listing (WG-Gesucht Pro, Germany)" }),
 ];
 
 export const SERVICE_NOTES = [

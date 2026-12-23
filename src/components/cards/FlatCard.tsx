@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 import { Heart, Home } from "lucide-react";
 import { toast } from "sonner";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
-import { monthlyTotal, store } from "@/data/store";
+import { isBoosted, monthlyTotal, store } from "@/data/store";
 import type { Flat } from "@/data/types";
 import { common } from "@/i18n/en/common";
 import { asset } from "@/lib/asset";
@@ -52,6 +52,7 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className 
         <div className="relative aspect-[4/3] overflow-hidden">
           <FlatPhoto flat={flat} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
           <div className="absolute left-3 top-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
+            {isBoosted(flat) && <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">{common.labels.sponsored}</span>}
             {flat.firstHere && <span className="rounded-full bg-warm px-2.5 py-0.5 text-xs font-bold text-ink">{common.labels.firstHere}</span>}
             {flat.isExample && <ExampleBadge kind="flat" />}
           </div>

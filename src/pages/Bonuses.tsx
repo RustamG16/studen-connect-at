@@ -128,7 +128,7 @@ export default function Bonuses() {
 
   return (
     <PageShell title={common.pageTitles.bonuses}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell">
         <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="think" size={200} priority className="hidden w-40 md:block" />} />
 
         <section id="checker" tabIndex={-1} aria-labelledby="checker-title" className="surface-card mb-16 rounded-3xl p-6 md:p-8">

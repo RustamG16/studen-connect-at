@@ -43,7 +43,11 @@ export interface Flat {
   features: string[];
   photos: string[];
   firstHere: boolean;
+  /** ISO timestamp: paid placement ("Sponsored") until then. In this test build nothing is charged. */
+  boostedUntil?: string;
   hwb?: number;
+  /** Final energy demand, kWh/m² per year. */
+  eeb?: number;
   fgee?: number;
   energyClass?: EnergyClass;
   energyExemption?: EnergyExemption;
@@ -77,6 +81,8 @@ export interface RoommateProfile {
   /** ISO date. */
   moveIn?: string;
   about?: string;
+  /** Email or phone, optional. Stored only with the owner's consent; the store hands it to matches only. */
+  contact?: string;
   /** Image URL or data URL. Optional: initials are shown without it. */
   photo?: string;
   habits?: Habit[];

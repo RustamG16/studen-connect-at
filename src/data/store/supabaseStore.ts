@@ -6,7 +6,7 @@
 import { sampleFlats, samplePosts, sampleProfiles } from "../sample";
 import type { Flat, Group, Post, Report, RoommateProfile, Role, ServiceRequest, Tracker, UserAccount, MatchView } from "../types";
 import { SignInRequired, type DataStore } from "./api";
-import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId } from "./shared";
+import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
 import { supabase } from "./supabaseClient";
 
 const BUCKET = "photos";
@@ -68,6 +68,12 @@ async function findProfile(id: string): Promise<RoommateProfile | null> {
   return profile ? signed(profile) : null;
 }
 
+/* Contacts live in their own table: row-level security gives them to the owner and to matches only. */
+async function contactOf(id: string): Promise<string | undefined> {
+  const row = check(await db().from("roommate_contacts").select("contact").eq("user_id", id).maybeSingle()) as { contact: string } | null;
+  return row?.contact;
+}
+
 interface SwipeRow {
   target_id: string;
   liked: boolean;
@@ -107,7 +113,7 @@ async function viewOf(group: Group) {
   const blocked = await blockedIds();
   const self = (await rawProfile(id)) ?? { id, name: (await account()).name, isAdult: true, hidden: true, isExample: false };
   const others = await Promise.all(group.memberIds.filter((m) => m !== id && !blocked.has(m)).map(findProfile));
-  return groupView(group, [await signed(self), ...others.filter((p): p is RoommateProfile => !!p)]);
+  return groupView(group, [await signed(self), ...others.filter((p): p is RoommateProfile => !!p)].map(withoutContact));
 }
 async function changeGroup(change: (group: Group) => void) {
   const id = await uid();
@@ -221,10 +227,14 @@ export const supabaseStore: DataStore = {
   profiles: {
     async mine() {
       if (!(await sessionUser())) return null;
-      const profile = await rawProfile(await uid());
-      return profile ? signed(profile) : null;
+      const id = await uid();
+      const profile = await rawProfile(id);
+      return profile ? { ...(await signed(profile)), contact: await contactOf(id) } : null;
     },
-    get: findProfile,
+    async get(id) {
+      const profile = await findProfile(id);
+      return profile && withoutContact(profile);
+    },
     async save(patch) {
       const id = await uid();
       const current = (await rawProfile(id)) ?? { id, name: (await account()).name, isAdult: false, hidden: false, isExample: false };
@@ -242,8 +252,12 @@ export const supabaseStore: DataStore = {
         await removePhotos(id);
         next.photo = undefined;
       }
-      const { id: _id, hidden, isExample: _e, ...data } = next;
+      const { id: _id, hidden, isExample: _e, contact, ...data } = next;
       check(await db().from("roommate_profiles").upsert({ user_id: id, hidden, data }));
+      if ("contact" in patch) {
+        if (contact) check(await db().from("roommate_contacts").upsert({ user_id: id, contact }));
+        else check(await db().from("roommate_contacts").delete().eq("user_id", id));
+      }
       return signed(next);
     },
     async setHidden(hidden) {
@@ -253,6 +267,7 @@ export const supabaseStore: DataStore = {
       const id = await uid();
       await removePhotos(id);
       check(await db().from("roommate_profiles").delete().eq("user_id", id));
+      check(await db().from("roommate_contacts").delete().eq("user_id", id));
       check(await db().from("swipes").delete().eq("user_id", id));
     },
   },
@@ -263,7 +278,7 @@ export const supabaseStore: DataStore = {
       const blocked = await blockedIds();
       const rows = check(await db().from("roommate_profiles").select("*").neq("user_id", id).eq("hidden", false)) as ProfileRow[];
       const open = filterDeck([...rows.map(toProfile), ...sampleProfiles], filters).filter((p) => !seen.has(p.id) && !blocked.has(p.id));
-      return Promise.all(open.map(signed));
+      return Promise.all(open.map(withoutContact).map(signed));
     },
     async like(profileId) {
       await swipe(profileId, true);
@@ -295,7 +310,8 @@ export const supabaseStore: DataStore = {
           .filter((m) => !blocked.has(m.profileId))
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
           .map(async (m) => {
-            const profile = await findProfile(m.profileId);
+            const found = await findProfile(m.profileId);
+            const profile = found && !found.isExample ? { ...found, contact: await contactOf(m.profileId) } : found;
             return profile ? ({ match: { id: `m-${m.profileId}`, ...m }, profile } as MatchView) : null;
           }),
       );

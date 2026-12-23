@@ -113,6 +113,9 @@
   /* Stacked sections: each one slides over the one above (pair with SectionShell stacked). */
   .rounded-stack-top { @apply rounded-t-[2rem] md:rounded-t-[2.5rem]; }
 
+  /* SplitText line masks clip to the line box; tight headline line-heights would cut g, y and p. */
+  .split-line-mask { padding-bottom: 0.14em; margin-bottom: -0.14em; }
+
   .surface-card { @apply rounded-2xl bg-card shadow-card; }
 
   .bg-family-gradient { background-image: linear-gradient(145deg, hsl(195 45% 38%), hsl(185 78% 42%)); }

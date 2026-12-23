@@ -24,7 +24,7 @@ const all = async (...checks) => {
 };
 
 /* ---------- Pages table ---------- */
-const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
+const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
 const STUDENT = ["/dashboard", "/dashboard/bonuses", "/dashboard/flats", "/dashboard/services", "/dashboard/checklist", "/dashboard/help", "/dashboard/settings", "/dashboard/roommates", "/dashboard/roommates/profile", "/dashboard/roommates/matches", "/dashboard/roommates/group"];
 const REALTOR = ["/realtor", "/realtor/flats/new", "/realtor/posts", "/realtor/posts/new"];
 const REDIRECTS = [["/housing", "/flats"], ["/find-buddy", "/roommates"], ["/blog", "/feed"], ["/dashboard/buddy", "/dashboard/roommates"], ["/dashboard/documents", "/dashboard/checklist"], ["/dashboard/support", "/dashboard/help"], ["/dashboard/housing", "/dashboard/flats"]];
@@ -284,7 +284,7 @@ const rows = [
     await go(p, "/dashboard/roommates/profile");
     const file = main(p).locator("input[type=file]").first();
     await need(p, /add (a )?photo/i).catch(async (e) => { if (!(await file.count())) throw e; });
-    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhWmjngAAAABJRU5ErkJggg==", "base64");
+    const png = await p.screenshot({ clip: { x: 0, y: 0, width: 24, height: 24 } });
     await file.setInputFiles({ name: "qa.png", mimeType: "image/png", buffer: png });
     await click(p, /remove photo/i, main(p), ["button"]);
     const adult = p.getByRole("checkbox", { name: /18/ }).first();
@@ -448,6 +448,35 @@ const rows = [
     await L.confirmDialog(p);
     if (await has(p.getByText(title), 800)) throw new Error("flat still listed");
     await L.switchRole(p, "student");
+  }],
+  ["Footer: For universities", false, (p) => from(p, "/services", /for universities/i, "/for-universities", (x) => x.locator("footer"))],
+  ["For universities: talk to us", false, async (p) => { await go(p, "/for-universities"); await expectMailto(p, /talk to us/i, main(p)); }],
+  ["For realtors: start free, ask about Pro and Agency", true, async (p) => {
+    await go(p, "/for-realtors");
+    await all(
+      () => expectMailto(p, /ask about pro\b/i),
+      () => expectMailto(p, /ask about agency/i),
+      () => from(p, "/for-realtors", /^start free$/i, "/realtor"),
+    );
+  }],
+  ["Flats: How we sort", false, async (p) => {
+    await go(p, "/flats");
+    await click(p, /how we sort/i, main(p), ["button"]);
+    await expectText(p, /sponsored flats/i);
+    await click(p, /how we sort/i, main(p), ["button"]);
+    if (await has(p.getByText(/sponsored flats/i), 500)) throw new Error("explanation did not close");
+    await expectPath(p, "/flats");
+  }],
+  ["Realtor area: Boost for 7 days", true, async (p) => {
+    const title = await L.publishFlat(p, `QA boost ${Date.now()}`);
+    await go(p, "/realtor");
+    const own = main(p).locator("article").filter({ hasText: title });
+    await click(p, /boost for 7 days/i, own, ["button"]);
+    await expectText(p, /nothing is charged/i);
+    await need(own, /boosted until/i, ["button"]);
+    await go(p, "/flats");
+    const first = await main(p).locator("article").first().innerText();
+    if (!first.includes(title) || !/sponsored/i.test(first)) throw new Error("boosted flat is not first with the Sponsored badge");
   }],
   ["Not Found: take me home", false, (p) => from(p, "/no-such-page", /take me home/i, "/")],
 ];

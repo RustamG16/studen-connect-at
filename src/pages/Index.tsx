@@ -27,7 +27,7 @@ export default function Index() {
       <div ref={hero} className="page-shell pt-24 md:pt-28">
         <div className="grid items-center gap-2 md:grid-cols-[1.4fr_1fr]">
           <div className="py-4">
-            <h1 data-split className="type-hero text-[clamp(2.5rem,min(5.3vw,10svh),4.75rem)] leading-[1.1]">{t.title}</h1>
+            <h1 data-split className="type-hero text-[clamp(2.5rem,min(5.3vw,10svh),4.75rem)]">{t.title}</h1>
             <p data-hero-fade className="type-lead mt-4 max-w-md text-ink-2">{t.lead}</p>
             <div data-hero-fade className="mt-6 flex flex-wrap gap-3">
               <span ref={magnet} className="inline-block">

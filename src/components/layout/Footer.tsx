@@ -7,6 +7,7 @@ const links = [
   { to: "/faq", label: common.footer.faq },
   { to: "/contact", label: common.footer.contact },
   { to: "/for-realtors", label: common.footer.forRealtors },
+  { to: "/for-universities", label: common.footer.forUniversities },
   { to: "/legal", label: common.footer.legal },
 ];
 

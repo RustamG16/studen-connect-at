@@ -251,6 +251,8 @@ The pitch page for the university is a separate job.
 | `/feed` | Realtor posts | public |
 | `/roommates` | How roommate matching works | public |
 | `/for-realtors` | For realtors | public |
+| `/for-universities` | For universities (no university named) | public |
+| `/reset-password` | set a new password after a reset link (Supabase mode only) | account |
 | `/legal-help` | Get legal help | public |
 | `/how-it-works`, `/faq`, `/contact`, `/legal` | as named | public |
 | `/login`, `/signup`, `/forgot-password` | account | public |
@@ -296,6 +298,11 @@ The pitch page for the university is a separate job.
 | Settings | Save; Hide my roommate profile; Delete roommate profile; Delete account; Log out | saves for real; confirms before deleting | stays; `/` |
 | Realtor area | Publish a flat; Edit; Remove; Mark "First here"; Write a post; Edit post; Remove post; Save; Cancel; View as student | as named, with confirm on remove | named realtor routes; `/flats/:id` |
 | Not Found | Take me home | navigates | `/` |
+| Footer | For universities | navigates | `/for-universities` |
+| For universities | Talk to us | email app with filled text | mail |
+| For realtors | Start free; Ask about Pro; Ask about Agency | navigates as realtor; email app | `/realtor` (after sign-in); mail |
+| Flats | How we sort | opens / closes the explanation of the order | stays |
+| Realtor area | Boost for 7 days (test build) | sets the flag only, says nothing is charged; the flat sorts first, badge "Sponsored" | stays |
 
 ---
 

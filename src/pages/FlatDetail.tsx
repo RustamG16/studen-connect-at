@@ -10,7 +10,7 @@ import ReportDialog from "@/components/cards/ReportDialog";
 import PageShell from "@/components/layout/PageShell";
 import { Button } from "@/components/ui/button";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
-import { monthlyTotal, store } from "@/data/store";
+import { isBoosted, monthlyTotal, store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { Flat } from "@/data/types";
 import { appText } from "@/i18n/en/app";
@@ -62,6 +62,7 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
         <div className="relative aspect-[16/10] overflow-hidden rounded-3xl">
           <FlatPhoto flat={{ ...flat, photos: flat.photos.slice(photo) }} />
           <div className="absolute left-3 top-3 flex gap-1.5">
+            {isBoosted(flat) && <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">{common.labels.sponsored}</span>}
             {flat.firstHere && <span className="rounded-full bg-warm px-2.5 py-0.5 text-xs font-bold text-ink">{common.labels.firstHere}</span>}
             {flat.isExample && <ExampleBadge kind="flat" />}
           </div>
@@ -95,7 +96,7 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
           </section>
           <section className={card}>
             <h2 className="type-subtitle mb-2">{t.energy}</h2>
-            <Rows rows={[[t.hwb, flat.hwb], [t.fgee, flat.fgee], [t.energyClass, flat.energyClass], [t.exemption, flat.energyExemption && common.exemptions[flat.energyExemption]]]} />
+            <Rows rows={[[t.hwb, flat.hwb], [t.eeb, flat.eeb], [t.fgee, flat.fgee], [t.energyClass, flat.energyClass], [t.exemption, flat.energyExemption && common.exemptions[flat.energyExemption]]]} />
           </section>
         </div>
       </div>

@@ -4,7 +4,7 @@ import type {
   Block, Flat, Group, Like, Post, Report, RoommateProfile, ServiceRequest, Tracker, UserAccount, Role,
 } from "../types";
 import { SignInRequired, type DataStore } from "./api";
-import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId } from "./shared";
+import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
 
 const P = "c4s.v2.";
 export const SESSION_KEY = "user";
@@ -75,7 +75,7 @@ function selfAsMember(): RoommateProfile {
 
 function viewOf(group: Group) {
   const others = group.memberIds.filter((id) => id !== me().id && !blockedIds().has(id));
-  return groupView(group, [selfAsMember(), ...others.map(findProfile).filter((p): p is RoommateProfile => !!p)]);
+  return groupView(group, [selfAsMember(), ...others.map(findProfile).filter((p): p is RoommateProfile => !!p)].map(withoutContact));
 }
 
 function currentGroup(): Group {
@@ -174,7 +174,9 @@ export const localStore: DataStore = {
       return myProfile();
     },
     async get(id) {
-      return id === session()?.id ? myProfile() : findProfile(id);
+      if (id === session()?.id) return myProfile();
+      const profile = findProfile(id);
+      return profile && withoutContact(profile);
     },
     async save(patch) {
       const user = me();
@@ -196,7 +198,7 @@ export const localStore: DataStore = {
     async list(filters) {
       const seen = new Set(swipes().map((s) => s.to));
       const blocked = blockedIds();
-      return filterDeck(sampleProfiles, filters).filter((p) => !seen.has(p.id) && !blocked.has(p.id));
+      return filterDeck(sampleProfiles, filters).filter((p) => !seen.has(p.id) && !blocked.has(p.id)).map(withoutContact);
     },
     async like(profileId) {
       const uid = me().id;

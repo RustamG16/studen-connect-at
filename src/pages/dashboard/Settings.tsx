@@ -12,6 +12,7 @@ import { useStoreQuery } from "@/data/store/hooks";
 import { CITIES, type City, type UserAccount } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { clearDeviceData } from "@/lib/clearDevice";
 
 const t = appText.settings;
 
@@ -76,6 +77,7 @@ export default function Settings() {
   const deleteAccount = async () => {
     try {
       await store.account.deleteAccount();
+      clearDeviceData();
       toast.success(t.accountDone);
       leave();
     } catch {

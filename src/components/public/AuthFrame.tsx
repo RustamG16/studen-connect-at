@@ -17,7 +17,7 @@ export default function AuthFrame({ title, lead, pose = "welcome", children }: {
           <Mascot pose={pose} size={320} priority />
         </div>
         <div className="surface-card rounded-3xl p-6 sm:p-8">
-          <h1 data-split className="type-title leading-[1.15]">{title}</h1>
+          <h1 data-split className="type-title">{title}</h1>
           {lead && <p data-hero-fade className="mt-2 text-ink-2">{lead}</p>}
           <div className="mt-6 space-y-5">{children}</div>
         </div>

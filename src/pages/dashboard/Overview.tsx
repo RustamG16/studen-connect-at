@@ -5,6 +5,7 @@ import TrackerCard from "@/components/cards/TrackerCard";
 import { Mascot } from "@/components/family/Mascot";
 import PageHeader from "@/components/layout/PageHeader";
 import { usePageTitle } from "@/components/layout/usePageTitle";
+import OffersSlot from "@/components/app/OffersSlot";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -134,6 +135,7 @@ export default function Overview() {
           )}
         </>
       )}
+      <OffersSlot />
     </div>
   );
 }

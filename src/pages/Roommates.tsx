@@ -25,7 +25,7 @@ export default function Roommates() {
 
   return (
     <PageShell title={common.pageTitles.roommatesPublic}>
-      <div ref={hero} className="page-shell pb-10 [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell pb-10">
         <PageHeader
           title={t.title}
           lead={t.lead}

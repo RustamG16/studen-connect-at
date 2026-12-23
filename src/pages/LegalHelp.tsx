@@ -23,7 +23,7 @@ export default function LegalHelp() {
 
   return (
     <PageShell title={common.pageTitles.legalHelp}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell">
         <PageHeader
           title={t.title}
           lead={t.lead}
@@ -36,6 +36,13 @@ export default function LegalHelp() {
         <section aria-labelledby="rules-title" className="page-shell pb-20">
           <h2 id="rules-title" className="type-title">{t.rulesTitle}</h2>
           <p className="mt-2 text-ink-2">{t.notAdvice}</p>
+          <div className="surface-card mt-5 flex flex-col items-start gap-3 rounded-3xl p-6 md:flex-row md:items-center md:justify-between">
+            <div>
+              <h3 className="type-subtitle">{t.unionFirstTitle}</h3>
+              <p className="mt-1 text-ink-2">{union.what}</p>
+            </div>
+            <ExternalButton href={union.url} variant="pill-dark">{t.union}</ExternalButton>
+          </div>
           <JumpNav label={t.topicsLabel} className="mt-5" items={t.topics.map((x) => ({ id: x.id, label: x.title }))} />
           <div className="mt-6 grid gap-5 md:grid-cols-2">
             {t.topics.map((topic) => (

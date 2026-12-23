@@ -5,7 +5,7 @@ import { supabase } from "./supabaseClient";
 import { supabaseStore } from "./supabaseStore";
 
 export * from "./api";
-export { ListingError, monthlyTotal } from "./shared";
+export { ListingError, isBoosted, monthlyTotal } from "./shared";
 
 /** True without Supabase keys: everything is "saved on this device (demo)". */
 export const isDemo = !supabase;

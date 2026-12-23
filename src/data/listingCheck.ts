@@ -16,9 +16,10 @@ export function checkListingText(text: string): ListingIssue[] {
   return issues;
 }
 
-export function hasEnergyInfo(flat: Pick<FlatInput, "hwb" | "fgee" | "energyClass" | "energyExemption">): boolean {
+/** HWB, EEB and the energy class; older certificates: HWB and fGEE; or one exemption (WKO, FACTS.md). */
+export function hasEnergyInfo(flat: Pick<FlatInput, "hwb" | "eeb" | "fgee" | "energyClass" | "energyExemption">): boolean {
   if (flat.energyExemption) return true;
-  return flat.hwb != null && (flat.fgee != null || !!flat.energyClass);
+  return flat.hwb != null && ((flat.eeb != null && !!flat.energyClass) || flat.fgee != null);
 }
 
 export function checkListing(flat: FlatInput): ListingIssue[] {

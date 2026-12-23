@@ -94,7 +94,7 @@ export async function expectMailto(page, name, scope = page) {
   if (!href?.startsWith("mailto:")) throw new Error(`${name}: href is ${href}, expected mailto:`);
   return href;
 }
-export const OFFICIAL = /(^|\.)(oeh\.ac\.at|oehunigraz\.at|oeh\.univie\.ac\.at|univie\.ac\.at|aau\.at|uni-graz\.at|tuwien\.at|stipendium\.at|oesterreich\.gv\.at|wien\.gv\.at|bmf\.gv\.at|mietervereinigung\.at|arbeiterkammer\.at|klimaticket\.at|wienerlinien\.at|ris\.bka\.gv\.at)$/i;
+export const OFFICIAL = /(^|\.)(oeh\.ac\.at|oehunigraz\.at|oeh\.univie\.ac\.at|univie\.ac\.at|aau\.at|uni-graz\.at|tuwien\.at|stipendium\.at|oesterreich\.gv\.at|wien\.gv\.at|bmf\.gv\.at|mietervereinigung\.at|arbeiterkammer\.at|klimaticket\.at|wko\.at|jusline\.at|gdpr-info\.eu|wienerlinien\.at|ris\.bka\.gv\.at)$/i;
 export async function expectExternal(locator, what = "external link") {
   if (!(await has(locator, 5000))) throw new Error(`${what} not found`);
   const [href, target] = [await locator.getAttribute("href"), await locator.getAttribute("target")];
@@ -152,7 +152,7 @@ export async function switchRole(page, role) {
 const VALUES = [
   [/e-?mail/i, "realtor@example.com"], [/phone/i, "+43 000 000000"], [/address|street/i, "Example street 1, 9020 Klagenfurt"],
   [/company|agency|firm/i, "QA Example Homes"], [/age\b/i, "22"], [/budget/i, "450"], [/deposit/i, "900"], [/costs|charges|utilit/i, "90"],
-  [/rent/i, "400"], [/size|area|m²|square/i, "40"], [/rooms/i, "2"], [/hwb/i, "55"], [/fgee/i, "0.9"],
+  [/rent/i, "400"], [/size|area|m²|square/i, "40"], [/rooms/i, "2"], [/hwb/i, "55"], [/eeb/i, "100"], [/fgee/i, "0.9"],
   [/district/i, "Waidmannsdorf"], [/city|town/i, "Klagenfurt"], [/university/i, "University of Klagenfurt"],
   [/about|description|body|text|message|detail/i, "Test text written by the QA script."], [/title|headline/i, "QA test title"],
   [/name|trader/i, "Test Student"], [/year/i, "1"],
@@ -169,7 +169,7 @@ export async function fillForm(page, override = [], scope = page.locator("main, 
     if (!(await el.isVisible().catch(() => false)) || !(await el.isEnabled().catch(() => false))) continue;
     const { tag, type } = await el.evaluate((e) => ({ tag: e.tagName, type: e.type }));
     const label = await labelOf(el).catch(() => "");
-    if (["file", "checkbox", "radio", "hidden", "submit", "search"].includes(type)) continue;
+    if (["file", "checkbox", "radio", "hidden", "submit", "search", "url"].includes(type)) continue;
     if (tag === "SELECT") {
       const opts = await el.locator("option").evaluateAll((os) => os.filter((o) => o.value && !o.disabled).map((o) => [o.value, o.textContent]));
       const want = pick(label);

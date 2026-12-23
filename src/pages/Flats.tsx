@@ -55,6 +55,7 @@ export default function Flats() {
   const reveal = useGsapReveal([!!data]);
   const hero = useHeroEntrance();
   const [query, setQuery] = useState(get("q"));
+  const [howSort, setHowSort] = useState(false);
   const urlQuery = get("q");
   useEffect(() => setQuery(urlQuery), [urlQuery]);
 
@@ -82,7 +83,7 @@ export default function Flats() {
   return (
     <PageShell title={common.pageTitles.flats}>
       <div ref={hero} className="page-shell">
-        <PageHeader title={t.title} lead={t.lead} className="pb-5 [&_h1]:leading-[1.15]" aside={<MascotClip name="key" size={128} priority className="hidden w-28 rounded-3xl md:block lg:w-32" />} />
+        <PageHeader title={t.title} lead={t.lead} className="pb-5" aside={<MascotClip name="key" size={128} priority className="hidden w-28 rounded-3xl md:block lg:w-32" />} />
         <div className="surface-card space-y-2 p-3 md:p-4">
           <label className="relative block">
             <span className="sr-only">{t.search}</span>
@@ -108,6 +109,7 @@ export default function Flats() {
             <button type="button" aria-pressed={!!filters.firstHere} onClick={() => set("first", filters.firstHere ? "" : "1")} className={chipClass(!!filters.firstHere)}>{t.firstHere}</button>
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
+              <Button variant="ghost" size="sm" aria-expanded={howSort} aria-controls="how-we-sort" onClick={() => setHowSort((open) => !open)}>{t.howSort}</Button>
               <label className="flex items-center gap-2 text-sm font-bold">
                 {t.sort}
                 <select value={filters.sort} onChange={(e) => set("sort", e.target.value === "newest" ? "" : e.target.value)} className="min-h-10 rounded-full border border-input bg-surface px-3 font-semibold">
@@ -118,6 +120,9 @@ export default function Flats() {
               </label>
             </div>
           </div>
+          <ul id="how-we-sort" hidden={!howSort} className="space-y-1 rounded-2xl bg-accent px-4 py-3 text-sm">
+            {t.howSortText.map((line) => <li key={line}>{line}</li>)}
+          </ul>
         </div>
 
         {get("rooms") && (

@@ -18,6 +18,8 @@ import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 
 const t = appText.profile;
 const LAST = t.steps.length - 1;
+/* An email address, or a phone number with at least six digits. */
+const isContact = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) || (/^\+?[\d\s()/-]+$/.test(value) && value.replace(/\D/g, "").length >= 6);
 
 function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackName: string }) {
   const navigate = useNavigate();
@@ -28,6 +30,8 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   const [age, setAge] = useState(initial?.age?.toString() ?? "");
   const [university, setUniversity] = useState(initial?.university ?? "");
   const [about, setAbout] = useState(initial?.about ?? "");
+  const [contact, setContact] = useState(initial?.contact ?? "");
+  const [shareContact, setShareContact] = useState(!!initial?.contact);
   const [habits, setHabits] = useState<Habit[]>(initial?.habits ?? []);
   const [budget, setBudget] = useState(initial?.budget?.toString() ?? "");
   const [city, setCity] = useState<City | "">(initial?.city ?? "");
@@ -59,7 +63,7 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   const patch = (): ProfilePatch => {
     const parts: ProfilePatch[] = [
       { photo },
-      { name: name.trim() || fallbackName, age: age ? Number(age) : undefined, university: university.trim() || undefined, about: about.trim() || undefined },
+      { name: name.trim() || fallbackName, age: age ? Number(age) : undefined, university: university.trim() || undefined, about: about.trim() || undefined, contact: shareContact && contact.trim() ? contact.trim() : undefined },
       { habits },
       { budget: budget ? Number(budget) : undefined },
       { city: city || undefined },
@@ -71,6 +75,7 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   /* Skip keeps what is stored; Next and Finish store what is on the screen. Both keep the 18+ confirmation. */
   const advance = async (keep: boolean) => {
     if (!adult) return void toast.error(t.adultNeeded);
+    if (keep && step === 1 && contact.trim() && !isContact(contact.trim())) return void toast.error(t.contactInvalid);
     setBusy(true);
     try {
       await store.profiles.save({ isAdult: true, name: initial?.name ?? fallbackName, ...(keep ? patch() : {}) });
@@ -144,6 +149,12 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
             <label className="text-sm font-bold">{t.age}<input type="number" min={18} max={99} value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.contact}<input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} autoComplete="off" className={inputClass} /></label>
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold sm:col-span-2">
+              <input type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="h-5 w-5 accent-depth" />
+              {t.contactShare}
+            </label>
+            <p className="text-xs text-ink-2 sm:col-span-2">{t.contactHint}</p>
           </div>
         )}
         {step === 2 && (

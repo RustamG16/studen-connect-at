@@ -12,7 +12,7 @@ export default function Legal() {
   useHashScroll();
   return (
     <PageShell title={common.pageTitles.legal}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15] max-w-3xl pb-20">
+      <div ref={hero} className="page-shell max-w-3xl pb-20">
         <PageHeader title={t.title} lead={t.pending} actions={<JumpNav label={t.title} items={t.sections.map((s) => ({ id: s.id, label: s.title }))} />} />
         <div data-hero-fade className="surface-card space-y-10 rounded-3xl p-6 md:p-10">
           {t.sections.map((s) => (

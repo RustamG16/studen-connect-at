@@ -7,6 +7,7 @@ import ProfileCard from "@/components/cards/ProfileCard";
 import ReportDialog from "@/components/cards/ReportDialog";
 import PageHeader from "@/components/layout/PageHeader";
 import { usePageTitle } from "@/components/layout/usePageTitle";
+import SayHello from "@/components/app/SayHello";
 import { trackRoommateStep } from "@/components/app/trackStep";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
@@ -19,7 +20,6 @@ import { common } from "@/i18n/en/common";
 import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.matches;
-const m = appText.match;
 
 export default function Matches() {
   usePageTitle(common.pageTitles.matches);
@@ -99,10 +99,7 @@ export default function Matches() {
               actions={
                 <div className="space-y-3 text-center">
                   <p className="text-sm text-ink-2">{[open.university, open.about].filter(Boolean).join(". ")}</p>
-                  <Button variant="warm" asChild>
-                    <a href={`mailto:?subject=${encodeURIComponent(m.subject)}&body=${encodeURIComponent(m.body(open.name))}`} onClick={() => void trackRoommateStep("match")}>{m.hello}</a>
-                  </Button>
-                  <p className="text-xs text-ink-2">{open.isExample ? m.exampleHint : m.hint}</p>
+                  <SayHello other={open} onOpen={() => void trackRoommateStep("match")} />
                 </div>
               }
             />

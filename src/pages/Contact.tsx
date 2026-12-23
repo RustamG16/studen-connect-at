@@ -15,7 +15,7 @@ export default function Contact() {
   const hero = useHeroEntrance();
   return (
     <PageShell title={common.pageTitles.contact}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15] pb-20">
+      <div ref={hero} className="page-shell pb-20">
         <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="welcome" size={200} priority className="hidden w-40 md:block" />} />
         <div data-hero-fade className="grid gap-4 md:grid-cols-[3fr_2fr]">
           <section className="surface-card flex flex-col items-start gap-4 rounded-3xl p-6 md:p-8">

@@ -37,3 +37,4 @@ public/aau-press/
 .env.local
 .env*.local
 .playwright-mcp/
+qa-family/shots/

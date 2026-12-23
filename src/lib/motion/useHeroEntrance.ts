@@ -12,8 +12,10 @@ export function useHeroEntrance<T extends HTMLElement = HTMLDivElement>() {
           SplitText.create(el, {
             type: "lines",
             mask: "lines",
+            /* The mask wrapper becomes .split-line-mask (index.css): room for descenders. */
+            linesClass: "split-line",
             autoSplit: true,
-            onSplit: (self) => gsap.from(self.lines, { yPercent: 105, duration: 0.8, stagger: 0.09, ease: "power4.out" }),
+            onSplit: (self) => gsap.from(self.lines, { yPercent: 115, duration: 0.8, stagger: 0.09, ease: "power4.out" }),
           }),
         );
         const fades = gsap.utils.toArray<HTMLElement>("[data-hero-fade]", ref.current);

@@ -50,6 +50,7 @@ export const common = {
     faq: "FAQ",
     contact: "Contact",
     forRealtors: "For realtors",
+    forUniversities: "For universities",
     legal: "Legal",
     email: "Email us",
     links: "More pages",
@@ -60,6 +61,7 @@ export const common = {
     exampleProfile: "Example profile",
     examplePost: "Example post",
     firstHere: "First here",
+    sponsored: "Sponsored",
     perMonth: "per month",
     rooms: "rooms",
     room: "room",
@@ -145,7 +147,7 @@ export const common = {
   listingIssues: {
     discrimination: "Rental ads must not exclude people by origin, gender or family status. Remove this wording",
     fee: "Students pay no finder, reservation or commission fee here. Remove this wording",
-    energy: "Add the energy values (HWB plus fGEE or energy class) or choose an exemption.",
+    energy: "Add HWB, EEB and the energy class (older certificate: HWB and fGEE) or choose an exemption.",
   },
   pageTitles: {
     home: "Home",
@@ -161,6 +163,8 @@ export const common = {
     login: "Log in",
     signup: "Sign up",
     forgot: "Forgot password",
+    resetPassword: "Set a new password",
+    forUniversities: "For universities",
     notFound: "Page not found",
     overview: "Overview",
     myBonuses: "My bonuses",

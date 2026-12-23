@@ -31,7 +31,7 @@ function initialValues(flat: Flat | null, last: Flat | undefined, email: string)
     title: s(flat?.title), city: s(flat?.city ?? "Klagenfurt"), district: s(flat?.district), rent: s(flat?.rent), costs: s(flat?.costs),
     deposit: s(flat?.deposit), size: s(flat?.size), rooms: s(flat?.rooms), availableFrom: s(flat?.availableFrom),
     description: s(flat?.description), features: flat?.features.join(", ") ?? "", photo: flat?.photos[0] ?? "",
-    hwb: s(flat?.hwb), fgee: s(flat?.fgee), energyClass: s(flat?.energyClass), energyExemption: s(flat?.energyExemption),
+    hwb: s(flat?.hwb), eeb: s(flat?.eeb), fgee: s(flat?.fgee), energyClass: s(flat?.energyClass), energyExemption: s(flat?.energyExemption),
     name: s(r?.name), company: s(r?.company), email: s(r?.email ?? email), phone: s(r?.phone), address: s(r?.address), registration: s(r?.registration),
   };
 }
@@ -52,7 +52,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     deposit: num(v.deposit), size: Number(v.size), rooms: Number(v.rooms), availableFrom: v.availableFrom,
     description: v.description.trim(), features: v.features.split(",").map((f) => f.trim()).filter(Boolean),
     photos: opt(v.photo) ? [v.photo.trim(), ...(flat?.photos.slice(1) ?? [])] : [], firstHere,
-    hwb: num(v.hwb), fgee: num(v.fgee), energyClass: (v.energyClass || undefined) as EnergyClass | undefined,
+    hwb: num(v.hwb), eeb: num(v.eeb), fgee: num(v.fgee), energyClass: (v.energyClass || undefined) as EnergyClass | undefined,
     energyExemption: (v.energyExemption || undefined) as EnergyExemption | undefined,
     realtor: { name: v.name.trim(), company: opt(v.company), email: v.email.trim(), phone: opt(v.phone), address: v.address.trim(), registration: opt(v.registration) },
   });
@@ -117,6 +117,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
           <p className="text-sm text-ink-2">{t.energyHint}</p>
         </div>
         <Field label={t.hwb} type="number" min={0} step="any" {...bind("hwb")} />
+        <Field label={t.eeb} type="number" min={0} step="any" {...bind("eeb")} />
         <Field label={t.fgee} type="number" min={0} step="any" {...bind("fgee")} />
         <label className="block text-sm font-bold">
           {t.energyClass}

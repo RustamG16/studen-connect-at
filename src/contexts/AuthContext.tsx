@@ -24,6 +24,9 @@ interface AuthContextType {
   /** "sent" only with Supabase; on-device there is no password to reset. */
   resetPassword: (email: string) => Promise<"sent" | "unavailable">;
   updateName: (name: string) => Promise<void>;
+  /** True after a password-reset link was opened (Supabase only). */
+  recovering: boolean;
+  updatePassword: (password: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -53,6 +56,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<User | null>(() => (supabase ? null : readLocalUser()));
   const [loading, setLoading] = useState(!!supabase);
   const [role, setRoleState] = useState<Role>(readRole);
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     if (!supabase) return;
@@ -60,7 +64,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setUser(fromSupabase(data.session?.user));
       setLoading(false);
     });
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setUser(fromSupabase(session?.user)));
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "PASSWORD_RECOVERY") setRecovering(true);
+      setUser(fromSupabase(session?.user));
+    });
     return () => data.subscription.unsubscribe();
   }, []);
 
@@ -114,9 +121,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const resetPassword = async (email: string) => {
     if (!supabase) return "unavailable" as const;
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}login` });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${window.location.origin}${import.meta.env.BASE_URL}reset-password` });
     if (error) throw new Error(error.message);
     return "sent" as const;
+  };
+
+  const updatePassword = async (password: string) => {
+    if (!supabase) throw new Error("no-password-on-device");
+    const { error } = await supabase.auth.updateUser({ password });
+    if (error) throw new Error(error.message);
+    setRecovering(false);
   };
 
   const updateName = async (name: string) => {
@@ -126,7 +140,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   return (
     <AuthContext.Provider
-      value={{ user, isAuthenticated: !!user, login, signup, logout, loading, role, setRole, resetPassword, updateName }}
+      value={{ user, isAuthenticated: !!user, login, signup, logout, loading, role, setRole, resetPassword, updateName, recovering, updatePassword }}
     >
       {children}
     </AuthContext.Provider>

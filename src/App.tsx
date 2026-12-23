@@ -3,10 +3,11 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation, useNavigationType 
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { AuthProvider } from "@/contexts/AuthContext";
+import { AuthProvider, useAuth } from "@/contexts/AuthContext";
 import AppShell from "@/components/layout/AppShell";
 import IntentRunner from "@/components/layout/IntentRunner";
 import ProtectedRoute from "@/components/layout/ProtectedRoute";
+import { isDemo } from "@/data/store";
 import { scrollToTop } from "@/lib/scroll";
 
 /* Public pages */
@@ -23,6 +24,8 @@ const Roommates = lazy(() => import("./pages/Roommates"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
+const ForUniversities = lazy(() => import("./pages/ForUniversities"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 /* Flats and feed */
 const Flats = lazy(() => import("./pages/Flats"));
@@ -56,6 +59,13 @@ const ScrollToTop = () => {
   return null;
 };
 
+/** A reset link that lands elsewhere (redirect address not allowed in Supabase) still reaches the form. */
+const Recovery = () => {
+  const { recovering } = useAuth();
+  const { pathname } = useLocation();
+  return recovering && pathname !== "/reset-password" ? <Navigate to="/reset-password" replace /> : null;
+};
+
 const redirects: [string, string][] = [
   ["/housing", "/flats"],
   ["/find-buddy", "/roommates"],
@@ -74,6 +84,7 @@ const App = () => (
       <BrowserRouter basename={import.meta.env.BASE_URL} future={{ v7_startTransition: false, v7_relativeSplatPath: true }}>
         <ScrollToTop />
         <IntentRunner />
+        <Recovery />
         <Suspense fallback={<div className="min-h-screen bg-background" />}>
           <Routes>
             <Route path="/" element={<Index />} />
@@ -84,6 +95,7 @@ const App = () => (
             <Route path="/feed" element={<Feed />} />
             <Route path="/roommates" element={<Roommates />} />
             <Route path="/for-realtors" element={<ForRealtors />} />
+            <Route path="/for-universities" element={<ForUniversities />} />
             <Route path="/legal-help" element={<LegalHelp />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
             <Route path="/faq" element={<FAQ />} />
@@ -92,6 +104,7 @@ const App = () => (
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
+            {!isDemo && <Route path="/reset-password" element={<ResetPassword />} />}
 
             <Route element={<ProtectedRoute role="student"><AppShell area="student" /></ProtectedRoute>}>
               <Route path="/dashboard" element={<Overview />} />

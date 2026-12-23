@@ -5,7 +5,7 @@ import path from "node:path";
 import * as L from "./lib.mjs";
 const { go, has, settle } = L;
 
-const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password", "/no-such-page"];
+const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password", "/no-such-page"];
 const PRIVATE = ["/dashboard", "/dashboard/bonuses", "/dashboard/flats", "/dashboard/services", "/dashboard/checklist", "/dashboard/help", "/dashboard/settings", "/dashboard/roommates/profile", "/dashboard/roommates", "/dashboard/roommates/matches", "/dashboard/roommates/group", "/realtor", "/realtor/flats/new", "/realtor/posts", "/realtor/posts/new", "/realtor/flats/:id/edit", "/realtor/posts/:id/edit"];
 const SIZES = [[1265, 600], [1440, 780], [1905, 950], [390, 844]];
 const BANNED = /completely free|5,000\+|1,200\+|2,400\+|8,640|95% match/i;

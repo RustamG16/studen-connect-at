@@ -44,6 +44,7 @@ export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, c
   photos: [],
   firstHere,
   hwb,
+  eeb: hwb + 45,
   energyClass,
   realtor: REALTORS[owner],
   isExample: true,
@@ -85,4 +86,6 @@ export const sampleProfiles: RoommateProfile[] = people.map(([n, name, age, city
   hidden: false,
   isExample: true,
   likesBack,
+  /* One example shared a contact (an @example.com address that reaches nobody), so both cases can be seen. */
+  ...(n === 2 ? { contact: "sam@example.com" } : {}),
 }));

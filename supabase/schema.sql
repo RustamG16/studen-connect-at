@@ -15,7 +15,7 @@ create table public.flats (
   data jsonb not null,
   created_at timestamptz not null default now(),
   -- Rental ads need energy values or one exemption.
-  constraint flats_energy check (data ? 'energyExemption' or (data ? 'hwb' and (data ? 'fgee' or data ? 'energyClass')))
+  constraint flats_energy check (data ? 'energyExemption' or (data ? 'hwb' and ((data ? 'eeb' and data ? 'energyClass') or data ? 'fgee')))
 );
 
 create table public.posts (
@@ -175,6 +175,20 @@ begin
   return old;
 end $$;
 create trigger swipes_drop_match after delete on public.swipes for each row execute function public.drop_match();
+
+-- A contact (email or phone) is shared with matches only, so it is not part of the profile every tester can read.
+create table public.roommate_contacts (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  contact text not null check (char_length(contact) <= 120)
+);
+alter table public.roommate_contacts enable row level security;
+create policy own_contact on public.roommate_contacts for all to authenticated using (user_id = auth.uid()) with check (user_id = auth.uid());
+create policy match_contact on public.roommate_contacts for select to authenticated using (
+  not public.blocked_between(user_id) and exists (
+    select 1 from public.matches m
+    where (m.user_a = auth.uid() and m.user_b = roommate_contacts.user_id) or (m.user_b = auth.uid() and m.user_a = roommate_contacts.user_id)
+  )
+);
 
 -- Groups: the owner writes; members read, and can only leave.
 create policy read_groups on public.groups for select to authenticated using (owner_id = auth.uid() or auth.uid()::text = any(member_ids));

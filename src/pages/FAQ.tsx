@@ -15,7 +15,7 @@ export default function FAQ() {
   const reveal = useGsapReveal();
   return (
     <PageShell title={common.pageTitles.faq}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell">
         <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="think" size={180} priority className="hidden w-36 md:block" />} />
       </div>
       <div ref={reveal} className="page-shell space-y-6 pb-20">

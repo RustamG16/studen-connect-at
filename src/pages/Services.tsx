@@ -45,7 +45,7 @@ export default function Services() {
 
   return (
     <PageShell title={common.pageTitles.services}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell">
         <PageHeader
           title={t.title}
           lead={<span className="inline-block rounded-2xl border border-warm bg-warm/15 px-4 py-2 text-base text-ink">{SERVICES_STATUS}</span>}
@@ -64,6 +64,18 @@ export default function Services() {
       </div>
 
       <div ref={reveal}>
+        <section aria-labelledby="who-pays" className="page-shell pb-12">
+          <h2 id="who-pays" className="type-subtitle">{t.whoPaysTitle}</h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {t.whoPays.map((w, i) => (
+              <li key={w.who} data-reveal className={`rounded-2xl p-4 ${i === 0 ? "bg-primary" : "bg-accent"}`}>
+                <span className="block font-extrabold">{w.who}</span>
+                <span className="block text-sm">{w.what}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
         <section id="packages" tabIndex={-1} aria-label={t.packagesTitle} className="page-shell pb-20">
           <h2 className="sr-only">{t.packagesTitle}</h2>
           <div className="grid gap-5 lg:grid-cols-3">

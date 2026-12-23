@@ -1,0 +1,36 @@
+import type { ReactNode } from "react";
+import { MessageSquare } from "lucide-react";
+import MailtoButton from "@/components/cards/MailtoButton";
+import { Button } from "@/components/ui/button";
+import type { RoommateProfile } from "@/data/types";
+import { appText } from "@/i18n/en/app";
+
+const t = appText.match;
+
+/** "Say hello" to a match: their email or phone when they shared one, otherwise a draft without a recipient. */
+export default function SayHello({ other, onOpen }: { other: RoommateProfile; onOpen: () => void }) {
+  const contact = other.contact?.trim();
+  const phone = contact && !contact.includes("@") ? contact.replace(/[^\d+]/g, "") : undefined;
+  let button: ReactNode = (
+    <MailtoButton variant="warm" to={contact ?? ""} subject={t.subject} body={t.body(other.name)} onOpen={onOpen}>{t.hello}</MailtoButton>
+  );
+  if (phone) {
+    button = (
+      <Button variant="warm" asChild>
+        <a href={`sms:${phone}?body=${encodeURIComponent(t.body(other.name))}`} onClick={onOpen}>
+          <MessageSquare aria-hidden />
+          {t.hello}
+        </a>
+      </Button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2 text-center">
+      {button}
+      <p className="break-all text-xs text-ink-2">
+        {contact ? `${t.shared(contact)}. ${t.hint}` : t.noContact}
+        {other.isExample && ` ${t.exampleHint}`}
+      </p>
+    </div>
+  );
+}

@@ -17,7 +17,7 @@ export default function HowItWorks() {
   const reveal = useGsapReveal();
   return (
     <PageShell title={common.pageTitles.howItWorks}>
-      <div ref={hero} className="page-shell [&_h1]:leading-[1.15]">
+      <div ref={hero} className="page-shell">
         <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block" />} />
       </div>
       <div ref={reveal}>

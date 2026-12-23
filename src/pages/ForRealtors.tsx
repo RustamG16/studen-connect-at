@@ -4,16 +4,19 @@ import { Mascot, MascotClip } from "@/components/family/Mascot";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import MailtoButton from "@/components/cards/MailtoButton";
+import PriceCard from "@/components/cards/PriceCard";
 import { useHashScroll } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
+import { boost, realtorTiers, referenceLine } from "@/data/plans";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
 import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
 
 const t = publicText.realtors;
 const NEW_FLAT = "/realtor/flats/new";
+const tones = { free: "plain", pro: "teal", agency: "warm" } as const;
 
 export default function ForRealtors() {
   const hero = useHeroEntrance();
@@ -23,19 +26,19 @@ export default function ForRealtors() {
   const navigate = useNavigate();
   useHashScroll();
 
-  const publish = async () => {
+  const open = async (to: string) => {
     setRole("realtor");
-    if ((await authIntent(undefined, NEW_FLAT)) === "done") navigate(NEW_FLAT);
+    if ((await authIntent(undefined, to)) === "done") navigate(to);
   };
 
   return (
     <PageShell title={common.pageTitles.forRealtors}>
       <div ref={hero} className="page-shell grid items-center gap-6 pb-16 md:grid-cols-[1.3fr_1fr]">
         <div>
-          <h1 data-split className="type-page leading-[1.12]">{t.title}</h1>
+          <h1 data-split className="type-page">{t.title}</h1>
           <p data-hero-fade className="type-lead mt-4 max-w-md text-ink-2">{t.lead}</p>
           <div data-hero-fade className="mt-6 flex flex-wrap gap-3">
-            <Button variant="warm" size="lg" onClick={publish}>{t.publish}</Button>
+            <Button variant="warm" size="lg" onClick={() => void open(NEW_FLAT)}>{t.publish}</Button>
             <MailtoButton variant="pill-light" size="lg" subject={t.pricingSubject} body={t.pricingBody}>{t.pricing}</MailtoButton>
           </div>
         </div>
@@ -62,39 +65,53 @@ export default function ForRealtors() {
         </SectionShell>
 
         <SectionShell tone="accent" stacked>
-          <div className="grid gap-5 md:grid-cols-2">
-            <article data-reveal className="surface-card overflow-hidden rounded-3xl">
-              <div className="bg-warm p-6">
-                <h2 className="type-subtitle">{t.priceTitle}</h2>
-                <p className="mt-1 text-sm font-semibold">{common.labels.proposal}</p>
-              </div>
-              <dl className="space-y-4 p-6">
-                <div>
-                  <dt className="text-sm text-ink-2">{t.priceFirst}</dt>
-                  <dd className="text-3xl font-extrabold">{t.priceFirstValue}</dd>
-                </div>
-                <div>
-                  <dt className="text-sm text-ink-2">{t.priceNext}</dt>
-                  <dd className="text-2xl font-extrabold">{t.priceNextValue}</dd>
-                </div>
-              </dl>
-              <div className="space-y-2 px-6 pb-6 text-sm text-ink-2">
-                <p>{t.priceMarket}</p>
-                <p className="font-semibold text-ink">{t.lawyer}</p>
-              </div>
+          <h2 className="type-title">{t.priceTitle}</h2>
+          <p className="type-lead mt-2 text-ink-2">{t.lawyer}</p>
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
+            {realtorTiers.map((tier) => (
+              <PriceCard
+                key={tier.id}
+                name={tier.name}
+                price={tier.price}
+                tone={tones[tier.id]}
+                features={[...t.tiers[tier.id]]}
+                footnote={<p><strong>{t.marketFound}</strong> {referenceLine(tier.reference)}</p>}
+                action={
+                  tier.id === "free" ? (
+                    <Button variant="pill-dark" onClick={() => void open("/realtor")}>{t.startFree}</Button>
+                  ) : (
+                    <MailtoButton variant={tier.id === "pro" ? "warm" : "default"} subject={t.tierSubject(tier.name)} body={t.tierBody(tier.name, tier.price)}>
+                      {t.askTier(tier.name)}
+                    </MailtoButton>
+                  )
+                }
+              />
+            ))}
+          </div>
+          <div className="mt-5 grid gap-5 md:grid-cols-2">
+            <article data-reveal className="surface-card space-y-2 rounded-3xl p-6">
+              <h3 className="type-subtitle">{t.boostTitle(boost.price, boost.days)}</h3>
+              <p>{t.boostText}</p>
+              <p className="text-sm font-semibold">{common.labels.proposal}</p>
+              <p className="text-sm text-ink-2"><strong>{t.marketFound}</strong> {referenceLine(boost.reference)}</p>
             </article>
-            <article data-reveal className="surface-card rounded-3xl p-6">
-              <h2 className="type-subtitle">{t.rulesTitle}</h2>
-              <ul className="mt-4 space-y-3">
-                {t.rules.map((r) => (
-                  <li key={r} className="flex gap-2">
-                    <Check className="mt-1 h-4 w-4 shrink-0 text-depth" aria-hidden />
-                    {r}
-                  </li>
-                ))}
-              </ul>
+            <article data-reveal className="surface-card space-y-2 rounded-3xl p-6">
+              <h3 className="type-subtitle">{t.referralTitle}</h3>
+              <p>{t.referralText}</p>
+              <p className="text-sm font-semibold">{common.labels.proposal}</p>
             </article>
           </div>
+          <article data-reveal className="surface-card mt-5 rounded-3xl p-6">
+            <h2 className="type-subtitle">{t.rulesTitle}</h2>
+            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+              {t.rules.map((r) => (
+                <li key={r} className="flex gap-2">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-depth" aria-hidden />
+                  {r}
+                </li>
+              ))}
+            </ul>
+          </article>
         </SectionShell>
 
         <SectionShell id="partners" tabIndex={-1} tone="canvas" stacked>
