@@ -1,0 +1,92 @@
+// Two journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL]
+import { mkdirSync } from "node:fs";
+import path from "node:path";
+import * as L from "./lib.mjs";
+const { go, click, need, has, expectPath, expectText, settle } = L;
+
+mkdirSync(L.SHOTS, { recursive: true });
+const browser = await L.launch();
+const summary = [];
+
+async function journey(name, viewport, steps) {
+  const errors = [];
+  const { context, page } = await L.open(browser, viewport, { errors });
+  const data = {};
+  let i = 0, broken = false;
+  for (const [label, run] of steps) {
+    i++;
+    if (broken) { summary.push({ journey: name, step: label, status: "SKIP", reason: "earlier step failed" }); continue; }
+    let status = "PASS", reason = "ok";
+    try { await run(page, data); }
+    catch (e) { status = "FAIL"; reason = `${e.message.split("\n")[0]} (at ${L.rel(page)})`; broken = true; }
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: path.join(L.SHOTS, `${name}-${String(i).padStart(2, "0")}-${label.replace(/\W+/g, "-")}.png`) }).catch(() => {});
+    summary.push({ journey: name, step: label, status, reason });
+    console.log(`${status} ${name} ${i} ${label} - ${reason}`);
+  }
+  for (const e of errors) summary.push({ journey: name, step: `console ${e.route}`, status: "FAIL", reason: e.text });
+  await context.close();
+}
+
+const main = (p) => p.locator("main, #main").first();
+for (const viewport of [L.DESKTOP, L.PHONE]) {
+  const w = viewport.width;
+  await journey(`student-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["roommate profile 6 steps no photo", async (p) => {
+      const steps = await L.createProfile(p, (i) => p.screenshot({ path: path.join(L.SHOTS, `student-${w}-profile-step${i}.png`) }));
+      if (steps !== 6) throw new Error(`profile has ${steps} steps, expected 6`);
+    }],
+    ["swipe with buttons", async (p) => {
+      await (await need(p, /^pass\b/i, ["button"])).click();
+      await p.waitForTimeout(700);
+    }],
+    ["undo once", async (p) => {
+      const before = await main(p).innerText();
+      await click(p, /^undo/i, main(p), ["button"]);
+      await p.waitForTimeout(700);
+      if ((await main(p).innerText()) === before) throw new Error("undo changed nothing");
+    }],
+    ["swipe with keyboard", async (p) => {
+      const before = await main(p).innerText();
+      await p.keyboard.press("ArrowLeft");
+      await p.waitForTimeout(700);
+      if ((await main(p).innerText()) === before) throw new Error("ArrowLeft changed nothing");
+    }],
+    ["reach a match", (p) => L.likeUntilMatch(p, true)],
+    ["add to group", async (p) => {
+      await click(p, /add (\w+ )?to (my |the )?group/i);
+      await go(p, "/dashboard/roommates/group");
+      await need(p, /see flats/i);
+    }],
+    ["flats for our group", async (p) => {
+      await click(p, /see flats/i, main(p));
+      await expectPath(p, /^\/flats\?(?=.*budget=\d+)(?=.*rooms=\d+)/);
+      await settle(p);
+    }],
+  ]);
+
+  const stamp = `${Date.now()}`.slice(-6);
+  await journey(`realtor-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["switch to realtor", async (p) => { await go(p, "/how-it-works"); await L.switchRole(p, "realtor"); }],
+    ["publish flat with energy details", async (p, d) => { d.flat = await L.publishFlat(p, `QA journey flat ${stamp}`); }],
+    ["write linked post", async (p, d) => { d.post = await L.writePost(p, d.flat, `QA journey post ${stamp}`); }],
+    ["switch to student", (p) => L.switchRole(p, "student")],
+    ["flat on flats board", async (p, d) => { await go(p, "/flats"); await expectText(p, d.flat); }],
+    ["post on feed", async (p, d) => {
+      await go(p, "/feed");
+      await expectText(p, d.post);
+      const link = main(p).getByRole("link", { name: new RegExp(d.flat) }).first();
+      if (!(await has(link))) throw new Error("post does not link to the flat");
+      await link.click();
+      await expectPath(p, /^\/flats\/[^/?]+/);
+      await expectText(p, d.flat);
+    }],
+  ]);
+}
+await browser.close();
+const failed = summary.filter((r) => r.status === "FAIL");
+console.log(`\nPASS ${summary.filter((r) => r.status === "PASS").length}  FAIL ${failed.length}  screenshots in ${L.SHOTS}`);
+if (failed.length) console.table(failed.map((r) => ({ ...r, reason: r.reason.slice(0, 100) })));
+process.exit(failed.length ? 1 : 0);
