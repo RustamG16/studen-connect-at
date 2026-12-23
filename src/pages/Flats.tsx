@@ -205,6 +205,7 @@ export default function Flats() {
             <Button onClick={reload}>{t.retry}</Button>
           </EmptyState>
         )}
+        <h2 className="sr-only">{common.pageTitles.flats}</h2>
         <div ref={reveal}>
           <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
             {data?.flats.map((f, i) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} big={i === 0 && count > 2} />)}

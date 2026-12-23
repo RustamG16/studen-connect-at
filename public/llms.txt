@@ -1,0 +1,22 @@
+# Care4Students
+
+A website for students in Austria: a flats board, roommate matching and a bonus checker.
+It is in preparation (test mode). Nothing can be bought yet and all prices are proposals.
+Sample flats, sample people and sample posts are examples. They are not real offers or real persons.
+No university is a partner.
+
+## Main pages (paths are relative to the folder this file is in)
+
+- ./ : start page
+- flats : flats board, with filters
+- roommates : how roommate matching works
+- bonuses : five questions about grants and bonuses that may be open to you
+- how-it-works : the three ways through the site
+- services : planned coaching and proposed prices
+- legal-help : general rules in simple words and who helps with your own case (not legal advice)
+- faq : questions and answers
+- feed : posts about flats
+- for-realtors : information for people who rent out flats
+- for-universities : a planned service for universities
+- contact : how to write to us
+- legal : legal information and what is still missing
