@@ -1,0 +1,44 @@
+{
+  "basePath": "scenes/",
+  "items": {
+    "student-room": {
+      "src2400": "student-room-2400.webp",
+      "size2400": {
+        "width": 2400,
+        "height": 1350
+      },
+      "src1200": "student-room-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 675
+      },
+      "alt": "Bright corner of a small student room"
+    },
+    "old-town": {
+      "src2400": "old-town-2400.webp",
+      "size2400": {
+        "width": 2400,
+        "height": 1350
+      },
+      "src1200": "old-town-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 675
+      },
+      "alt": "Quiet old-town street with flowers at the windows"
+    },
+    "desk-window": {
+      "src2400": "desk-window-2400.webp",
+      "size2400": {
+        "width": 2400,
+        "height": 1350
+      },
+      "src1200": "desk-window-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 675
+      },
+      "alt": "Tidy desk by a bright window"
+    }
+  }
+}

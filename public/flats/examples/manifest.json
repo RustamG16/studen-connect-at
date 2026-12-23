@@ -1,0 +1,83 @@
+{
+  "basePath": "flats/examples/",
+  "items": {
+    "bright-room": {
+      "src1152": "bright-room-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "bright-room-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: bright room with parquet floor and a tall window"
+    },
+    "shared-kitchen": {
+      "src1152": "shared-kitchen-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "shared-kitchen-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: shared kitchen with a round table"
+    },
+    "small-studio": {
+      "src1152": "small-studio-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "small-studio-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: small studio with a bed and a kitchenette"
+    },
+    "room-balcony": {
+      "src1152": "room-balcony-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "room-balcony-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: room with a small balcony"
+    },
+    "two-room-living": {
+      "src1152": "two-room-living-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "two-room-living-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: living room of a two-room flat"
+    },
+    "attic-room": {
+      "src1152": "attic-room-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "attic-room-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: attic room with a roof window"
+    }
+  }
+}

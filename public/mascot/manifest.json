@@ -131,6 +131,110 @@
         "height": 600
       },
       "alt": "Portrait of Libi, the teal dragonfly student, smiling"
+    },
+    "box": {
+      "src1200": "libi-box-1200.webp",
+      "size1200": {
+        "width": 748,
+        "height": 1200
+      },
+      "src600": "libi-box-600.webp",
+      "size600": {
+        "width": 374,
+        "height": 600
+      },
+      "alt": "Libi sits on a moving box and smiles"
+    },
+    "laptop": {
+      "src1200": "libi-laptop-1200.webp",
+      "size1200": {
+        "width": 1200,
+        "height": 1168
+      },
+      "src600": "libi-laptop-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 584
+      },
+      "alt": "Libi sits cross-legged and works on a laptop"
+    },
+    "suitcase": {
+      "src1200": "libi-suitcase-1200.webp",
+      "size1200": {
+        "width": 913,
+        "height": 1200
+      },
+      "src600": "libi-suitcase-600.webp",
+      "size600": {
+        "width": 457,
+        "height": 600
+      },
+      "alt": "Libi arrives with a yellow suitcase and says hello"
+    },
+    "high-five": {
+      "src1200": "libi-high-five-1200.webp",
+      "size1200": {
+        "width": 873,
+        "height": 1200
+      },
+      "src600": "libi-high-five-600.webp",
+      "size600": {
+        "width": 437,
+        "height": 600
+      },
+      "alt": "Libi hops up and gives a high five"
+    },
+    "coin": {
+      "src1200": "libi-coin-1200.webp",
+      "size1200": {
+        "width": 853,
+        "height": 1200
+      },
+      "src600": "libi-coin-600.webp",
+      "size600": {
+        "width": 427,
+        "height": 600
+      },
+      "alt": "Libi holds a big golden coin with a star"
+    },
+    "phone": {
+      "src1200": "libi-phone-1200.webp",
+      "size1200": {
+        "width": 899,
+        "height": 1200
+      },
+      "src600": "libi-phone-600.webp",
+      "size600": {
+        "width": 449,
+        "height": 600
+      },
+      "alt": "Libi holds up a phone that shows a heart"
+    },
+    "map": {
+      "src1200": "libi-map-1200.webp",
+      "size1200": {
+        "width": 866,
+        "height": 1200
+      },
+      "src600": "libi-map-600.webp",
+      "size600": {
+        "width": 433,
+        "height": 600
+      },
+      "alt": "Libi reads an unfolded city map"
+    },
+    "point-down": {
+      "src1200": "libi-point-down-1200.webp",
+      "size1200": {
+        "width": 887,
+        "height": 1200
+      },
+      "src600": "libi-point-down-600.webp",
+      "size600": {
+        "width": 444,
+        "height": 600
+      },
+      "alt": "Libi points down with one finger"
     }
   },
   "clips": {
@@ -163,6 +267,26 @@
       },
       "background": "#f6f6f3",
       "alt": "Libi holds up a house key and turns it"
+    },
+    "idle-loop": {
+      "mp4": "libi-idle-loop.mp4",
+      "poster": "libi-idle-loop-poster.webp",
+      "posterSize": {
+        "width": 1200,
+        "height": 1200
+      },
+      "background": "#f6f6f3",
+      "alt": "Libi stands, blinks and flutters the wings"
+    },
+    "fly-across": {
+      "mp4": "libi-fly-across.mp4",
+      "poster": "libi-fly-across-poster.webp",
+      "posterSize": {
+        "width": 1280,
+        "height": 720
+      },
+      "background": "#f6f6f3",
+      "alt": "Libi flies across from left to right"
     }
   }
 }

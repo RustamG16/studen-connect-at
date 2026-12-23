@@ -3,8 +3,8 @@ import { asset } from "@/lib/asset";
 import { cn } from "@/lib/utils";
 import manifest from "../../../public/mascot/manifest.json";
 
-export type MascotPose = "welcome" | "explain" | "think" | "key" | "checklist" | "celebrate" | "peek" | "legal" | "rest" | "portrait";
-export type MascotClipName = "welcome-loop" | "celebrate" | "key";
+export type MascotPose = "welcome" | "explain" | "think" | "key" | "checklist" | "celebrate" | "peek" | "legal" | "rest" | "portrait" | "box" | "laptop" | "suitcase" | "high-five" | "coin" | "phone" | "map" | "point-down";
+export type MascotClipName = "welcome-loop" | "celebrate" | "key" | "idle-loop" | "fly-across";
 
 interface MascotProps {
   pose: MascotPose;
@@ -53,6 +53,9 @@ export function MascotClip({ name, size = 360, className, priority }: Omit<Masco
   const [posterFailed, setPosterFailed] = useState(false);
   const video = useRef<HTMLVideoElement>(null);
   const poster = file(`${name}-poster.webp`);
+  /* Square except "fly-across" (16:9). */
+  const shape = manifest.clips[name].posterSize;
+  const height = Math.round((size * shape.height) / shape.width);
 
   useEffect(() => {
     const el = video.current;
@@ -64,7 +67,7 @@ export function MascotClip({ name, size = 360, className, priority }: Omit<Masco
   const classes = cn("h-auto max-w-full select-none", className);
   if (still || videoFailed) {
     if (posterFailed) return null;
-    return <img src={poster} alt="" width={size} height={size} draggable={false} loading={priority ? "eager" : "lazy"} onError={() => setPosterFailed(true)} className={classes} />;
+    return <img src={poster} alt="" width={size} height={height} draggable={false} loading={priority ? "eager" : "lazy"} onError={() => setPosterFailed(true)} className={classes} />;
   }
   return (
     <video
@@ -72,7 +75,7 @@ export function MascotClip({ name, size = 360, className, priority }: Omit<Masco
       src={file(`${name}.mp4`)}
       poster={poster}
       width={size}
-      height={size}
+      height={height}
       muted
       loop
       autoPlay
