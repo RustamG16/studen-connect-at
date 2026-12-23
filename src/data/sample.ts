@@ -15,7 +15,7 @@ type Row = [id: string, title: string, city: City, district: string, rent: numbe
 const rows: Row[] = [
   ["f01", "Bright room in a shared flat near the lake", "Klagenfurt", "Waidmannsdorf", 310, 90, 18, 1, "2027-02-01", true, 48, "B", 0, ["Furnished", "Bike storage"]],
   ["f02", "Two rooms with balcony by the university", "Klagenfurt", "Waidmannsdorf", 540, 160, 54, 2, "2027-03-01", false, 62, "C", 0, ["Balcony", "Fitted kitchen"]],
-  ["f03", "Three-room flat for a small shared flat", "Klagenfurt", "St. Ruprecht", 690, 220, 78, 3, "2027-02-15", true, 75, "C", 0, ["Three separate bedrooms", "Washing machine"]],
+  ["f03", "Three-room flat for a small group", "Klagenfurt", "St. Ruprecht", 690, 220, 78, 3, "2027-02-15", true, 75, "C", 0, ["Three separate bedrooms", "Washing machine"]],
   ["f04", "Compact studio close to the centre", "Klagenfurt", "Innere Stadt", 420, 110, 29, 1, "2027-01-15", false, 90, "D", 0, ["Furnished"]],
   ["f05", "Room in a quiet four-person flat", "Graz", "Geidorf", 340, 100, 16, 1, "2027-02-01", false, 55, "B", 1, ["Shared kitchen", "Fast internet"]],
   ["f06", "Sunny two-room flat near the park", "Graz", "Lend", 610, 170, 51, 2, "2027-03-01", true, 44, "B", 1, ["Lift", "Cellar"]],

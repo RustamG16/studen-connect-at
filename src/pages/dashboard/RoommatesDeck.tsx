@@ -55,7 +55,7 @@ export default function RoommatesDeck() {
                   <ReportDialog key={top.id} targetType="profile" targetId={top.id} />
                   <ConfirmDialog
                     title={t.blockTitle(top.name)}
-                    description={t.blockText}
+                    description={t.blockText(top.name)}
                     confirmLabel={t.block}
                     onConfirm={() => void store.blocks.add(top.id).catch(failed)}
                     trigger={<Button variant="ghost" size="sm">{t.block}</Button>}
@@ -65,7 +65,7 @@ export default function RoommatesDeck() {
               </>
             ) : (
               <>
-                <EmptyState title={t.endTitle} text={t.endText} pose="rest">
+                <EmptyState title={t.endTitle} text={t.endText} libi={t.libi} pose="rest">
                   <Button variant="warm" asChild><Link to="/dashboard/roommates/profile">{t.editFilters}</Link></Button>
                   <Button variant="outline" asChild><Link to="/dashboard/roommates/matches">{t.seeMatches}</Link></Button>
                 </EmptyState>

@@ -49,6 +49,7 @@ export default function MyServices() {
           <ul className="space-y-3">
             {data.requests.map((r) => {
               const name = getService(r.serviceId)?.name ?? r.serviceId;
+              const mail = r.serviceId in common.serviceMail ? common.serviceMail[r.serviceId as keyof typeof common.serviceMail] : null;
               return (
                 <li key={r.id} className="surface-card flex flex-wrap items-center justify-between gap-3 p-4">
                   <div>
@@ -56,7 +57,7 @@ export default function MyServices() {
                     <p className="text-sm text-ink-2">{t.opened(formatDate(r.createdAt))}</p>
                   </div>
                   <div className="flex flex-wrap gap-2">
-                    <MailtoButton size="sm" variant="outline" subject={t.subject(name)} body={t.body(name)}>{t.again}</MailtoButton>
+                    {mail && <MailtoButton size="sm" variant="outline" {...mail}>{t.again}</MailtoButton>}
                     <ConfirmDialog
                       title={t.removeTitle}
                       description={t.removeText}

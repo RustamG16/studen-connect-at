@@ -1,4 +1,4 @@
-/** Shared English texts: menu, footer, labels, badges, demo notices. Plain objects, no i18n library. */
+/** Shared English texts: menu, footer, labels, badges, trackers, demo notices. Plain objects, no i18n library. */
 export const common = {
   brand: "Care4Students",
   nav: {
@@ -44,16 +44,17 @@ export const common = {
     moreTitle: "More",
   },
   footer: {
-    line: "Free to start. Coaching is paid, flats never cost you commission.",
+    line: "Free to start. Coaching is paid. You pay no commission for flats on this platform.",
     preparation: "Care4Students is in preparation. Nothing can be bought yet.",
     howItWorks: "How it works",
-    faq: "FAQ",
+    faq: "Questions and answers",
     contact: "Contact",
     forRealtors: "For realtors",
     forUniversities: "For universities",
     legal: "Legal",
     email: "Email us",
     links: "More pages",
+    info: "General information, not legal advice.",
   },
   labels: {
     example: "Example",
@@ -70,7 +71,7 @@ export const common = {
     age: "years old",
     budget: "Budget",
     moveIn: "Move-in",
-    proposal: "Proposal, owner decides",
+    proposal: "Proposal",
     save: "Save flat",
     unsave: "Remove from saved flats",
     photoOf: "Photo of",
@@ -91,21 +92,21 @@ export const common = {
     now: "Now",
     done: "Done so far",
     nothingDone: "Nothing ticked yet.",
-    allDone: "All steps done.",
+    allDone: "All steps are ticked. There is nothing more to do here.",
     next: "Next step",
     steps: "All steps",
     markDone: "Mark done",
     official: "Official page",
     remove: "Remove from dashboard",
     removeTitle: "Remove this from your dashboard?",
-    removeText: "Your ticked steps for this item are deleted.",
+    removeText: "Your ticked steps for this item are deleted. An application you already made is not affected.",
     confirmedBy: "Confirmed by Care4Students",
     progress: "steps done",
   },
   report: {
     trigger: "Report",
-    title: "Report this",
-    description: "Say what is wrong. The report is stored; nobody is emailed automatically.",
+    titles: { flat: "Report this flat", post: "Report this post", profile: "Report this profile" },
+    description: "Say what is wrong. The report is stored; nobody is emailed automatically. It is not an emergency call.",
     reason: "Reason",
     reasons: {
       scam: "Looks like a scam or asks for money up front",
@@ -119,15 +120,15 @@ export const common = {
     cancel: "Cancel",
     savedDemo: "Report saved on this device (demo).",
     saved: "Report saved.",
-    failed: "The report could not be saved. Sign in and try again.",
-    signIn: "Sign in to report",
+    failed: "The report was not saved. Log in and try again.",
+    signIn: "Log in to report",
   },
-  confirm: { cancel: "Cancel", confirm: "Confirm" },
-  mail: { hint: "Opens your email app" },
+  confirm: { cancel: "Cancel", confirm: "Confirm", close: "Close" },
+  mail: { hint: "Opens your email app. Nothing is sent until you press send there." },
   loader: { loading: "Loading" },
   auth: {
     intentDone: "Added",
-    intentFailed: "That could not be saved. Please try again.",
+    intentFailed: "That was not saved. Please try again.",
   },
   habits: {
     "early-riser": "Early riser",
@@ -145,19 +146,19 @@ export const common = {
     "small-detached": "Detached building under 50 m²",
   },
   listingIssues: {
-    discrimination: "Rental ads must not exclude people by origin, gender or family status. Remove this wording",
-    fee: "Students pay no finder, reservation or commission fee here. Remove this wording",
-    energy: "Add HWB, EEB and the energy class (older certificate: HWB and fGEE) or choose an exemption.",
+    discrimination: "This wording shuts people out because of their origin, gender or family status. That is not allowed in a housing ad. Delete it and write about the flat, the costs and the date.",
+    fee: "Students pay no commission, finder fee or reservation fee for flats advertised here. Delete it, or write \"no commission\".",
+    energy: "Add HWB, EEB and the energy class from the certificate (older certificate: HWB and fGEE), or choose an exemption.",
   },
   pageTitles: {
     home: "Home",
     services: "Services and prices",
-    bonuses: "Bonuses",
+    bonuses: "Bonuses and programmes",
     legalHelp: "Get legal help",
     howItWorks: "How it works",
     faq: "Questions and answers",
     contact: "Contact",
-    legal: "Legal",
+    legal: "Legal information",
     forRealtors: "For realtors",
     roommatesPublic: "Find roommates",
     login: "Log in",
@@ -185,5 +186,44 @@ export const common = {
     postsList: "My posts",
     postForm: "Write a post",
   },
-  placeholder: { text: "This page is being built.", home: "Back to the start page" },
+  /* Ready-made tracker cards (src/data/trackers.ts). */
+  trackers: {
+    flatSearch: {
+      title: "Flat search",
+      browse: { label: "Look through the flats", action: "Browse flats" },
+      save: { label: "Save the flats you like", action: "Browse flats" },
+      contact: { label: "Contact a realtor", action: "Open my flats" },
+      view: { label: "Visit the flat before you pay or sign anything" },
+      sign: { label: "Read the contract before you sign", action: "Get legal help" },
+    },
+    roommateSearch: {
+      title: "Roommate search",
+      profile: { label: "Create your profile", action: "Edit my profile" },
+      swipe: { label: "Like or pass a few students", action: "Start swiping" },
+      match: { label: "Say hello to a match", action: "See my matches" },
+      group: { label: "Form a group", action: "Open my group" },
+      flats: { label: "Look at flats for your group", action: "Open my group" },
+    },
+    service: {
+      ask: { label: "Send your request from your email app", action: "Open services" },
+      date: { label: "Agree a date for the call" },
+      call: { label: "Have the call" },
+      plan: { label: "Work through your plan", action: "Open checklist" },
+    },
+  },
+  /* Email drafts about a service. They open in the visitor's own email app; brackets are for the visitor to fill in. */
+  serviceMail: {
+    arrival: {
+      subject: "Question about Arrival coaching",
+      body: "Hello Care4Students,\n\nI am interested in Arrival coaching (€149, proposal). I know it cannot be bought yet.\n\nMy city: [city]\nI arrive or arrived on: [date]\nWhat I need help with: [your words]\n\nPlease tell me when it starts.\n\nThank you\n",
+    },
+    "study-start": {
+      subject: "Question about Study start",
+      body: "Hello Care4Students,\n\nI am interested in Study start (€390, proposal). I know it cannot be bought yet, and that I file every application myself.\n\nWhat I want to study: [subject]\nWhere I am now: [country or city]\nWhen I want to start: [semester]\nMy question: [your words]\n\nThank you\n",
+    },
+    "consulting-hour": {
+      subject: "Question about a consulting hour",
+      body: "Hello Care4Students,\n\nI am interested in a consulting hour (€60, proposal). I know it cannot be bought yet.\n\nWhat I want to talk about: [your words]\nTimes that suit me: [days and times]\n\nThank you\n",
+    },
+  },
 } as const;

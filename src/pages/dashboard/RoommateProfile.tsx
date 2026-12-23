@@ -149,6 +149,7 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
             <label className="text-sm font-bold">{t.age}<input type="number" min={18} max={99} value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
+            <p className="text-xs text-ink-2 sm:col-span-2">{t.aboutHint}</p>
             <label className="text-sm font-bold sm:col-span-2">{t.contact}<input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} autoComplete="off" className={inputClass} /></label>
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold sm:col-span-2">
               <input type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="h-5 w-5 accent-depth" />
@@ -191,7 +192,10 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
           </>
         )}
         {step === 5 && (
-          <label className="mt-4 block text-sm font-bold">{t.moveIn}<input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} className={inputClass} /></label>
+          <>
+            <p className="mt-1 text-ink-2">{t.moveText}</p>
+            <label className="mt-4 block text-sm font-bold">{t.moveIn}<input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} className={inputClass} /></label>
+          </>
         )}
       </div>
 
@@ -228,8 +232,8 @@ export default function RoommateProfile() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} className="mx-auto max-w-xl" />
-      {loaded && <Wizard initial={loaded.profile} fallbackName={user?.name ?? "Student"} />}
+      <PageHeader title={t.title} lead={t.lead} libi={t.libi} className="mx-auto max-w-xl" />
+      {loaded && <Wizard initial={loaded.profile} fallbackName={user?.name ?? t.fallbackName} />}
     </>
   );
 }

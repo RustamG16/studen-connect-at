@@ -1,5 +1,6 @@
+import LibiLine from "@/components/family/LibiLine";
 import { Link } from "react-router-dom";
-import { Gift, Home, Users } from "lucide-react";
+import { Check, Gift, Home, Users, X } from "lucide-react";
 import { Mascot, MascotClip } from "@/components/family/Mascot";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
@@ -39,6 +40,7 @@ export default function Index() {
                 <Link to="/bonuses">{t.checkBonuses}</Link>
               </Button>
             </div>
+            <p data-hero-fade className="mt-5 max-w-md text-sm text-ink-2">{t.status}</p>
           </div>
           {/* The clip has the canvas colour behind Libi; the soft mask hides its edges. */}
           <div data-hero-fade className="flex justify-center [mask-image:radial-gradient(closest-side,black_82%,transparent)]">
@@ -49,6 +51,7 @@ export default function Index() {
 
       <div ref={reveal}>
         <section aria-label={t.cardsLabel} className="page-shell pb-20 pt-4">
+          <LibiLine className="mb-4">{t.libi}</LibiLine>
           <ul className="grid gap-4 md:grid-cols-3">
             {cards.map(({ to, icon: Icon, title, text, action, tint }) => (
               <li key={to} data-reveal>
@@ -67,13 +70,16 @@ export default function Index() {
 
         <SectionShell tone="surface" stacked>
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="type-title">{t.howTitle}</h2>
+            <div className="max-w-2xl">
+              <h2 className="type-title">{t.nextTitle}</h2>
+              <p className="type-lead mt-3 text-ink-2">{t.nextText}</p>
+            </div>
             <Button asChild variant="outline">
               <Link to="/how-it-works">{t.howLink}</Link>
             </Button>
           </div>
           <ol className="mt-8 grid gap-8 md:grid-cols-3">
-            {t.steps.map((step, i) => (
+            {t.next.map((step, i) => (
               <li key={step.title} data-reveal>
                 <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-warm text-lg font-extrabold">{i + 1}</span>
                 <h3 className="type-subtitle mt-4">{step.title}</h3>
@@ -81,6 +87,30 @@ export default function Index() {
               </li>
             ))}
           </ol>
+          <p className="mt-8 font-semibold">{t.noUpload}</p>
+        </SectionShell>
+
+        <SectionShell tone="canvas" stacked>
+          <h2 className="type-title">{t.honestTitle}</h2>
+          <p className="type-lead mt-3 text-ink-2">{t.honestLead}</p>
+          <div className="mt-8 grid gap-4 md:grid-cols-2">
+            {[
+              { title: t.doTitle, items: t.do, icon: Check },
+              { title: t.dontTitle, items: t.dont, icon: X },
+            ].map(({ title, items, icon: Icon }) => (
+              <article key={title} data-reveal className="surface-card rounded-3xl p-6 md:p-8">
+                <h3 className="type-subtitle">{title}</h3>
+                <ul className="mt-4 space-y-3">
+                  {items.map((item) => (
+                    <li key={item} className="flex gap-3">
+                      <Icon className="mt-1 h-4 w-4 shrink-0 text-depth" aria-hidden />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </article>
+            ))}
+          </div>
         </SectionShell>
 
         <SectionShell tone="accent" stacked>

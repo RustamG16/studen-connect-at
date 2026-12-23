@@ -71,7 +71,7 @@ export default function Feed() {
           {rest.map((p) => <PostCard key={p.id} post={p} flats={data!.flats} />)}
         </div>
         {data && !first && (
-          <EmptyState title={t.emptyTitle} text={t.emptyText}>
+          <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi}>
             <Button asChild><Link to="/flats">{t.seeFlats}</Link></Button>
           </EmptyState>
         )}

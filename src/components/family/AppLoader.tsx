@@ -1,3 +1,4 @@
+import { common } from "@/i18n/en/common";
 import { useEffect, useState, type ReactNode } from "react";
 import FamilyLoader from "./FamilyLoader";
 
@@ -10,5 +11,5 @@ export default function AppLoader({ children }: { children: ReactNode }) {
     const t = window.setTimeout(() => setLoading(false), SHOW_MS);
     return () => window.clearTimeout(t);
   }, []);
-  return loading ? <FamilyLoader name="Care4Students" /> : <>{children}</>;
+  return loading ? <FamilyLoader name={common.brand} /> : <>{children}</>;
 }

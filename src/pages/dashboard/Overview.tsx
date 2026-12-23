@@ -57,7 +57,7 @@ export default function Overview() {
     if (tracker && step) {
       priority = {
         title: step.label,
-        text: `${t.inTracker} ${tracker.title}`,
+        text: t.inTracker(tracker.title),
         action: step.action ?? { label: home[tracker.kind].label, to: home[tracker.kind].to },
         step: { trackerId: tracker.id, stepId: step.id },
       };
@@ -77,7 +77,7 @@ export default function Overview() {
     <div ref={ref}>
       <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} lead={t.lead} />
       {isNew && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="welcome">
+        <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="welcome">
           <Button variant="warm" asChild><Link to="/bonuses">{t.checkBonuses}</Link></Button>
           <Button asChild><Link to="/flats">{t.findFlat}</Link></Button>
           <Button variant="outline" asChild><Link to="/dashboard/roommates/profile">{t.findRoommates}</Link></Button>

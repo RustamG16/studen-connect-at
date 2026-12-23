@@ -47,7 +47,7 @@ function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
         <label className="block text-sm font-bold">{t.title}<input required maxLength={120} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></label>
         <label className="block text-sm font-bold">{t.author}<input required maxLength={80} value={author} onChange={(e) => setAuthor(e.target.value)} className={inputClass} /></label>
         <label className="block text-sm font-bold">{t.body}<textarea required rows={6} maxLength={2000} value={body} onChange={(e) => setBody(e.target.value)} className={inputClass} /></label>
-        <p className="text-xs text-ink-2">{appText.flatForm.wording}</p>
+        <p className="text-xs text-ink-2">{t.wording}</p>
         <fieldset>
           <legend className="text-sm font-bold">{t.link}</legend>
           {flats.length ? (
@@ -58,13 +58,13 @@ function Form({ post, flats }: { post: Post | null; flats: Flat[] }) {
               </label>
             ))
           ) : (
-            <p className="text-sm text-ink-2">{t.noFlats} <Link to="/realtor/flats/new" className="font-bold underline">{t.publish}</Link></p>
+            <p className="text-sm text-ink-2">{t.noFlats} <Link to="/realtor/flats/new" className="font-bold underline">{t.publishFlat}</Link></p>
           )}
         </fieldset>
       </div>
       <ListingIssues issues={issues} />
       <div className="flex gap-2">
-        <Button type="submit" variant="warm" size="lg" disabled={busy}>{t.save}</Button>
+        <Button type="submit" variant="warm" size="lg" disabled={busy}>{post ? t.save : t.publish}</Button>
         <Button variant="outline" size="lg" asChild><Link to="/realtor/posts">{t.cancel}</Link></Button>
       </div>
     </form>

@@ -12,7 +12,7 @@ export default function NotFound() {
     <PageShell title={common.pageTitles.notFound}>
       <div className="page-shell pb-20 pt-4">
         <h1 className="sr-only">{common.pageTitles.notFound}</h1>
-        <EmptyState title={t.title} text={t.text} pose="peek" className="rounded-3xl py-16">
+        <EmptyState title={t.title} text={t.text} libi={t.libi} pose="peek" className="rounded-3xl py-16">
           <Button asChild variant="warm" size="lg">
             <Link to="/">{t.home}</Link>
           </Button>

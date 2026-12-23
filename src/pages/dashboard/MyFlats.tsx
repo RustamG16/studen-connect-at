@@ -87,7 +87,9 @@ export default function MyFlats() {
                 ) : (
                   <p className="text-ink-2">{t.groupNone}</p>
                 )}
-                <Button variant="outline" asChild><Link to="/dashboard/roommates/group">{t.openGroup}</Link></Button>
+                <Button variant="outline" asChild>
+                  {data.group ? <Link to="/dashboard/roommates/group">{t.openGroup}</Link> : <Link to="/dashboard/roommates">{t.findRoommates}</Link>}
+                </Button>
               </div>
             </section>
           </div>

@@ -27,7 +27,7 @@ export default function ForgotPassword() {
   };
 
   return (
-    <AuthFrame title={t.title} lead={isDemo ? undefined : t.lead} pose="think">
+    <AuthFrame title={t.title} lead={isDemo ? undefined : t.lead} libi={t.libi} pose="think">
       {isDemo ? (
         <p>{t.demo}</p>
       ) : (

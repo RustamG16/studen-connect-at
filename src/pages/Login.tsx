@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthFrame, { Field, SignedIn } from "@/components/public/AuthFrame";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { isDemo } from "@/data/store";
+import { byMode } from "@/lib/byMode";
 import { useReturnTo } from "@/hooks/useReturnTo";
 import { publicText } from "@/i18n/en/public";
 
@@ -34,7 +34,7 @@ export default function Login() {
   };
 
   return (
-    <AuthFrame title={t.title}>
+    <AuthFrame title={t.title} lead={t.lead} libi={t.libi}>
       {isAuthenticated && !busy ? (
         <SignedIn text={a.signedIn} action={a.goOn} to={returnTo} />
       ) : (
@@ -51,7 +51,7 @@ export default function Login() {
               {t.noAccount} <Link to="/signup" state={{ from: returnTo }} className={link}>{t.signup}</Link>
             </span>
           </p>
-          {isDemo && <p className="rounded-2xl bg-accent p-3 text-sm">{a.demo}</p>}
+          <p className="rounded-2xl bg-accent p-3 text-sm">{byMode(t.notice)}</p>
         </>
       )}
     </AuthFrame>

@@ -16,7 +16,7 @@ export default function Help() {
   const card = "surface-card flex flex-col items-start gap-3 p-6";
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="explain" size={140} className="hidden sm:block" />} />
+      <PageHeader title={t.title} lead={t.lead} libi={t.libi} aside={<Mascot pose="explain" size={140} className="hidden sm:block" />} />
       <div ref={ref} className="grid gap-4 lg:grid-cols-3">
         <section data-reveal className={card}>
           <h2 className="type-subtitle">{t.legalTitle}</h2>

@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -8,7 +9,8 @@ import SectionShell from "@/components/layout/SectionShell";
 import StatusBadge from "@/components/cards/StatusBadge";
 import { ExternalButton, jumpTo } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
-import { bonuses, type Bonus, type Openness, type Result } from "@/data/bonuses";
+import { housingAidUnchecked, bonuses, type Bonus, type Openness, type Result } from "@/data/bonuses";
+import { legalContacts } from "@/data/legalHelp";
 import { isDemo } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
@@ -21,6 +23,7 @@ import { cn } from "@/lib/utils";
 
 const t = publicText.bonuses;
 type Filter = "all" | Openness;
+const union = legalContacts.find((c) => c.id === "oeh")!;
 
 const chip = (active: boolean) =>
   cn("min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors", active ? "border-ink bg-ink text-white" : "border-ink/15 bg-card text-ink hover:border-ink/45");
@@ -50,7 +53,8 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
       <div>
         {result && <StatusBadge status={result.status} className="mb-3" />}
         <h3 id={`bonus-${bonus.id}`} className="type-subtitle">{bonus.name}</h3>
-        <p className="text-sm text-ink-2">{bonus.authority}</p>
+        <p className="mt-1 text-sm">{bonus.what}</p>
+        <p className="mt-1 text-sm text-ink-2">{bonus.authority}</p>
         {result?.note && <p className="mt-2 text-sm font-semibold">{result.note}</p>}
       </div>
       <dl className="space-y-3 text-sm">
@@ -71,6 +75,7 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
         <div>
           <dt className="font-extrabold">{t.nextWindow}</dt>
           <dd>{bonus.nextWindow}</dd>
+          {bonus.urlNote && <dd className="mt-1 text-ink-2">{bonus.urlNote}</dd>}
         </div>
       </dl>
       <p className="mt-auto text-xs text-ink-2">
@@ -105,6 +110,14 @@ export default function Bonuses() {
   const withResults = shown && ledger.complete;
   const rows: { bonus: Bonus; result?: Result }[] = withResults ? ledger.results : bonuses.map((bonus) => ({ bonus }));
   const visible = rows.filter((r) => !withResults || filter === "all" || r.result?.status === filter);
+  /* What to look at first, or where to ask when nothing is open. */
+  const hint = !withResults
+    ? null
+    : ledger.answers.status === "student-permit"
+      ? t.studentPermit
+      : rows.some((r) => r.result?.status === "open")
+        ? null
+        : t.noneOpen;
   const { ref, capture } = useFlipList<HTMLDivElement>([visible.map((r) => r.bonus.id).join()]);
 
   const show = () => {
@@ -129,14 +142,18 @@ export default function Bonuses() {
   return (
     <PageShell title={common.pageTitles.bonuses}>
       <div ref={hero} className="page-shell">
-        <PageHeader title={t.title} lead={t.lead} aside={<Mascot pose="think" size={200} priority className="hidden w-40 md:block" />} />
+        <PageHeader title={t.title} lead={t.lead} libi={t.libi} aside={<Mascot pose="think" size={200} priority className="hidden w-40 md:block" />} />
 
         <section id="checker" tabIndex={-1} aria-labelledby="checker-title" className="surface-card mb-16 rounded-3xl p-6 md:p-8">
           <h2 id="checker-title" className="type-subtitle">{t.checkerTitle}</h2>
+          <p className="mt-2 max-w-3xl text-ink-2">{t.honest} {t.private}</p>
           <div className="mt-6 space-y-5">
             {QUESTIONS.map((q) => (
-              <fieldset key={q.id} id={`q-${q.id}`} className="grid gap-2 md:grid-cols-[14rem_1fr] md:items-center">
-                <legend className="float-left mb-2 w-full text-sm font-extrabold md:mb-0 md:w-auto">{q.label}</legend>
+              <fieldset key={q.id} id={`q-${q.id}`} className="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+                <legend className="float-left mb-2 w-full text-sm font-extrabold md:mb-0 md:w-auto">
+                  {q.label}
+                  {q.help && <span className="mt-0.5 block font-normal text-ink-2">{q.help}</span>}
+                </legend>
                 <div className="clear-both flex flex-wrap gap-2 md:clear-none">
                   {q.options.map((o) => (
                     <button
@@ -167,7 +184,9 @@ export default function Bonuses() {
 
       <SectionShell id="results" tabIndex={-1} tone="accent" stacked>
         <h2 className="type-title">{withResults ? t.resultsTitle : t.listTitle}</h2>
-        <p className="mt-2 text-ink-2">{withResults ? common.noGuarantee : t.listLead}</p>
+        <p className="mt-2 text-ink-2">{withResults ? t.resultsLead : t.listLead}</p>
+        {hint && <p className="mt-3 max-w-3xl font-semibold">{hint}</p>}
+        {withResults && <LibiLine className="mt-3">{t.resultsLibi}</LibiLine>}
         {withResults && (
           <div role="group" aria-label={t.filterLabel} className="mt-5 flex flex-wrap gap-2">
             {(["all", "open", "maybe", "closed"] as const).map((f) => (
@@ -186,12 +205,20 @@ export default function Bonuses() {
             ))}
           </div>
         )}
+        {withResults && filter !== "all" && <p className="mt-4 text-sm">{t.explain[filter]}</p>}
         <div ref={ref} className="mt-8 grid gap-5 md:grid-cols-2">
           {visible.map((r) => (
             <BonusCard key={r.bonus.id} bonus={r.bonus} result={r.result} added={added.has(r.bonus.id)} />
           ))}
         </div>
         {!visible.length && <p className="mt-6">{t.empty}</p>}
+        {(!withResults || (filter === "all" && housingAidUnchecked(ledger.answers.city))) && (
+          <aside className="mt-5 flex flex-col items-start gap-3 rounded-3xl border-2 border-dashed border-depth/40 p-6">
+            <h3 className="type-subtitle">{t.otherProvinces.title}</h3>
+            <p className="text-sm">{t.otherProvinces.text}</p>
+            <ExternalButton href={union.url!} variant="outline" size="sm">{t.otherProvinces.button}</ExternalButton>
+          </aside>
+        )}
       </SectionShell>
     </PageShell>
   );

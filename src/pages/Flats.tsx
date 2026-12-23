@@ -130,7 +130,7 @@ export default function Flats() {
             {get("budget") ? t.group(get("budget"), get("rooms")) : t.groupRooms(get("rooms"))}
           </p>
         )}
-        <p className="mb-3 mt-5 text-sm font-semibold text-ink-2" aria-live="polite">{data ? t.count(data.flats.length) : common.loader.loading}</p>
+        <p className="mb-3 mt-5 text-sm font-semibold text-ink-2" aria-live="polite">{data?.flats.some((f) => f.isExample) && `${t.exampleNotice} `}{data ? t.count(data.flats.length) : common.loader.loading}</p>
         {error && (
           <EmptyState title={t.loadFailed}>
             <Button onClick={reload}>{t.retry}</Button>
@@ -142,7 +142,7 @@ export default function Flats() {
           </div>
         </div>
         {data && !data.flats.length && (
-          <EmptyState title={t.emptyTitle} text={t.emptyText} pose="think">
+          <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="think">
             <Button variant="warm" onClick={clear}>{t.clear}</Button>
           </EmptyState>
         )}

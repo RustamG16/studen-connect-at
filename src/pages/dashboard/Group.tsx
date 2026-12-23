@@ -29,7 +29,7 @@ export default function Group() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} />
+      <PageHeader title={t.title} lead={t.lead} libi={t.libi} />
       {data && !view && (
         <EmptyState title={t.emptyTitle} text={t.emptyText}>
           <Button variant="warm" asChild><Link to="/dashboard/roommates/matches">{t.matches}</Link></Button>
@@ -70,6 +70,7 @@ export default function Group() {
             <p className="text-sm font-bold text-warm">{t.total}</p>
             <p className="type-page text-white">€{view.totalBudget}</p>
             <p className="text-white/80">{t.perMonth}</p>
+            <p className="text-xs text-white/80">{t.totalHelp}</p>
             {view.members.some((p) => p.budget == null) && <p className="text-xs text-white/80">{t.missing}</p>}
             <div className="flex flex-col gap-2 pt-2">
               <Button variant="warm" asChild>
@@ -83,6 +84,7 @@ export default function Group() {
                 trigger={<Button variant="pill-light">{t.leave}</Button>}
               />
             </div>
+            <p className="text-xs text-white/80">{t.agree}</p>
           </aside>
         </div>
       )}

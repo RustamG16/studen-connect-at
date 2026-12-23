@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import type { InputHTMLAttributes, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { Mascot, type MascotPose } from "@/components/family/Mascot";
@@ -7,14 +8,15 @@ import { Input } from "@/components/ui/input";
 import { useHeroEntrance, useFloat } from "@/lib/motion";
 
 /** Log in, sign up and forgot password: one card, Libi beside it on wider screens. */
-export default function AuthFrame({ title, lead, pose = "welcome", children }: { title: string; lead?: string; pose?: MascotPose; children: ReactNode }) {
+export default function AuthFrame({ title, lead, libi, pose = "welcome", children }: { title: string; lead?: string; /** Libi's helper line. */ libi?: string; pose?: MascotPose; children: ReactNode }) {
   const hero = useHeroEntrance();
   const float = useFloat();
   return (
     <PageShell title={title}>
       <div ref={hero} className="page-shell grid items-center gap-10 pb-20 pt-4 md:grid-cols-[1fr_minmax(0,28rem)]">
-        <div ref={float} className="hidden justify-center md:flex">
+        <div ref={float} className="hidden flex-col items-center gap-4 md:flex">
           <Mascot pose={pose} size={320} priority />
+          {libi && <LibiLine face={false}>{libi}</LibiLine>}
         </div>
         <div className="surface-card rounded-3xl p-6 sm:p-8">
           <h1 data-split className="type-title">{title}</h1>

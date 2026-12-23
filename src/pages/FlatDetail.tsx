@@ -92,11 +92,13 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
         <div className="grid gap-4 md:grid-cols-2">
           <section className={card}>
             <h2 className="type-subtitle mb-2">{t.costs}</h2>
-            <Rows rows={[[t.rent, `€${flat.rent}`], [t.running, `€${flat.costs}`], [t.total, `€${monthlyTotal(flat)}`], [t.deposit, flat.deposit != null ? `€${flat.deposit}` : undefined]]} />
+            <Rows rows={[[t.rent, `€${flat.rent}`], [t.running, `€${flat.costs}`], [t.total, `€${monthlyTotal(flat)}`], [t.deposit, flat.deposit != null ? `€${flat.deposit}` : undefined], [t.commission, t.commissionNone]]} />
+            <p className="mt-2 text-xs text-ink-2">{t.ask}</p>
           </section>
           <section className={card}>
             <h2 className="type-subtitle mb-2">{t.energy}</h2>
             <Rows rows={[[t.hwb, flat.hwb], [t.eeb, flat.eeb], [t.fgee, flat.fgee], [t.energyClass, flat.energyClass], [t.exemption, flat.energyExemption && common.exemptions[flat.energyExemption]]]} />
+            {!flat.energyExemption && <p className="mt-2 text-xs text-ink-2">{t.energyHelp}</p>}
           </section>
         </div>
       </div>
@@ -104,9 +106,9 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
       <aside className="space-y-4 lg:sticky lg:top-24">
         <div className={`${card} space-y-3`}>
           <p><span className="type-title">€{monthlyTotal(flat)}</span> <span className="text-ink-2">{common.labels.perMonth}</span></p>
-          <Rows rows={[[common.labels.rooms, flat.rooms], [t.size, `${flat.size} ${common.labels.sqm}`], [t.availableFrom, formatDate(flat.availableFrom)]]} />
+          <Rows rows={[[t.rooms, flat.rooms], [t.size, `${flat.size} ${common.labels.sqm}`], [t.availableFrom, formatDate(flat.availableFrom)]]} />
           <div className="flex flex-col gap-2">
-            <MailtoButton variant="warm" size="lg" to={flat.realtor.email} subject={t.subject(flat.title)} body={t.body(flat.title)}>{t.contact}</MailtoButton>
+            <MailtoButton variant="warm" size="lg" to={flat.realtor.email} subject={t.subject(flat.title)} body={t.body(flat.realtor.name, flat.title, flat.city)}>{t.contact}</MailtoButton>
             <p className="text-xs text-ink-2">{flat.isExample ? t.exampleHint : t.contactHint}</p>
             <Button variant="outline" onClick={() => void save()} aria-pressed={saved}>
               <Heart className={saved ? "fill-warm" : ""} aria-hidden />
@@ -130,6 +132,7 @@ function Detail({ flat, saved }: { flat: Flat; saved: boolean }) {
             <p className="break-all">{flat.realtor.email}</p>
             {flat.realtor.phone && <p>{flat.realtor.phone}</p>}
             {flat.realtor.registration && <p>{t.registration}: {flat.realtor.registration}</p>}
+            {!flat.isExample && <p className="mt-2 text-xs">{t.notChecked}</p>}
           </div>
         </section>
       </aside>

@@ -63,9 +63,9 @@ export default function Matches() {
                     <Button size="sm" disabled={inGroup} onClick={() => void add(profile.id)}>{inGroup ? t.added : t.add}</Button>
                     <ConfirmDialog
                       title={appText.swipe.blockTitle(profile.name)}
-                      description={appText.swipe.blockText}
+                      description={appText.swipe.blockText(profile.name)}
                       confirmLabel={t.block}
-                      onConfirm={() => void store.blocks.add(profile.id).then(() => toast.success(t.blockedToast), failed)}
+                      onConfirm={() => void store.blocks.add(profile.id).then(() => toast.success(t.blockedToast(profile.name)), failed)}
                       trigger={<Button size="sm" variant="ghost">{t.block}</Button>}
                     />
                     <ReportDialog targetType="profile" targetId={profile.id} />

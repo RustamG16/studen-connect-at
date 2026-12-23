@@ -48,8 +48,8 @@ export default function RealtorHome() {
           </>
         }
       />
-      {data && !data.length && <EmptyState title={t.emptyTitle} text={t.emptyText} pose="key" />}
-      {TEST_MODE && !!data?.length && <p className="mb-3 text-sm font-semibold text-ink-2">{t.boostNote(boost.price)}</p>}
+      {data && !data.length && <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="key" />}
+      {TEST_MODE && !!data?.length && <p className="mb-3 text-sm font-semibold text-ink-2">{t.boostNote(boost.price)} {t.firstHelp}</p>}
       <div ref={ref} className="space-y-3">
         {data?.map((f) => (
           <article key={f.id} data-reveal className="surface-card flex flex-col gap-4 p-4 sm:flex-row">
@@ -75,7 +75,7 @@ export default function RealtorHome() {
                 )}
                 <Button size="sm" variant="ghost" onClick={() => asStudent(`/flats/${f.id}`)}>{t.viewStudent}</Button>
                 <ConfirmDialog
-                  title={t.removeTitle}
+                  title={t.removeTitle(f.title)}
                   description={t.removeText}
                   confirmLabel={t.remove}
                   onConfirm={() => void store.flats.remove(f.id).then(() => toast.success(t.removed), failed)}

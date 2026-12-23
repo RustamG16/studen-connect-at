@@ -51,10 +51,10 @@ export default function PostsList() {
             <div className="flex flex-wrap gap-2">
               <Button size="sm" variant="outline" asChild><Link to={`/realtor/posts/${p.id}/edit`}>{t.editPost}</Link></Button>
               <ConfirmDialog
-                title={t.removePostTitle}
-                description={t.removeText}
+                title={t.removeTitle(p.title)}
+                description={t.removePostText}
                 confirmLabel={t.removePost}
-                onConfirm={() => void store.posts.remove(p.id).then(() => toast.success(t.removed), failed)}
+                onConfirm={() => void store.posts.remove(p.id).then(() => toast.success(t.postRemoved), failed)}
                 trigger={<Button size="sm" variant="ghost">{t.removePost}</Button>}
               />
             </div>

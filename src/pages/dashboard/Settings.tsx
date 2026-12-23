@@ -39,6 +39,7 @@ function Details({ account }: { account: UserAccount }) {
       <label className="block text-sm font-bold">
         {t.name}
         <input required value={name} onChange={(e) => setName(e.target.value)} maxLength={60} autoComplete="name" className={inputClass} />
+        <span className="mt-1 block text-xs font-normal text-ink-2">{t.nameHelp}</span>
       </label>
       <label className="block text-sm font-bold">
         {t.city}

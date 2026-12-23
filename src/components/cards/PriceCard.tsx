@@ -16,7 +16,7 @@ interface PriceCardProps {
   footnote?: ReactNode;
   /** The button. */
   action: ReactNode;
-  /** Defaults to "Proposal, owner decides". */
+  /** Defaults to "Proposal". */
   note?: string;
   className?: string;
 }

@@ -31,12 +31,14 @@ function List({ bonus, done, open }: { bonus: Bonus; done: Record<string, boolea
                 <span className="block text-sm text-ink-2">{d.where}</span>
               </span>
             </label>
-            <Button variant="link" size="sm" className="px-0" asChild>
-              <a href={d.url} target="_blank" rel="noreferrer" aria-label={`${t.where}: ${d.label}`}>
-                {t.where}
-                <ExternalLink aria-hidden />
-              </a>
-            </Button>
+            {d.url && (
+              <Button variant="link" size="sm" className="px-0" asChild>
+                <a href={d.url} target="_blank" rel="noreferrer" aria-label={`${t.where}: ${d.label}`}>
+                  {t.where}
+                  <ExternalLink aria-hidden />
+                </a>
+              </Button>
+            )}
           </li>
         ))}
       </ul>
@@ -56,7 +58,7 @@ export default function Checklist() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} actions={<Button variant="outline" asChild><Link to="/bonuses">{t.checker}</Link></Button>} />
+      <PageHeader title={t.title} lead={t.lead} libi={t.libi} actions={<Button variant="outline" asChild><Link to="/bonuses">{t.checker}</Link></Button>} />
       {mine.length ? (
         <section className="space-y-3">
           <h2 className="type-subtitle">{t.yours}</h2>
@@ -67,6 +69,7 @@ export default function Checklist() {
         <p className="mb-4 text-ink-2">{t.none}</p>
       )}
       <div className="mt-3 space-y-3">
+        <p className="text-sm text-ink-2">{t.rules}</p>
         {others.map((b) => <List key={b.id} bonus={b} done={data.done} open={false} />)}
       </div>
     </>

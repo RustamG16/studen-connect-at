@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import { Mascot } from "@/components/family/Mascot";
@@ -10,7 +11,7 @@ import PriceCard from "@/components/cards/PriceCard";
 import { JumpNav } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { PRICE_STATUS, SERVICES_STATUS, SERVICE_NOTES, getService, packages, singleServices } from "@/data/services";
+import { PRICE_STATUS, SERVICES_STATUS, SERVICE_NOTES, packages, singleServices } from "@/data/services";
 import { store } from "@/data/store";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
@@ -34,10 +35,9 @@ export default function Services() {
     );
   };
 
-  const ask = (id: string, label: string, variant: "default" | "warm" = "default") => {
-    const service = getService(id)!;
+  const ask = (id: keyof typeof common.serviceMail, label: string, variant: "default" | "warm" = "default") => {
     return (
-      <MailtoButton variant={variant} subject={t.mailSubject(service.name)} body={t.mailBody(service.name, service.price)} onOpen={() => note(id)}>
+      <MailtoButton variant={variant} {...common.serviceMail[id]} onOpen={() => note(id)}>
         {label}
       </MailtoButton>
     );
@@ -49,6 +49,7 @@ export default function Services() {
         <PageHeader
           title={t.title}
           lead={<span className="inline-block rounded-2xl border border-warm bg-warm/15 px-4 py-2 text-base text-ink">{SERVICES_STATUS}</span>}
+          libi={t.libi}
           actions={
             <JumpNav
               label={t.jumpLabel}
@@ -77,7 +78,8 @@ export default function Services() {
         </section>
 
         <section id="packages" tabIndex={-1} aria-label={t.packagesTitle} className="page-shell pb-20">
-          <h2 className="sr-only">{t.packagesTitle}</h2>
+          <h2 className="type-title">{t.packagesTitle}</h2>
+          <p className="mb-6 mt-2 text-ink-2">{t.mailHint}</p>
           <div className="grid gap-5 lg:grid-cols-3">
             {packages.map((p) => (
               <PriceCard
@@ -85,10 +87,13 @@ export default function Services() {
                 name={p.name}
                 price={p.price}
                 tone={tones[p.id]}
+                description={p.line}
                 features={p.includes}
                 note={PRICE_STATUS}
                 footnote={
                   <div className="space-y-2">
+                    {p.not && <p><strong>{t.not}</strong> {p.not}</p>}
+                    <p><strong>{t.who}</strong> {p.who}</p>
                     <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
                     <p><strong>{t.why}</strong> {p.why}</p>
                   </div>
@@ -132,7 +137,7 @@ export default function Services() {
                   <td className="mt-3 block lg:mt-0 lg:table-cell lg:w-[22%] lg:py-4 lg:pr-4">
                     <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.price}</span>
                     <span className="block text-base font-extrabold">{s.price}</span>
-                    <span className="block text-xs text-ink-2">{s.status}</span>
+                    {s.status && <span className="block text-xs text-ink-2">{s.status}</span>}
                   </td>
                   <td className="mt-3 block lg:mt-0 lg:table-cell lg:py-4">
                     <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.market}</span>
@@ -148,28 +153,28 @@ export default function Services() {
         <SectionShell id="not-sold" tabIndex={-1} tone="accent" stacked>
           <h2 className="type-title">{t.changedTitle}</h2>
           <p className="type-lead mt-2 text-ink-2">{t.changedLead}</p>
-          <div className="mt-8 grid gap-4 md:grid-cols-2">
-            {[
-              { title: t.legalTitle, text: t.legalText, button: t.legalButton, to: "/legal-help" },
-              { title: t.flatTitle, text: t.flatText, button: t.flatButton, to: "/for-realtors#partners" },
-            ].map((c) => (
+          <div className="mt-8 grid gap-4 lg:grid-cols-3">
+            {t.limits.map((c) => (
               <article key={c.to} data-reveal className="surface-card flex flex-col items-start gap-3 rounded-3xl p-6">
                 <h3 className="type-subtitle">{c.title}</h3>
-                <p className="text-ink-2">{c.text}</p>
+                <p className="text-ink-2">{c.why}</p>
+                <p>{c.now}</p>
                 <Button asChild variant="pill-dark" className="mt-auto">
                   <Link to={c.to}>{c.button}</Link>
                 </Button>
               </article>
             ))}
           </div>
+          <LibiLine className="mt-6">{t.limitsLibi}</LibiLine>
           <div data-reveal className="mt-8 max-w-3xl">
             <h3 className="type-subtitle">{t.notesTitle}</h3>
             <ul className="mt-3 list-disc space-y-1 pl-5 text-ink-2">
               {SERVICE_NOTES.map((n) => (
                 <li key={n}>{n}</li>
               ))}
-              <li>{t.better}</li>
             </ul>
+            <h3 className="type-subtitle mt-8">{t.betterTitle}</h3>
+            <p className="mt-3 text-ink-2">{t.better}</p>
           </div>
         </SectionShell>
       </div>

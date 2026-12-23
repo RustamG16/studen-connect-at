@@ -94,7 +94,7 @@ export async function expectMailto(page, name, scope = page) {
   if (!href?.startsWith("mailto:")) throw new Error(`${name}: href is ${href}, expected mailto:`);
   return href;
 }
-export const OFFICIAL = /(^|\.)(oeh\.ac\.at|oehunigraz\.at|oeh\.univie\.ac\.at|univie\.ac\.at|aau\.at|uni-graz\.at|tuwien\.at|stipendium\.at|oesterreich\.gv\.at|wien\.gv\.at|bmf\.gv\.at|mietervereinigung\.at|arbeiterkammer\.at|klimaticket\.at|wko\.at|jusline\.at|gdpr-info\.eu|wienerlinien\.at|ris\.bka\.gv\.at)$/i;
+export const OFFICIAL = /(^|\.)(oeh\.ac\.at|oehunigraz\.at|oeh\.univie\.ac\.at|univie\.ac\.at|aau\.at|uni-graz\.at|tuwien\.at|stipendium\.at|oesterreich\.gv\.at|wien\.gv\.at|bmf\.gv\.at|mietervereinigung\.at|arbeiterkammer\.at|klimaticket\.at|wko\.at|jusline\.at|gdpr-info\.eu|wienerlinien\.at|ris\.bka\.gv\.at|land-oberoesterreich\.gv\.at|mieterschutzwien\.at|oead\.at)$/i;
 export async function expectExternal(locator, what = "external link") {
   if (!(await has(locator, 5000))) throw new Error(`${what} not found`);
   const [href, target] = [await locator.getAttribute("href"), await locator.getAttribute("target")];

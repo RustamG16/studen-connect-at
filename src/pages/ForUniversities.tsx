@@ -21,6 +21,7 @@ export default function ForUniversities() {
         <PageHeader
           title={t.title}
           lead={t.lead}
+          libi={t.libi}
           actions={<MailtoButton variant="warm" size="lg" subject={t.subject} body={t.body}>{t.talk}</MailtoButton>}
           aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block lg:w-52" />}
         />

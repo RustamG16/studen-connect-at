@@ -55,7 +55,7 @@ export default function ReportDialog({ targetType, targetId, trigger }: { target
       <DialogTrigger asChild>{button}</DialogTrigger>
       <DialogContent className="max-h-[90svh] overflow-y-auto rounded-3xl" data-lenis-prevent>
         <DialogHeader>
-          <DialogTitle>{t.title}</DialogTitle>
+          <DialogTitle>{t.titles[targetType]}</DialogTitle>
           <DialogDescription>{t.description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className="space-y-4">

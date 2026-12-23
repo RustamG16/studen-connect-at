@@ -33,7 +33,7 @@ export default function Footer() {
           </nav>
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-white/15 pt-6 text-sm text-white/70 md:flex-row md:justify-between">
-          <p>{common.footer.preparation}</p>
+          <p>{common.footer.preparation} {common.footer.info}</p>
           <a href={`mailto:${CONTACT_EMAIL}`} className="underline underline-offset-4 hover:text-white">
             {common.footer.email}: {CONTACT_EMAIL}
           </a>

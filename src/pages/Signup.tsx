@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import AuthFrame, { Field, SignedIn } from "@/components/public/AuthFrame";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { isDemo } from "@/data/store";
+import { byMode } from "@/lib/byMode";
 import { useReturnTo } from "@/hooks/useReturnTo";
 import { publicText } from "@/i18n/en/public";
 
@@ -38,7 +38,7 @@ export default function Signup() {
   };
 
   return (
-    <AuthFrame title={t.title} lead={t.lead}>
+    <AuthFrame title={t.title} lead={t.lead} libi={t.libi}>
       {isAuthenticated && !busy ? (
         <SignedIn text={a.signedIn} action={a.goOn} to={returnTo} />
       ) : confirm ? (
@@ -46,7 +46,7 @@ export default function Signup() {
       ) : (
         <>
           <form onSubmit={submit} className="space-y-4">
-            <Field id="name" label={a.name} autoComplete="name" required value={name} onChange={(e) => setName(e.target.value)} />
+            <Field id="name" label={a.name} hint={a.nameHint} autoComplete="given-name" required value={name} onChange={(e) => setName(e.target.value)} />
             <Field id="email" label={a.email} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
             <Field id="password" label={a.password} type="password" autoComplete="new-password" required minLength={6} hint={t.passwordHint} value={password} onChange={(e) => setPassword(e.target.value)} />
             <p className="text-sm text-ink-2">{t.age}</p>
@@ -57,7 +57,10 @@ export default function Signup() {
             {t.haveAccount}{" "}
             <Link to="/login" state={{ from: returnTo }} className="font-bold text-primary-text underline underline-offset-4">{t.login}</Link>
           </p>
-          {isDemo && <p className="rounded-2xl bg-accent p-3 text-sm">{a.demo}</p>}
+          <p className="text-sm text-ink-2">
+            {t.legal} <Link to="/legal" className="font-bold text-primary-text underline underline-offset-4">{t.legalLink}</Link>.
+          </p>
+          <p className="rounded-2xl bg-accent p-3 text-sm">{byMode(t.notice)}</p>
         </>
       )}
     </AuthFrame>

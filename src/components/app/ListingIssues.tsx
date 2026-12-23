@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import type { ListingIssue } from "@/data/listingCheck";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
@@ -16,6 +17,7 @@ export default function ListingIssues({ issues }: { issues: ListingIssue[] }) {
           </li>
         ))}
       </ul>
+      {issues.some((i) => i.kind !== "energy") && <LibiLine className="mt-3">{appText.flatForm.libi}</LibiLine>}
     </div>
   );
 }

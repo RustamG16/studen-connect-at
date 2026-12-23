@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import { useNavigate } from "react-router-dom";
 import { Check } from "lucide-react";
 import { Mascot, MascotClip } from "@/components/family/Mascot";
@@ -41,6 +42,8 @@ export default function ForRealtors() {
             <Button variant="warm" size="lg" onClick={() => void open(NEW_FLAT)}>{t.publish}</Button>
             <MailtoButton variant="pill-light" size="lg" subject={t.pricingSubject} body={t.pricingBody}>{t.pricing}</MailtoButton>
           </div>
+          <p data-hero-fade className="mt-4 max-w-md text-sm text-ink-2">{t.status}</p>
+          <div data-hero-fade className="mt-3"><LibiLine>{t.libi}</LibiLine></div>
         </div>
         <div data-hero-fade className="hidden justify-center [mask-image:radial-gradient(closest-side,black_82%,transparent)] md:flex">
           <MascotClip name="key" size={360} priority className="aspect-square brightness-[1.01] w-[min(100%,52svh,24rem)]" />
@@ -58,15 +61,26 @@ export default function ForRealtors() {
               </li>
             ))}
           </ul>
-          <div data-reveal className="mt-12 max-w-2xl">
-            <h2 className="type-title">{t.firstTitle}</h2>
-            <p className="type-lead mt-3 text-ink-2">{t.firstText}</p>
+          <p className="mt-4 font-semibold">{t.honest}</p>
+          <div className="mt-12 grid gap-10 md:grid-cols-2">
+            <div data-reveal>
+              <h2 className="type-title">{t.howTitle}</h2>
+              <ol className="mt-4 list-decimal space-y-3 pl-5 marker:font-extrabold">
+                {t.how.map((h) => <li key={h}>{h}</li>)}
+              </ol>
+            </div>
+            <div data-reveal>
+              <h2 className="type-title">{t.firstTitle}</h2>
+              <div className="mt-4 space-y-3 text-ink-2">
+                {t.firstText.map((p) => <p key={p}>{p}</p>)}
+              </div>
+            </div>
           </div>
         </SectionShell>
 
         <SectionShell tone="accent" stacked>
           <h2 className="type-title">{t.priceTitle}</h2>
-          <p className="type-lead mt-2 text-ink-2">{t.lawyer}</p>
+          <p className="mt-2 max-w-3xl text-ink-2">{t.lawyer} {t.vat}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {realtorTiers.map((tier) => (
               <PriceCard
@@ -103,14 +117,18 @@ export default function ForRealtors() {
           </div>
           <article data-reveal className="surface-card mt-5 rounded-3xl p-6">
             <h2 className="type-subtitle">{t.rulesTitle}</h2>
-            <ul className="mt-4 grid gap-3 md:grid-cols-2">
+            <ul className="mt-4 grid gap-5 lg:grid-cols-3">
               {t.rules.map((r) => (
-                <li key={r} className="flex gap-2">
+                <li key={r.title} className="flex gap-2">
                   <Check className="mt-1 h-4 w-4 shrink-0 text-depth" aria-hidden />
-                  {r}
+                  <span>
+                    <strong className="block">{r.title}</strong>
+                    <span className="text-ink-2">{r.text}</span>
+                  </span>
                 </li>
               ))}
             </ul>
+            <p className="mt-4 text-sm text-ink-2">{t.rulesCheck}</p>
           </article>
         </SectionShell>
 
@@ -120,6 +138,8 @@ export default function ForRealtors() {
             <div className="flex max-w-2xl flex-col items-start gap-3">
               <h2 className="type-title">{t.partnersTitle}</h2>
               <p className="type-lead text-ink-2">{t.partnersText}</p>
+              <p className="text-sm text-ink-2">{t.partnersCap}</p>
+              <LibiLine face={false}>{t.partnersLibi}</LibiLine>
               <MailtoButton variant="pill-dark" subject={t.partnersSubject} body={t.partnersBody}>{t.partnersButton}</MailtoButton>
             </div>
           </div>

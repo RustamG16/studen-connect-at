@@ -1,3 +1,4 @@
+import LibiLine from "@/components/family/LibiLine";
 import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
@@ -69,6 +70,7 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
       </div>
       {other.isExample && <ExampleBadge kind="profile" />}
       <MascotClip name="celebrate" size={160} priority className="mx-auto w-28 rounded-3xl [@media(max-height:700px)]:hidden" />
+      <LibiLine face={false} className="[@media(max-height:700px)]:hidden">{t.libi}</LibiLine>
       <ol data-after className="flex justify-center gap-2 text-xs font-bold">
         {t.steps.map((s, i) => (
           <li key={s} className={`flex-1 border-t-4 pt-1.5 ${i === 0 ? "border-primary" : "border-muted text-ink-2"}`}>{s}</li>

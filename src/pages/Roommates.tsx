@@ -29,7 +29,13 @@ export default function Roommates() {
         <PageHeader
           title={t.title}
           lead={t.lead}
-          actions={<Button variant="warm" size="lg" onClick={create}>{t.create}</Button>}
+          libi={t.libi}
+          actions={
+            <div>
+              <Button variant="warm" size="lg" onClick={create}>{t.create}</Button>
+              <p className="mt-3 text-sm text-ink-2">{t.createHint}</p>
+            </div>
+          }
           aside={<Mascot pose="celebrate" size={240} priority className="hidden w-48 md:block" />}
         />
       </div>
@@ -58,6 +64,8 @@ export default function Roommates() {
                 </li>
               ))}
             </ul>
+            <h3 className="type-subtitle mt-8">{t.honestTitle}</h3>
+            <p className="mt-2 text-ink-2">{t.honestText}</p>
           </div>
         </SectionShell>
       </div>

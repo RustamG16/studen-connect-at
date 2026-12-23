@@ -135,7 +135,10 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
         </label>
       </section>
       <section className={card}>
-        <h2 className="type-subtitle sm:col-span-2">{t.trader}</h2>
+        <div className="sm:col-span-2">
+          <h2 className="type-subtitle">{t.trader}</h2>
+          <p className="text-sm text-ink-2">{t.traderWhy}</p>
+        </div>
         <Field label={t.name} required {...bind("name")} />
         <Field label={t.company} {...bind("company")} />
         <Field label={t.email} required type="email" {...bind("email")} />
@@ -145,7 +148,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
       </section>
       <ListingIssues issues={issues} />
       <div className="flex gap-2">
-        <Button type="submit" variant="warm" size="lg" disabled={busy}>{t.save}</Button>
+        <Button type="submit" variant="warm" size="lg" disabled={busy}>{flat ? t.save : t.publish}</Button>
         <Button variant="outline" size="lg" asChild><Link to="/realtor">{t.cancel}</Link></Button>
       </div>
     </form>

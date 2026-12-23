@@ -30,8 +30,8 @@ export default function MyBonuses() {
         ) : undefined}
       />
       {list && !list.length && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="think">
-          <Button variant="warm" asChild><Link to="/bonuses">{t.add}</Link></Button>
+        <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="think">
+          <Button variant="warm" asChild><Link to="/bonuses">{t.check}</Link></Button>
         </EmptyState>
       )}
       <div ref={ref} className="grid items-start gap-4 lg:grid-cols-2">
