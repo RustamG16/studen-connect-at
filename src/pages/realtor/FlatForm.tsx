@@ -4,7 +4,9 @@ import { Camera, X } from "lucide-react";
 import ListingIssues from "@/components/app/ListingIssues";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import { Mascot } from "@/components/family/Mascot";
+import LibiLine from "@/components/family/LibiLine";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
@@ -18,6 +20,7 @@ import { asset } from "@/lib/asset";
 import { imageToDataUrl } from "@/lib/image";
 
 const t = appText.flatForm;
+const u = appText.ui;
 const MAX_PHOTOS = 6;
 
 type Errors = Partial<Record<string, string>>;
@@ -159,11 +162,12 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
       setBusy(false);
     }
   };
-  const card = "surface-card grid gap-4 p-5 sm:grid-cols-2 md:p-6";
+  const card = "surface-card grid gap-4 rounded-[2rem] p-5 sm:grid-cols-2 md:p-7";
   const whole = { type: "number", min: 0, step: 1, inputMode: "numeric" as const };
 
   return (
-    <form onSubmit={submit} noValidate className="space-y-4">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.8fr)_minmax(0,1fr)] xl:gap-6">
+    <form onSubmit={submit} noValidate className="min-w-0 space-y-4">
       <section className={card}>
         <h2 className="type-subtitle sm:col-span-2">{t.flat}</h2>
         <Field name="title" label={t.title} required maxLength={120} wide error={errors.title} {...bind("title")}>
@@ -264,6 +268,28 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
         <Button variant="outline" size="lg" asChild><Link to="/realtor">{t.cancel}</Link></Button>
       </div>
     </form>
+    <aside className="hidden space-y-4 xl:sticky xl:top-6 xl:block">
+      <div className="ground-sun rounded-[2rem] p-6 shadow-card">
+        <h2 className="type-subtitle">{u.preview}</h2>
+        <div className="surface-card mt-3 overflow-hidden rounded-3xl">
+          {photos[0] ? (
+            <img src={asset(photos[0])} alt="" className="aspect-[4/3] w-full object-cover" />
+          ) : (
+            <div className="ground-lagoon flex aspect-[4/3] items-end justify-center gap-2 px-4">
+              <Mascot pose="box" size={160} className="h-4/5 w-auto object-contain" />
+              <p className="mb-4 text-sm font-bold">{u.previewPhoto}</p>
+            </div>
+          )}
+          <div className="space-y-1 break-words p-4">
+            <p className="text-2xl font-extrabold">€{(Number(v.rent) || 0) + (Number(v.costs) || 0)} <span className="text-sm font-semibold text-ink-2">{common.labels.perMonth}</span></p>
+            <p className="font-bold">{v.title.trim() || u.previewTitle}</p>
+            <p className="text-sm text-ink-2">{[v.district.trim(), v.city].filter(Boolean).join(", ")}</p>
+          </div>
+        </div>
+        <LibiLine className="mt-4">{t.libi}</LibiLine>
+      </div>
+    </aside>
+    </div>
   );
 }
 
@@ -286,8 +312,8 @@ export default function FlatForm() {
   }, [id, user?.id]);
 
   return (
-    <div className="max-w-3xl xl:max-w-6xl">
-      <PageHeader title={id ? t.editTitle : t.newTitle} lead={t.lead} />
+    <div>
+      <AppHero title={id ? t.editTitle : t.newTitle} lead={t.lead} pose="box" compact />
       {loaded && (id && !loaded.flat ? (
         <EmptyState title={t.notFound}>
           <Button asChild><Link to="/realtor">{t.back}</Link></Button>

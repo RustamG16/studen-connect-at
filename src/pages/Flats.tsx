@@ -1,12 +1,16 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal } from "lucide-react";
+import AppHero from "@/components/app/AppHero";
+import PhotoCredits from "@/components/app/PhotoCredits";
+import Tile from "@/components/app/Tile";
 import { chipClass, inputClass } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
 import FlatCard from "@/components/cards/FlatCard";
 import { Mascot } from "@/components/family/Mascot";
-import PageHeader from "@/components/layout/PageHeader";
+import StatusNote from "@/components/family/StatusNote";
 import PageShell from "@/components/layout/PageShell";
+import SectionShell from "@/components/layout/SectionShell";
 import { Button } from "@/components/ui/button";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { FlatFilters } from "@/data/store";
@@ -14,12 +18,21 @@ import { CITIES, type City } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { formatDate } from "@/lib/format";
-import { useFlipList, useGsapReveal, useHeroEntrance } from "@/lib/motion";
+import { useFlipList, useGsapReveal } from "@/lib/motion";
+import { cn } from "@/lib/utils";
 
 const t = appText.flats;
+const u = appText;
 const BUDGETS = ["400", "600", "1000", "1500"];
 const ROOMS = ["1", "2", "3", "4"];
 const DATES = ["2027-02-01", "2027-03-01", "2027-04-01"];
+/* The last tile of the board takes the rest of its row. Cells: every flat is 1, the first (large) one is 4. */
+const fill = {
+  sm: ["sm:col-span-1", "sm:col-span-2"],
+  lg: ["lg:col-span-1", "lg:col-span-2", "lg:col-span-3"],
+  xl: ["2xl:col-span-1", "2xl:col-span-2", "2xl:col-span-3", "2xl:col-span-4"],
+};
+const rest = (classes: string[], cells: number) => classes[(classes.length - (cells % classes.length) || classes.length) - 1];
 const selectClass = "block min-h-11 w-full rounded-xl border border-input bg-surface px-2 text-sm font-semibold text-ink";
 
 function ChipRow({ label, value, options, text, all, onPick }: { label: string; value: string; options: string[]; text: (v: string) => string; all: string; onPick: (v: string) => void }) {
@@ -66,7 +79,7 @@ export default function Flats() {
 
   const { ref: grid, capture } = useFlipList<HTMLDivElement>([data?.flats.map((f) => f.id).join()]);
   const reveal = useGsapReveal([!!data]);
-  const hero = useHeroEntrance();
+  const band = useGsapReveal();
   const [query, setQuery] = useState(get("q"));
   const [howSort, setHowSort] = useState(false);
   const urlQuery = get("q");
@@ -95,10 +108,14 @@ export default function Flats() {
   const budgets = get("budget") && !BUDGETS.includes(get("budget")) ? [...BUDGETS, get("budget")] : BUDGETS;
   const rooms = get("rooms") && !ROOMS.includes(get("rooms")) ? [...ROOMS, get("rooms")] : ROOMS;
 
+  const count = data?.flats.length ?? 0;
+  const cells = count + 3;
+
   return (
-    <PageShell title={common.pageTitles.flats} className="md:!pt-24">
-      <div ref={hero} className="page-shell pb-20">
-        <PageHeader title={t.title} lead={t.lead} className="items-center pb-3 md:pb-3 [&_h1]:md:text-4xl [&_p]:md:mt-1" aside={<Mascot pose="key" size={80} priority className="hidden w-16 md:block" />} />
+    <PageShell title={common.pageTitles.flats} className="!pb-0 md:!pt-24">
+      <div className="page-shell pb-16">
+        <AppHero title={t.title} lead={t.lead} pose="map" scene="old-town" className="mb-3 md:mb-4" />
+        {data?.flats.some((f) => f.isExample) && <StatusNote className="mb-3 md:mb-4">{t.exampleNotice}</StatusNote>}
         <div className="surface-card p-3">
           <div className="flex flex-wrap items-end gap-2">
             <label className="relative block min-w-0 flex-1 md:min-w-[12rem]">
@@ -151,7 +168,7 @@ export default function Flats() {
           </p>
         )}
         <div className="my-2 flex flex-wrap items-center justify-between gap-x-4">
-          <p className="text-sm font-semibold text-ink-2" aria-live="polite">{data?.flats.some((f) => f.isExample) && `${t.exampleNotice} `}{data ? t.count(data.flats.length) : common.loader.loading}</p>
+          <p className="text-sm font-semibold text-ink-2" aria-live="polite">{data ? t.count(data.flats.length) : common.loader.loading}</p>
           <div className="flex flex-wrap items-center gap-1">
             <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
             <Button variant="ghost" size="sm" aria-expanded={howSort} aria-controls="how-we-sort" onClick={() => setHowSort((open) => !open)}>{t.howSort}</Button>
@@ -166,8 +183,13 @@ export default function Flats() {
           </EmptyState>
         )}
         <div ref={reveal}>
-          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 4xl:grid-cols-5">
-            {data?.flats.map((f) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} compact />)}
+          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4">
+            {data?.flats.map((f, i) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} big={i === 0 && count > 2} />)}
+            {count > 2 && (
+              <div className={cn("flex", rest(fill.sm, cells), rest(fill.lg, cells), rest(fill.xl, cells))}>
+                <Tile to="/feed" tone="sun" poses={["phone", "explain"]} title={u.bands.postsTitle} text={u.bands.postsText} action={u.bands.postsAction} className="w-full [&>a>span]:min-h-48" />
+              </div>
+            )}
           </div>
         </div>
         {data && !data.flats.length && (
@@ -175,6 +197,33 @@ export default function Flats() {
             <Button variant="warm" onClick={clear}>{t.clear}</Button>
           </EmptyState>
         )}
+      </div>
+
+      <div ref={band}>
+        <SectionShell tone="depth" stacked>
+          <div className="grid items-center gap-8 lg:grid-cols-[1.4fr_1fr]">
+            <div data-reveal className="flex flex-col items-start gap-5 sm:flex-row sm:items-end">
+              <div className="flex-1">
+                <h2 className="type-title">{u.bands.groupTitle}</h2>
+                <p className="type-lead mt-3 max-w-xl text-white/85">{u.bands.groupText}</p>
+                <Button asChild variant="warm" size="lg" className="mt-6">
+                  <Link to="/roommates">{u.bands.groupAction}</Link>
+                </Button>
+              </div>
+              <Mascot pose="high-five" size={280} className="w-32 self-end md:w-48 3xl:w-60" />
+            </div>
+            <div data-reveal className="rounded-[2rem] bg-white/10 p-6 md:p-8">
+              <h2 className="type-subtitle">{u.bands.firstTitle}</h2>
+              <p className="mt-2 text-white/85">{u.bands.firstText}</p>
+            </div>
+          </div>
+        </SectionShell>
+        <SectionShell tone="lagoon" stacked className="!pb-[calc(var(--section-y)+2rem)]">
+          <div className="grid items-start gap-4 lg:grid-cols-[1fr_1.6fr] lg:gap-6">
+            <Tile to="/for-realtors" tone="surface" poses={["point-down", "key"]} title={u.bands.realtorTitle} text={u.bands.realtorText} action={u.bands.realtorAction} />
+            <PhotoCredits />
+          </div>
+        </SectionShell>
       </div>
     </PageShell>
   );

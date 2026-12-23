@@ -5,7 +5,8 @@ import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
 import ProfileCard from "@/components/cards/ProfileCard";
 import ReportDialog from "@/components/cards/ReportDialog";
-import PageHeader from "@/components/layout/PageHeader";
+import AppHero from "@/components/app/AppHero";
+import Tile, { Split } from "@/components/app/Tile";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import SayHello from "@/components/app/SayHello";
 import { trackRoommateStep } from "@/components/app/trackStep";
@@ -20,6 +21,7 @@ import { common } from "@/i18n/en/common";
 import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.matches;
+const u = appText.ui;
 
 export default function Matches() {
   usePageTitle(common.pageTitles.matches);
@@ -43,20 +45,29 @@ export default function Matches() {
 
   return (
     <>
-      <PageHeader title={t.title} lead={t.lead} actions={data?.matches.length ? <><Button asChild><Link to="/dashboard/roommates">{t.swipe}</Link></Button><Button variant="outline" asChild><Link to="/dashboard/roommates/group">{appText.swipe.group}</Link></Button></> : undefined} />
+      <AppHero title={t.title} lead={t.lead} pose="high-five" tone="lagoon" actions={data?.matches.length ? <><Button asChild><Link to="/dashboard/roommates">{t.swipe}</Link></Button><Button variant="outline" asChild><Link to="/dashboard/roommates/group">{appText.swipe.group}</Link></Button></> : undefined} />
+      <Split
+        aside={
+          <>
+            <Tile to="/dashboard/roommates/group" tone="sun" poses={["box", "celebrate"]} {...u.group} />
+            <Tile to="/dashboard/flats" tone="depth" poses={["key", "map"]} {...u.savedFlats} />
+          </>
+        }
+      >
       {data && !data.matches.length && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText}>
+        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="welcome" className="rounded-[2rem] py-14">
           <Button variant="warm" asChild><Link to="/dashboard/roommates">{t.swipe}</Link></Button>
         </EmptyState>
       )}
-      <div ref={ref} className="space-y-3">
+      <div ref={ref} className="grid gap-4 2xl:grid-cols-2">
         {data?.matches.map(({ profile }) => {
           const inGroup = data.members.includes(profile.id);
           return (
-            <div key={profile.id} data-reveal>
+            <div key={profile.id} data-reveal className="min-w-0">
               <ProfileCard
                 profile={profile}
                 variant="row"
+                className="h-full rounded-3xl"
                 actions={
                   <>
                     <Button size="sm" variant="outline" onClick={() => setOpen(profile)}>{t.open}</Button>
@@ -77,7 +88,7 @@ export default function Matches() {
         })}
       </div>
       {!!data?.blocked.length && (
-        <section className="mt-10">
+        <section className="pt-4">
           <h2 className="type-subtitle mb-3">{t.blocked}</h2>
           <ul className="space-y-2">
             {data.blocked.map((b) => (
@@ -89,6 +100,7 @@ export default function Matches() {
           </ul>
         </section>
       )}
+      </Split>
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-h-[92svh] max-w-sm overflow-y-auto rounded-3xl p-4 pt-12" data-lenis-prevent aria-describedby={undefined}>
           <DialogTitle className="sr-only">{open?.name}</DialogTitle>
