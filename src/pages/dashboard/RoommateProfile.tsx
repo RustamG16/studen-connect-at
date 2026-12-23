@@ -1,6 +1,224 @@
-import PagePlaceholder from "@/components/layout/PagePlaceholder";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
+import { useNavigate } from "react-router-dom";
+import { Camera, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { ProfilePhoto } from "@/components/cards/ProfileCard";
+import PageHeader from "@/components/layout/PageHeader";
+import { usePageTitle } from "@/components/layout/usePageTitle";
+import { chipClass, failed, inputClass, savedMessage } from "@/components/app/util";
+import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { store, type ProfilePatch } from "@/data/store";
+import { roommateTracker } from "@/data/trackers";
+import { CITIES, HABITS, type City, type Habit, type RoommateProfile as Profile } from "@/data/types";
+import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { imageToDataUrl } from "@/lib/image";
+import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
+
+const t = appText.profile;
+const LAST = t.steps.length - 1;
+
+function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackName: string }) {
+  const navigate = useNavigate();
+  const [step, setStep] = useState(0);
+  const [adult, setAdult] = useState(initial?.isAdult ?? false);
+  const [photo, setPhoto] = useState(initial?.photo);
+  const [name, setName] = useState(initial?.name ?? fallbackName);
+  const [age, setAge] = useState(initial?.age?.toString() ?? "");
+  const [university, setUniversity] = useState(initial?.university ?? "");
+  const [about, setAbout] = useState(initial?.about ?? "");
+  const [habits, setHabits] = useState<Habit[]>(initial?.habits ?? []);
+  const [budget, setBudget] = useState(initial?.budget?.toString() ?? "");
+  const [city, setCity] = useState<City | "">(initial?.city ?? "");
+  const [moveIn, setMoveIn] = useState(initial?.moveIn ?? "");
+  const [busy, setBusy] = useState(false);
+  const file = useRef<HTMLInputElement>(null);
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const moved = useRef(false);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add(MOTION_OK, () => {
+        gsap.fromTo(panel.current, { opacity: 0, x: 20 }, { opacity: 1, x: 0, duration: 0.25, ease: "power2.out", clearProps: "all" });
+      });
+    },
+    { dependencies: [step] },
+  );
+  useEffect(() => {
+    if (moved.current) heading.current?.focus();
+  }, [step]);
+
+  const go = (next: number) => {
+    moved.current = true;
+    setStep(next);
+  };
+
+  const patch = (): ProfilePatch => {
+    const parts: ProfilePatch[] = [
+      { photo },
+      { name: name.trim() || fallbackName, age: age ? Number(age) : undefined, university: university.trim() || undefined, about: about.trim() || undefined },
+      { habits },
+      { budget: budget ? Number(budget) : undefined },
+      { city: city || undefined },
+      { moveIn: moveIn || undefined },
+    ];
+    return parts[step];
+  };
+
+  /* Skip keeps what is stored; Next and Finish store what is on the screen. Both keep the 18+ confirmation. */
+  const advance = async (keep: boolean) => {
+    if (!adult) return void toast.error(t.adultNeeded);
+    setBusy(true);
+    try {
+      await store.profiles.save({ isAdult: true, name: initial?.name ?? fallbackName, ...(keep ? patch() : {}) });
+      if (step < LAST) go(step + 1);
+      else {
+        const tracker = await store.trackers.add(roommateTracker());
+        if (!tracker.steps.find((s) => s.id === "profile")?.doneAt) await store.trackers.tick(tracker.id, "profile");
+        savedMessage();
+        navigate("/dashboard/roommates");
+      }
+    } catch {
+      failed();
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void advance(true);
+  };
+
+  const pickPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = event.target.files?.[0];
+    event.target.value = "";
+    if (!picked) return;
+    try {
+      setPhoto(await imageToDataUrl(picked));
+    } catch {
+      toast.error(t.photoFailed);
+    }
+  };
+
+  const title = [t.photoTitle, t.aboutTitle, t.habitsTitle, t.budgetTitle, t.cityTitle, t.moveTitle][step];
+  const preview: Profile = { id: initial?.id ?? "me", name: name || fallbackName, photo, isAdult: adult, hidden: false, isExample: false };
+
+  return (
+    <form onSubmit={submit} className="surface-card mx-auto max-w-xl rounded-3xl p-5 md:p-8">
+      <div className="flex gap-1.5" aria-hidden>
+        {t.steps.map((s, i) => (
+          <span key={s} className={`h-1.5 flex-1 rounded-full transition-colors ${i <= step ? "bg-primary" : "bg-muted"}`} />
+        ))}
+      </div>
+      <p className="mt-2 text-sm font-semibold text-ink-2" aria-live="polite">{t.step(step + 1, t.steps.length)}: {t.steps[step]}</p>
+
+      <div ref={panel} className="mt-5 min-h-[17rem]">
+        <h2 ref={heading} tabIndex={-1} className="type-subtitle outline-none">{title}</h2>
+
+        {step === 0 && (
+          <div className="mt-3 flex flex-col items-center gap-4 text-center">
+            <p className="text-ink-2">{t.photoText}</p>
+            <div className="h-40 w-40 overflow-hidden rounded-3xl text-5xl"><ProfilePhoto profile={preview} /></div>
+            <input ref={file} type="file" accept="image/*" onChange={pickPhoto} className="sr-only" tabIndex={-1} aria-hidden />
+            <div className="flex flex-wrap justify-center gap-2">
+              <Button type="button" variant="outline" onClick={() => file.current?.click()}>
+                <Camera aria-hidden />
+                {photo ? t.changePhoto : t.addPhoto}
+              </Button>
+              {photo && (
+                <Button type="button" variant="ghost" onClick={() => setPhoto(undefined)}>
+                  <Trash2 aria-hidden />
+                  {t.removePhoto}
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+        {step === 1 && (
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <label className="text-sm font-bold">{t.name}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={inputClass} /></label>
+            <label className="text-sm font-bold">{t.age}<input type="number" min={18} max={99} value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
+          </div>
+        )}
+        {step === 2 && (
+          <>
+            <p className="mt-1 text-ink-2">{t.habitsText}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {HABITS.map((h) => {
+                const on = habits.includes(h);
+                return (
+                  <button key={h} type="button" aria-pressed={on} onClick={() => setHabits(on ? habits.filter((x) => x !== h) : [...habits, h])} className={chipClass(on)}>
+                    {common.habits[h]}
+                  </button>
+                );
+              })}
+            </div>
+          </>
+        )}
+        {step === 3 && (
+          <>
+            <p className="mt-1 text-ink-2">{t.budgetText}</p>
+            <label className="mt-4 block text-sm font-bold">{t.budget}<input type="number" inputMode="numeric" min={0} max={5000} value={budget} onChange={(e) => setBudget(e.target.value)} className={inputClass} /></label>
+          </>
+        )}
+        {step === 4 && (
+          <>
+            <p className="mt-1 text-ink-2">{t.cityText}</p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {(["", ...CITIES] as const).map((c) => (
+                <button key={c} type="button" aria-pressed={city === c} onClick={() => setCity(c)} className={chipClass(city === c)}>
+                  {c || t.anyCity}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+        {step === 5 && (
+          <label className="mt-4 block text-sm font-bold">{t.moveIn}<input type="date" value={moveIn} onChange={(e) => setMoveIn(e.target.value)} className={inputClass} /></label>
+        )}
+      </div>
+
+      {!initial?.isAdult && step === 0 && (
+        <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
+          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-depth" />
+          {t.adult}
+        </label>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
+        <Button type="button" variant="ghost" disabled={step === 0} onClick={() => go(step - 1)}>{t.back}</Button>
+        <div className="flex gap-2">
+          {step < LAST && <Button type="button" variant="outline" disabled={busy} onClick={() => void advance(false)}>{t.skip}</Button>}
+          <Button type="submit" variant={step === LAST ? "warm" : "default"} disabled={busy}>{step === LAST ? t.finish : t.next}</Button>
+        </div>
+      </div>
+    </form>
+  );
+}
 
 export default function RoommateProfile() {
-  return <PagePlaceholder title={common.pageTitles.profile} />;
+  usePageTitle(common.pageTitles.profile);
+  const { user } = useAuth();
+  /* Loaded once: saving a step must not reset the form. */
+  const [loaded, setLoaded] = useState<{ profile: Profile | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    store.profiles.mine().then((profile) => live && setLoaded({ profile }), () => live && setLoaded({ profile: null }));
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return (
+    <>
+      <PageHeader title={t.title} lead={t.lead} className="mx-auto max-w-xl" />
+      {loaded && <Wizard initial={loaded.profile} fallbackName={user?.name ?? "Student"} />}
+    </>
+  );
 }
