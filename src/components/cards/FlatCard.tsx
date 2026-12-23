@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
-import { Heart, Home } from "lucide-react";
+import { Heart } from "lucide-react";
+import RoomScene from "@/components/art/RoomScene";
 import { toast } from "sonner";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { isBoosted, monthlyTotal, store } from "@/data/store";
@@ -10,20 +11,12 @@ import { formatDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import ExampleBadge from "./ExampleBadge";
 
-const tints = ["from-primary/45 to-accent", "from-warm/50 to-warm/10", "from-depth/40 to-accent"];
-const tint = (id: string) => tints[[...id].reduce((n, c) => n + c.charCodeAt(0), 0) % tints.length];
-
-
-/** Photo, or a tinted tile when the listing has none. */
+/** Photo, or a drawn room (marked "Illustration") when the listing has none. */
 export function FlatPhoto({ flat, className }: { flat: Flat; className?: string }) {
   if (flat.photos[0]) {
     return <img src={asset(flat.photos[0])} alt={`${common.labels.photoOf} ${flat.title}`} loading="lazy" className={cn("h-full w-full object-cover", className)} />;
   }
-  return (
-    <div role="img" aria-label={common.labels.noPhoto} className={cn("flex h-full w-full items-center justify-center bg-gradient-to-br", tint(flat.id), className)}>
-      <Home className="h-12 w-12 text-depth/60" strokeWidth={1.5} aria-hidden />
-    </div>
-  );
+  return <RoomScene seed={flat.id} label={common.labels.illustrationAlt} className={className} />;
 }
 
 interface FlatCardProps {
@@ -56,6 +49,7 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className 
             {flat.firstHere && <span className="rounded-full bg-warm px-2.5 py-0.5 text-xs font-bold text-ink">{common.labels.firstHere}</span>}
             {flat.isExample && <ExampleBadge kind="flat" />}
           </div>
+          {!flat.photos[0] && <span className="absolute bottom-3 right-3 rounded-full bg-white/90 px-2 py-0.5 text-[11px] font-bold text-ink">{common.labels.illustration}</span>}
           <p className="absolute bottom-3 left-3 rounded-full bg-ink px-3 py-1.5 text-sm font-bold text-white">
             €{monthlyTotal(flat)} <span className="font-medium">{common.labels.perMonth}</span>
           </p>

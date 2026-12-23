@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
 import ExampleBadge from "@/components/cards/ExampleBadge";
-import { MascotClip } from "@/components/family/Mascot";
+import { Mascot } from "@/components/family/Mascot";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { store } from "@/data/store";
@@ -69,7 +69,7 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
         ))}
       </div>
       {other.isExample && <ExampleBadge kind="profile" />}
-      <MascotClip name="celebrate" size={160} priority className="mx-auto w-28 brightness-[1.01] [mask-image:radial-gradient(circle,black_60%,transparent_72%)] [@media(max-height:700px)]:hidden" />
+      <Mascot pose="celebrate" size={160} priority className="mx-auto w-28 [@media(max-height:700px)]:hidden" />
       <LibiLine face={false} className="[@media(max-height:700px)]:hidden">{t.libi}</LibiLine>
       <ol data-after className="flex justify-center gap-2 text-xs font-bold">
         {t.steps.map((s, i) => (
@@ -77,8 +77,18 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
         ))}
       </ol>
       <div data-after className="flex flex-col gap-2">
-        <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
-        <Button onClick={() => void add()}>{t.add}</Button>
+        {matched.contact ? (
+          <>
+            <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
+            <Button onClick={() => void add()}>{t.add}</Button>
+          </>
+        ) : (
+          /* No address to write to: the group is the way forward, the draft comes second. */
+          <>
+            <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
+            <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
+          </>
+        )}
         <Button variant="outline" onClick={onClose}>{t.keep}</Button>
       </div>
     </div>

@@ -50,10 +50,18 @@ export default function LegalHelp() {
               <article key={topic.id} id={topic.id} tabIndex={-1} data-reveal className="surface-card rounded-3xl p-6">
                 <h3 className="type-subtitle">{topic.title}</h3>
                 <ul className="mt-3 list-disc space-y-2 pl-5">
-                  {topic.points.map((p) => (
-                    <li key={p}>{p}</li>
-                  ))}
+                  <li>{topic.points[0]}</li>
                 </ul>
+                {topic.points.length > 1 && (
+                  <details>
+                    <summary className="min-h-11 cursor-pointer py-3 text-sm font-bold text-primary-text">{t.more(topic.points.length - 1)}<span className="sr-only">: {topic.title}</span></summary>
+                    <ul className="list-disc space-y-2 pl-5">
+                      {topic.points.slice(1).map((p) => (
+                        <li key={p}>{p}</li>
+                      ))}
+                    </ul>
+                  </details>
+                )}
                 <p className="mt-4 text-sm">
                   <strong>{t.whoLabel}:</strong> {topic.who}
                 </p>

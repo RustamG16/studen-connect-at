@@ -1,5 +1,6 @@
-import { useEffect, useState, type FormEvent, type InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { Camera, X } from "lucide-react";
 import ListingIssues from "@/components/app/ListingIssues";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
@@ -12,8 +13,11 @@ import { ListingError, store } from "@/data/store";
 import { CITIES, ENERGY_CLASSES, ENERGY_EXEMPTIONS, type City, type EnergyClass, type EnergyExemption, type Flat, type FlatInput } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { asset } from "@/lib/asset";
+import { imageToDataUrl } from "@/lib/image";
 
 const t = appText.flatForm;
+const MAX_PHOTOS = 6;
 
 function Field({ label, value, onChange, wide, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { label: string; value: string; onChange: (v: string) => void; wide?: boolean }) {
   return (
@@ -30,7 +34,7 @@ function initialValues(flat: Flat | null, last: Flat | undefined, email: string)
   return {
     title: s(flat?.title), city: s(flat?.city ?? "Klagenfurt"), district: s(flat?.district), rent: s(flat?.rent), costs: s(flat?.costs),
     deposit: s(flat?.deposit), size: s(flat?.size), rooms: s(flat?.rooms), availableFrom: s(flat?.availableFrom),
-    description: s(flat?.description), features: flat?.features.join(", ") ?? "", photo: flat?.photos[0] ?? "",
+    description: s(flat?.description), features: flat?.features.join(", ") ?? "",
     hwb: s(flat?.hwb), eeb: s(flat?.eeb), fgee: s(flat?.fgee), energyClass: s(flat?.energyClass), energyExemption: s(flat?.energyExemption),
     name: s(r?.name), company: s(r?.company), email: s(r?.email ?? email), phone: s(r?.phone), address: s(r?.address), registration: s(r?.registration),
   };
@@ -41,8 +45,11 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
   const navigate = useNavigate();
   const [v, setV] = useState(() => initialValues(flat, last, user?.email ?? ""));
   const [firstHere, setFirstHere] = useState(flat?.firstHere ?? false);
+  const [photos, setPhotos] = useState<string[]>(flat?.photos ?? []);
+  const [photoError, setPhotoError] = useState("");
   const [rejected, setRejected] = useState<ListingIssue[]>([]);
   const [busy, setBusy] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const bind = (key: keyof typeof v) => ({ value: v[key], onChange: (value: string) => setV((c) => ({ ...c, [key]: value })) });
   const opt = (s: string) => s.trim() || undefined;
   const num = (s: string) => (s === "" ? undefined : Number(s));
@@ -51,7 +58,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     title: v.title.trim(), city: v.city as City, district: opt(v.district), rent: Number(v.rent), costs: Number(v.costs),
     deposit: num(v.deposit), size: Number(v.size), rooms: Number(v.rooms), availableFrom: v.availableFrom,
     description: v.description.trim(), features: v.features.split(",").map((f) => f.trim()).filter(Boolean),
-    photos: opt(v.photo) ? [v.photo.trim(), ...(flat?.photos.slice(1) ?? [])] : [], firstHere,
+    photos, firstHere,
     hwb: num(v.hwb), eeb: num(v.eeb), fgee: num(v.fgee), energyClass: (v.energyClass || undefined) as EnergyClass | undefined,
     energyExemption: (v.energyExemption || undefined) as EnergyExemption | undefined,
     realtor: { name: v.name.trim(), company: opt(v.company), email: v.email.trim(), phone: opt(v.phone), address: v.address.trim(), registration: opt(v.registration) },
@@ -60,6 +67,20 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
   /* Wording is checked while typing; the energy rule shows after a save attempt. */
   const wording = checkListingText([v.title, v.description, v.features].join(" \n "));
   const issues = [...wording, ...rejected.filter((i) => i.kind === "energy" && checkListing(input()).some((x) => x.kind === "energy"))];
+
+  const addPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
+    const picked = [...(event.target.files ?? [])];
+    event.target.value = "";
+    setPhotoError(picked.length > MAX_PHOTOS - photos.length ? t.photoMax(MAX_PHOTOS) : "");
+    for (const file of picked.slice(0, MAX_PHOTOS - photos.length)) {
+      try {
+        const url = await imageToDataUrl(file, 960);
+        setPhotos((current) => (current.length < MAX_PHOTOS ? [...current, url] : current));
+      } catch {
+        setPhotoError(t.photoFailed);
+      }
+    }
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -105,7 +126,28 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
         </label>
         <p className="text-xs text-ink-2 sm:col-span-2">{t.wording}</p>
         <Field label={t.features} wide {...bind("features")} />
-        <Field label={t.photo} type="url" wide {...bind("photo")} />
+        <div className="sm:col-span-2">
+          <p className="text-sm font-bold">{t.photos}</p>
+          <p className="text-xs text-ink-2">{t.photosHint(MAX_PHOTOS)}</p>
+          {!!photos.length && (
+            <ul className="mt-2 flex flex-wrap gap-2">
+              {photos.map((src, i) => (
+                <li key={src} className="relative">
+                  <img src={asset(src)} alt={t.photoAlt(i + 1)} className="h-24 w-32 rounded-xl object-cover" />
+                  <button type="button" aria-label={t.photoRemove(i + 1)} onClick={() => setPhotos((c) => c.filter((_, x) => x !== i))} className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-white shadow-card">
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <input ref={picker} type="file" accept="image/*" multiple onChange={(e) => void addPhotos(e)} className="sr-only" tabIndex={-1} aria-hidden />
+          <Button type="button" variant="outline" className="mt-2" disabled={photos.length >= MAX_PHOTOS} onClick={() => picker.current?.click()}>
+            <Camera aria-hidden />
+            {photos.length ? t.photoMore : t.photoAdd}
+          </Button>
+          <p role="status" className="mt-1 text-sm font-semibold text-destructive">{photoError}</p>
+        </div>
         <label className="flex min-h-11 cursor-pointer items-center gap-3 font-semibold sm:col-span-2">
           <input type="checkbox" checked={firstHere} onChange={(e) => setFirstHere(e.target.checked)} className="h-5 w-5 accent-depth" />
           {t.firstHere}

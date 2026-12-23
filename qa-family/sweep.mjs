@@ -54,7 +54,10 @@ async function check(page, errors, size, route, name) {
   const hit = (await page.locator("body").innerText()).match(BANNED);
   if (hit) fail(size, route, `banned text "${hit[0]}"`);
   const files = await page.locator("input[type=file]").count();
-  if (files && route !== "/dashboard/roommates/profile") fail(size, route, "input[type=file] outside the profile photo step");
+  /* Pictures only, and only in two places: the profile photo and the photos of a realtor's flat. No documents. */
+  const photoRoute = route === "/dashboard/roommates/profile" || /^\/realtor\/flats\/(new|[^/]+\/edit)$/.test(route);
+  if (files && !photoRoute) fail(size, route, "input[type=file] outside the two photo fields");
+  if (await page.locator('input[type=file]:not([accept="image/*"])').count()) fail(size, route, "file input that takes more than images");
   for (const e of errors.splice(0)) fail(size, route, `console: ${e.text}`);
 }
 

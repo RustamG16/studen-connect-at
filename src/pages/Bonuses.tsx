@@ -19,6 +19,7 @@ import { publicText } from "@/i18n/en/public";
 import { formatDate } from "@/lib/format";
 import { QUESTIONS, useLedger } from "@/lib/ledger";
 import { useFlipList, useHeroEntrance } from "@/lib/motion";
+import { scrollToElement } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
 const t = publicText.bonuses;
@@ -26,7 +27,7 @@ type Filter = "all" | Openness;
 const union = legalContacts.find((c) => c.id === "oeh")!;
 
 const chip = (active: boolean) =>
-  cn("min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors", active ? "border-ink bg-ink text-white" : "border-ink/15 bg-card text-ink hover:border-ink/45");
+  cn("min-h-11 rounded-full border-2 px-4 text-sm font-bold transition-colors", active ? "border-depth bg-depth text-white" : "border-ink/15 bg-card text-ink hover:border-ink/45");
 
 function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; added: boolean }) {
   const authIntent = useAuthIntent();
@@ -49,13 +50,10 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
   };
 
   return (
-    <article data-flip-id={bonus.id} aria-labelledby={`bonus-${bonus.id}`} className="surface-card flex flex-col gap-4 rounded-3xl p-6">
+    <article data-flip-id={bonus.id} aria-labelledby={`bonus-${bonus.id}`} className="surface-card flex flex-col gap-3 rounded-3xl p-6">
       <div>
         {result && <StatusBadge status={result.status} className="mb-3" />}
         <h3 id={`bonus-${bonus.id}`} className="type-subtitle">{bonus.name}</h3>
-        <p className="mt-1 text-sm">{bonus.what}</p>
-        <p className="mt-1 text-sm text-ink-2">{bonus.authority}</p>
-        {result?.note && <p className="mt-2 text-sm font-semibold">{result.note}</p>}
       </div>
       <dl className="space-y-3 text-sm">
         <div>
@@ -63,25 +61,31 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
           <dd>{bonus.amount}</dd>
         </div>
         <div>
-          <dt className="font-extrabold">{t.conditions}</dt>
-          <dd>
+          <dt className="font-extrabold">{t.nextWindow}</dt>
+          <dd>{bonus.nextWindow}</dd>
+        </div>
+      </dl>
+      <details className="text-sm">
+        <summary className="min-h-11 cursor-pointer py-3 font-bold text-primary-text">{t.details}<span className="sr-only">: {bonus.name}</span></summary>
+        <div className="space-y-3">
+          <p>{bonus.what}</p>
+          <p className="text-ink-2">{bonus.authority}</p>
+          {result?.note && <p className="font-semibold">{result.note}</p>}
+          <div>
+            <p className="font-extrabold">{t.conditions}</p>
             <ul className="list-disc pl-5">
               {bonus.conditions.map((c) => (
                 <li key={c}>{c}</li>
               ))}
             </ul>
-          </dd>
+          </div>
+          {bonus.urlNote && <p className="text-ink-2">{bonus.urlNote}</p>}
+          <p className="text-xs text-ink-2">
+            {publicText.shared.checkedOn} {formatDate(bonus.checkedOn)}. {common.noGuarantee}
+          </p>
         </div>
-        <div>
-          <dt className="font-extrabold">{t.nextWindow}</dt>
-          <dd>{bonus.nextWindow}</dd>
-          {bonus.urlNote && <dd className="mt-1 text-ink-2">{bonus.urlNote}</dd>}
-        </div>
-      </dl>
-      <p className="mt-auto text-xs text-ink-2">
-        {publicText.shared.checkedOn} {formatDate(bonus.checkedOn)}. {common.noGuarantee}
-      </p>
-      <div className="flex flex-wrap items-center gap-2">
+      </details>
+      <div className="mt-auto flex flex-wrap items-center gap-2">
         {added ? (
           <Button asChild variant="pill-dark" size="sm">
             <Link to="/dashboard/bonuses">{t.added}</Link>
@@ -124,7 +128,11 @@ export default function Bonuses() {
     const open = QUESTIONS.filter((q) => !ledger.answers[q.id]);
     setMissing(open.length);
     if (open.length) {
-      document.querySelector<HTMLButtonElement>(`#q-${open[0].id} button`)?.focus();
+      /* After the error rows are in the page, so the jump lands on the first one. */
+      window.setTimeout(() => {
+        document.querySelector<HTMLButtonElement>(`#q-${open[0].id} button`)?.focus({ preventScroll: true });
+        scrollToElement(`#q-${open[0].id}`, -130);
+      }, 60);
       return;
     }
     capture();
@@ -148,8 +156,11 @@ export default function Bonuses() {
           <h2 id="checker-title" className="type-subtitle">{t.checkerTitle}</h2>
           <p className="mt-2 max-w-3xl text-ink-2">{t.honest} {t.private}</p>
           <div className="mt-6 space-y-5">
-            {QUESTIONS.map((q) => (
-              <fieldset key={q.id} id={`q-${q.id}`} className="grid gap-2 md:grid-cols-[16rem_1fr] md:items-center">
+            {QUESTIONS.map((q) => {
+              const unanswered = missing > 0 && !ledger.answers[q.id];
+              const first = unanswered && QUESTIONS.find((x) => !ledger.answers[x.id])?.id === q.id;
+              return (
+              <fieldset key={q.id} id={`q-${q.id}`} aria-describedby={unanswered ? `q-${q.id}-error` : undefined} className={cn("grid gap-2 md:grid-cols-[16rem_1fr] md:items-center", unanswered && "rounded-2xl bg-destructive/5 p-3 ring-2 ring-destructive/60")}>
                 <legend className="float-left mb-2 w-full text-sm font-extrabold md:mb-0 md:w-auto">
                   {q.label}
                   {q.help && <span className="mt-0.5 block font-normal text-ink-2">{q.help}</span>}
@@ -164,15 +175,21 @@ export default function Bonuses() {
                       onClick={() => {
                         capture();
                         ledger.answer(q.id, o.value);
-                        setMissing(0);
+                        if (missing) setMissing(QUESTIONS.filter((x) => x.id !== q.id && !ledger.answers[x.id]).length);
                       }}
                     >
                       {o.label}
                     </button>
                   ))}
                 </div>
+                {unanswered && (
+                  <p id={`q-${q.id}-error`} role={first ? "alert" : undefined} className="text-sm font-bold text-destructive md:col-start-2">
+                    {first ? t.missing(missing) : t.answerThis}
+                  </p>
+                )}
               </fieldset>
-            ))}
+              );
+            })}
           </div>
           <div className="mt-7 flex flex-wrap items-center gap-3">
             <Button variant="warm" size="lg" onClick={show}>{t.show}</Button>

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { Camera, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { ProfilePhoto } from "@/components/cards/ProfileCard";
@@ -23,7 +23,11 @@ const isContact = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value) ||
 
 function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackName: string }) {
   const navigate = useNavigate();
-  const [step, setStep] = useState(0);
+  const [params] = useSearchParams();
+  /* ?step=2 (from a match) or ?step=4 (from the group) opens that step, once the 18+ box was ticked before. */
+  const [step, setStep] = useState(() => (initial?.isAdult ? Math.min(Math.max(Number(params.get("step")) || 1, 1), t.steps.length) - 1 : 0));
+  const [adultError, setAdultError] = useState(false);
+  const [contactError, setContactError] = useState(false);
   const [adult, setAdult] = useState(initial?.isAdult ?? false);
   const [photo, setPhoto] = useState(initial?.photo);
   const [name, setName] = useState(initial?.name ?? fallbackName);
@@ -74,8 +78,16 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
 
   /* Skip keeps what is stored; Next and Finish store what is on the screen. Both keep the 18+ confirmation. */
   const advance = async (keep: boolean) => {
-    if (!adult) return void toast.error(t.adultNeeded);
-    if (keep && step === 1 && contact.trim() && !isContact(contact.trim())) return void toast.error(t.contactInvalid);
+    if (!adult) {
+      setAdultError(true);
+      document.getElementById("adult")?.focus();
+      return;
+    }
+    if (keep && step === 1 && contact.trim() && !isContact(contact.trim())) {
+      setContactError(true);
+      document.getElementById("contact")?.focus();
+      return;
+    }
     setBusy(true);
     try {
       await store.profiles.save({ isAdult: true, name: initial?.name ?? fallbackName, ...(keep ? patch() : {}) });
@@ -150,7 +162,8 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
             <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
             <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
             <p className="text-xs text-ink-2 sm:col-span-2">{t.aboutHint}</p>
-            <label className="text-sm font-bold sm:col-span-2">{t.contact}<input value={contact} onChange={(e) => setContact(e.target.value)} maxLength={120} autoComplete="off" className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.contact}<span className="block font-normal text-ink-2">{t.contactWhy}</span><input id="contact" aria-invalid={contactError} aria-describedby={contactError ? "contact-error" : undefined} value={contact} onChange={(e) => { setContact(e.target.value); setContactError(false); }} maxLength={120} autoComplete="off" className={inputClass} /></label>
+            {contactError && <p id="contact-error" role="alert" className="text-sm font-semibold text-destructive sm:col-span-2">{t.contactInvalid}</p>}
             <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold sm:col-span-2">
               <input type="checkbox" checked={shareContact} onChange={(e) => setShareContact(e.target.checked)} className="h-5 w-5 accent-depth" />
               {t.contactShare}
@@ -201,10 +214,11 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
 
       {!initial?.isAdult && step === 0 && (
         <label className="mt-3 flex min-h-11 cursor-pointer items-center gap-3 font-semibold">
-          <input type="checkbox" checked={adult} onChange={(e) => setAdult(e.target.checked)} className="h-5 w-5 accent-depth" />
+          <input id="adult" type="checkbox" checked={adult} aria-invalid={adultError} aria-describedby={adultError ? "adult-error" : undefined} onChange={(e) => { setAdult(e.target.checked); setAdultError(false); }} className="h-5 w-5 accent-depth" />
           {t.adult}
         </label>
       )}
+      {adultError && !adult && <p id="adult-error" role="alert" className="text-sm font-semibold text-destructive">{t.adultNeeded}</p>}
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-4">
         <Button type="button" variant="ghost" disabled={step === 0} onClick={() => go(step - 1)}>{t.back}</Button>

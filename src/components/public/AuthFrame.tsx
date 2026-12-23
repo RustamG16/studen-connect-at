@@ -28,14 +28,25 @@ export default function AuthFrame({ title, lead, libi, pose = "welcome", childre
   );
 }
 
-export function Field({ id, label, hint, ...input }: { id: string; label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+export function Field({ id, label, hint, error, ...input }: { id: string; label: string; hint?: string; /** Our own message; the forms are noValidate. */ error?: string } & InputHTMLAttributes<HTMLInputElement>) {
   return (
     <div>
       <label htmlFor={id} className="mb-1.5 block text-sm font-bold">{label}</label>
-      <Input id={id} name={id} className="h-12 rounded-xl" aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
+      <Input id={id} name={id} className={`h-12 rounded-xl ${error ? "border-destructive" : ""}`} aria-invalid={!!error} aria-describedby={[error && `${id}-error`, hint && `${id}-hint`].filter(Boolean).join(" ") || undefined} {...input} />
+      {error && <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-destructive">{error}</p>}
       {hint && <p id={`${id}-hint`} className="mt-1 text-sm text-ink-2">{hint}</p>}
     </div>
   );
+}
+
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const emailOk = (value: string) => EMAIL.test(value.trim());
+
+/** True when nothing failed; otherwise focuses the first field with a message. */
+export function firstError(errors: Record<string, string | undefined>): boolean {
+  const id = Object.keys(errors).find((key) => errors[key]);
+  if (id) document.getElementById(id)?.focus();
+  return !id;
 }
 
 export function SignedIn({ text, action, to }: { text: string; action: string; to: string }) {

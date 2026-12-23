@@ -24,7 +24,10 @@ export default function Group() {
   });
   const view = data?.view;
   const query = new URLSearchParams();
-  if (view?.totalBudget) query.set("budget", String(view.totalBudget));
+  /* A missing budget would make the total too low and hide every flat, so the price filter waits. */
+  const missing = !!view?.members.some((p) => p.budget == null);
+  const mineMissing = !!view?.members.some((p) => p.id === user?.id && p.budget == null);
+  if (view?.totalBudget && !missing) query.set("budget", String(view.totalBudget));
   if (view) query.set("rooms", String(view.size));
 
   return (
@@ -71,7 +74,12 @@ export default function Group() {
             <p className="type-page text-white">€{view.totalBudget}</p>
             <p className="text-white/80">{t.perMonth}</p>
             <p className="text-xs text-white/80">{t.totalHelp}</p>
-            {view.members.some((p) => p.budget == null) && <p className="text-xs text-white/80">{t.missing}</p>}
+            {missing && (
+              <p className="text-xs text-white/80">
+                {t.missing}{" "}
+                {mineMissing && <Link to="/dashboard/roommates/profile?step=4" className="inline-block py-1 font-bold text-white underline underline-offset-4">{t.addBudget}</Link>}
+              </p>
+            )}
             <div className="flex flex-col gap-2 pt-2">
               <Button variant="warm" asChild>
                 <Link to={`/flats?${query}`} onClick={() => void trackRoommateStep("flats")}>{t.flats}</Link>

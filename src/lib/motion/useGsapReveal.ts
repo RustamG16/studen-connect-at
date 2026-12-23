@@ -7,7 +7,7 @@ import { gsap, useGSAP, ScrollTrigger, MOTION_OK } from "./register";
  */
 export function useGsapReveal<T extends HTMLElement = HTMLDivElement>(
   deps: DependencyList = [],
-  { y = 28, stagger = 0.07, start = "top 88%", selector = "[data-reveal]" } = {},
+  { y = 18, stagger = 0.05, start = "top 100%", selector = "[data-reveal]" } = {},
 ) {
   const ref = useRef<T>(null);
   useGSAP(
@@ -20,7 +20,7 @@ export function useGsapReveal<T extends HTMLElement = HTMLDivElement>(
         ScrollTrigger.batch(targets, {
           start,
           once: true,
-          onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.6, stagger, ease: "power3.out", overwrite: true, clearProps: "transform" }),
+          onEnter: (batch) => gsap.to(batch, { opacity: 1, y: 0, duration: 0.4, stagger, ease: "power3.out", overwrite: true, clearProps: "transform" }),
         });
       });
     },

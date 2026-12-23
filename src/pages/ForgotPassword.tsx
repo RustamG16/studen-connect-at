@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import AuthFrame, { Field } from "@/components/public/AuthFrame";
+import AuthFrame, { Field, emailOk, firstError } from "@/components/public/AuthFrame";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { isDemo } from "@/data/store";
@@ -14,9 +14,13 @@ export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [error, setError] = useState<string>();
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    const bad = emailOk(email) ? undefined : a.errors.email;
+    setError(bad);
+    if (!firstError({ email: bad })) return;
     setBusy(true);
     try {
       setMessage((await resetPassword(email)) === "sent" ? t.sent : t.demo);
@@ -31,8 +35,8 @@ export default function ForgotPassword() {
       {isDemo ? (
         <p>{t.demo}</p>
       ) : (
-        <form onSubmit={submit} className="space-y-4">
-          <Field id="email" label={a.email} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+        <form onSubmit={submit} noValidate className="space-y-4">
+          <Field id="email" error={error} label={a.email} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Button type="submit" variant="warm" size="lg" className="w-full" disabled={busy}>{t.submit}</Button>
           <p role="status" className="text-sm font-semibold">{message}</p>
         </form>

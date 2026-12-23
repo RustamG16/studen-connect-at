@@ -75,7 +75,7 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
 
       <div>
         <p className="text-sm font-bold">{t.now}</p>
-        <p className="text-base">{next ? next.label : t.allDone}</p>
+        <p className="text-base">{!next ? t.allDone : done.length ? t.atStep(done.length + 1, tracker.steps.length) : t.notStarted}</p>
       </div>
 
       {!compact && (
@@ -101,6 +101,10 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
 
       {next && (
         <div className="flex flex-wrap items-center gap-2">
+          <div className="w-full">
+            <p className="text-sm font-bold">{t.next}</p>
+            <p className="text-base">{next.label}</p>
+          </div>
           {next.action && <StepButton action={next.action} variant="warm" />}
           <Button variant="outline" size="sm" onClick={() => toggle(next)}>
             <Check aria-hidden />

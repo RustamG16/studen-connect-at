@@ -5,7 +5,7 @@ import { Mascot, MascotClip } from "@/components/family/Mascot";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import { Button } from "@/components/ui/button";
-import { PRICE_STATUS, packages } from "@/data/services";
+import { packages } from "@/data/services";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
 import { useGsapReveal, useHeroEntrance, useMagneticButton, useFloat } from "@/lib/motion";
@@ -131,7 +131,6 @@ export default function Index() {
                   <span className="font-bold">{p.name}</span>
                   <span className="text-right">
                     <span className="block text-2xl font-extrabold">{p.price}</span>
-                    <span className="block text-xs text-ink-2">{PRICE_STATUS}</span>
                   </span>
                 </li>
               ))}

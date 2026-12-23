@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Mascot } from "@/components/family/Mascot";
+import CityArt from "@/components/art/CityArt";
 import AuthCta from "@/components/layout/AuthCta";
 import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
@@ -18,7 +18,7 @@ export default function HowItWorks() {
   return (
     <PageShell title={common.pageTitles.howItWorks}>
       <div ref={hero} className="page-shell">
-        <PageHeader title={t.title} lead={t.lead} libi={t.libi} aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block" />} />
+        <PageHeader title={t.title} lead={t.lead} libi={t.libi} aside={<CityArt className="hidden w-80 md:block" />} />
       </div>
       <div ref={reveal}>
         <div className="page-shell grid gap-5 pb-20 lg:grid-cols-3">

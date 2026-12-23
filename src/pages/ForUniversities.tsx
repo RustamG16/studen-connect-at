@@ -1,6 +1,6 @@
 import { Check } from "lucide-react";
 import MailtoButton from "@/components/cards/MailtoButton";
-import { Mascot } from "@/components/family/Mascot";
+import CityArt from "@/components/art/CityArt";
 import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
@@ -23,7 +23,7 @@ export default function ForUniversities() {
           lead={t.lead}
           libi={t.libi}
           actions={<MailtoButton variant="warm" size="lg" subject={t.subject} body={t.body}>{t.talk}</MailtoButton>}
-          aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block lg:w-52" />}
+          aside={<CityArt className="hidden w-80 md:block" />}
         />
       </div>
 
@@ -33,7 +33,7 @@ export default function ForUniversities() {
           <p className="mt-2 text-ink-2">{t.status}</p>
           <dl className="mt-8 grid gap-4 md:grid-cols-2">
             {t.get.map((g) => (
-              <div key={g.want} data-reveal className="rounded-3xl bg-background p-6">
+              <div key={g.want} data-reveal className="rounded-3xl bg-background p-6 md:last:odd:col-span-2">
                 <dt className="type-subtitle">{g.want}</dt>
                 <dd className="mt-2 text-ink-2">{g.gets}</dd>
               </div>
@@ -42,7 +42,7 @@ export default function ForUniversities() {
         </SectionShell>
 
         <SectionShell tone="accent" stacked>
-          <div className="grid gap-5 lg:grid-cols-2">
+          <div className="grid gap-5 lg:grid-cols-3">
             <article data-reveal className="surface-card rounded-3xl p-6">
               <h2 className="type-subtitle">{t.pilotTitle}</h2>
               <p className="mt-3">{t.pilotText}</p>
@@ -72,7 +72,7 @@ export default function ForUniversities() {
                 <p>{t.noCurrent}</p>
               </div>
             </article>
-            <article data-reveal className="surface-card rounded-3xl p-6">
+            <article data-reveal className="surface-card rounded-3xl p-6 lg:col-span-3">
               <h2 className="type-subtitle">{t.respectTitle}</h2>
               <p className="mt-3">{t.respectText}</p>
             </article>

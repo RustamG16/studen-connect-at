@@ -24,6 +24,11 @@ const all = async (...checks) => {
 };
 
 /* ---------- Pages table ---------- */
+/* On a phone the flat filters sit behind one "Filters" button. */
+const openFilters = async (p) => {
+  const button = p.getByRole("button", { name: /^filters/i }).filter({ visible: true }).first();
+  if (await L.has(button, 1500)) await button.click();
+};
 const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
 const STUDENT = ["/dashboard", "/dashboard/bonuses", "/dashboard/flats", "/dashboard/services", "/dashboard/checklist", "/dashboard/help", "/dashboard/settings", "/dashboard/roommates", "/dashboard/roommates/profile", "/dashboard/roommates/matches", "/dashboard/roommates/group"];
 const REALTOR = ["/realtor", "/realtor/flats/new", "/realtor/posts", "/realtor/posts/new"];
@@ -132,6 +137,7 @@ const rows = [
   }],
   ["Flats: search, chips, clear, sort", false, async (p) => {
     await go(p, "/flats");
+    await openFilters(p);
     const cards = main(p).locator('a[href*="/flats/"]');
     await cards.first().waitFor();
     const total = await cards.count();
@@ -461,6 +467,7 @@ const rows = [
   }],
   ["Flats: How we sort", false, async (p) => {
     await go(p, "/flats");
+    await openFilters(p);
     await click(p, /how we sort/i, main(p), ["button"]);
     await expectText(p, /sponsored flats/i);
     await click(p, /how we sort/i, main(p), ["button"]);

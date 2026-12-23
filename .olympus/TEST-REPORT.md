@@ -196,3 +196,41 @@ Test script changes (no check was weakened): profile helper now presses Next, no
 - Feed post chips shorten long flat titles with "..." on phone.
 - Sample flats have no photos (placeholder house icon), so the board and feed look plain.
 - Build warns about a chunk over 500 kB.
+
+## Fix round after blind review
+
+Model: claude-sonnet-5-6. Blind review score before this round: 78/100 (no caps applied). Not re-scored.
+
+After the changes: buttons.mjs 186 PASS / 0 FAIL / 0 console errors, journeys.mjs 32 PASS / 0 FAIL, sweep.mjs 0 failures, `npm run build` ok, `npm run lint` 0 errors (12 fast-refresh warnings). Changed screens were looked at at 1440x780 and 390x844. The last change to the room drawing (wider canvas) came before the final buttons run.
+
+QA scripts changed with the site: `buttons.mjs` opens the new phone "Filters" button first; `sweep.mjs` now allows a file input in two places (profile photo, flat photos) and fails on any input that takes more than images.
+
+| Review point | What changed, or why not |
+|---|---|
+| Flats without pictures | Six drawn room scenes in code, different per listing, marked "Illustration" (and "Example" for samples). No Higgsfield credits used, no invented photos |
+| Big empty placeholder on detail | 200 px on phone, 260 px on desktop when there is no photo |
+| "Link to a photo" | Upload of up to 6 pictures, shrunk in the browser; remove one; thumbnails on detail. Pictures only, no documents. With Supabase they are stored inside the listing row: fine for testing, move to storage before launch (not run against Supabase) |
+| Phone: first flat at y=818 | One "Filters" button with active count; first card at y=341 |
+| Phone: contact not sticky | Price, rooms, size, date under the title; fixed bar with price and "Contact realtor" |
+| Budget chip cut off | Chip rows wrap |
+| Chips teal vs navy | Bonus chips use the same teal |
+| "Say hello" without address | No longer the main button then ("Add to my group" is); labelled "(no address yet)"; link to add your own contact; profile says why. No in-app contact request (new feature, not this round) |
+| Group: missing budget gives 0 flats | Price filter is left off while a budget is missing, and said so; "Add your budget" link |
+| "R(" avatar | Fixed |
+| Bonus error off screen | Jumps to the first open question; every open one is marked |
+| Age error as toast over Next | Under the checkbox; contact error under its field |
+| German native message on sign-up | Own English messages on sign-up, log in, forgot password |
+| Heart leads to a generic sign-up | "Sign up to save this flat" (also group, bonus, service) |
+| Long bonus page | Card shows name, status, amount, next window; rest under "Details and conditions". Phone, with results: 9494 to about 5945 px |
+| Long services page | Comparisons and reasons fold open. Phone: 9774 to about 7863 px |
+| "Proposal" repeated | Once per section on Services, once less on Home. For realtors left as it is |
+| Legal help long | First point shown, rest folds open |
+| "Ask a partner lawyer" | Now asks "Is there a partner lawyer yet?" |
+| Bonus cards miss "Next step" | Tracker cards show Now (which step), Done so far, Next step |
+| For universities orphan card, empty union card | Fifth card spans the row; union card spans its own row |
+| Jagged mascot on flats and match | Still pictures there |
+| Nothing says Austria; same header everywhere | Drawn Klagenfurt, Graz, Vienna on Services, How it works, For universities |
+| Blank sections before fade-up | Reveal starts as soon as a block enters the screen, shorter |
+| Splash on every hard load | Kept: the shared family loader is in the plan and the owner's words |
+| Undo ignored while a card is flying | Not changed: it works once the card lands |
+| Company details, privacy notice, terms missing | Owner input needed; not invented |

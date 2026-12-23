@@ -1,7 +1,7 @@
 import LibiLine from "@/components/family/LibiLine";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
-import { Mascot } from "@/components/family/Mascot";
+import CityArt from "@/components/art/CityArt";
 import AuthCta from "@/components/layout/AuthCta";
 import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
@@ -11,7 +11,7 @@ import PriceCard from "@/components/cards/PriceCard";
 import { JumpNav } from "@/components/public/parts";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { PRICE_STATUS, SERVICES_STATUS, SERVICE_NOTES, packages, singleServices } from "@/data/services";
+import { SERVICES_STATUS, SERVICE_NOTES, packages, singleServices } from "@/data/services";
 import { store } from "@/data/store";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
@@ -60,7 +60,7 @@ export default function Services() {
               ]}
             />
           }
-          aside={<Mascot pose="explain" size={220} priority className="hidden w-44 md:block lg:w-52" />}
+          aside={<CityArt className="hidden w-80 md:block" />}
         />
       </div>
 
@@ -79,7 +79,7 @@ export default function Services() {
 
         <section id="packages" tabIndex={-1} aria-label={t.packagesTitle} className="page-shell pb-20">
           <h2 className="type-title">{t.packagesTitle}</h2>
-          <p className="mb-6 mt-2 text-ink-2">{t.mailHint}</p>
+          <p className="mb-6 mt-2 text-ink-2">{t.allProposals} {t.mailHint}</p>
           <div className="grid gap-5 lg:grid-cols-3">
             {packages.map((p) => (
               <PriceCard
@@ -89,13 +89,18 @@ export default function Services() {
                 tone={tones[p.id]}
                 description={p.line}
                 features={p.includes}
-                note={PRICE_STATUS}
+                note=""
                 footnote={
                   <div className="space-y-2">
                     {p.not && <p><strong>{t.not}</strong> {p.not}</p>}
                     <p><strong>{t.who}</strong> {p.who}</p>
-                    <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
-                    <p><strong>{t.why}</strong> {p.why}</p>
+                    <details>
+                      <summary className="min-h-11 cursor-pointer py-3 font-bold text-primary-text">{t.compare}</summary>
+                      <div className="space-y-2">
+                        <p><strong>{t.marketFound}</strong> {p.marketFound}</p>
+                        <p><strong>{t.why}</strong> {p.why}</p>
+                      </div>
+                    </details>
                   </div>
                 }
                 action={
@@ -115,6 +120,7 @@ export default function Services() {
         <SectionShell id="single" tabIndex={-1} tone="surface" stacked>
           <h2 className="type-title">{t.singleTitle}</h2>
           <p className="type-lead mt-2 text-ink-2">{t.singleLead}</p>
+          <p className="mt-2 text-sm font-semibold">{t.allProposals}</p>
           <table className="mt-8 block w-full text-left text-sm lg:table">
             <thead className="sr-only lg:not-sr-only lg:table-header-group">
               <tr className="border-b-2 border-ink/15">
@@ -130,18 +136,20 @@ export default function Services() {
                     <span className="block text-base font-extrabold">{s.name}</span>
                     <span className="block text-ink-2">{s.what}</span>
                   </th>
-                  <td className="mt-3 block lg:mt-0 lg:table-cell lg:w-[24%] lg:py-4 lg:pr-4">
-                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.who}</span>
+                  <td className="hidden lg:table-cell lg:w-[24%] lg:py-4 lg:pr-4">
                     {s.who}
                   </td>
                   <td className="mt-3 block lg:mt-0 lg:table-cell lg:w-[22%] lg:py-4 lg:pr-4">
-                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.price}</span>
-                    <span className="block text-base font-extrabold">{s.price}</span>
-                    {s.status && <span className="block text-xs text-ink-2">{s.status}</span>}
+                                        <span className="block text-base font-extrabold">{s.price}</span>
                   </td>
-                  <td className="mt-3 block lg:mt-0 lg:table-cell lg:py-4">
-                    <span className="block text-xs font-bold text-ink-2 lg:hidden">{t.columns.market}</span>
-                    {s.marketFound}
+                  <td className="block lg:table-cell lg:py-4">
+                    <details>
+                      <summary className="min-h-11 cursor-pointer py-3 font-bold text-primary-text">
+                        <span className="lg:hidden">{t.columns.who} and </span>{t.columns.market}<span className="sr-only">: {s.name}</span>
+                      </summary>
+                      <p className="mb-2 lg:hidden">{s.who}</p>
+                      <p>{s.marketFound}</p>
+                    </details>
                   </td>
                 </tr>
               ))}

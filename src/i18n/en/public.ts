@@ -62,6 +62,8 @@ export const publicText = {
   services: {
     title: "Services and prices",
     libi: "I read the price lists, so you can keep your evening.",
+    allProposals: "Every price here is a proposal.",
+    compare: "What others charge, and why this price",
     mailHint: "The \"Ask\" buttons open your email app with a ready text. Nothing is sent until you send it yourself.",
     jumpLabel: "On this page",
     packagesNav: "Packages",
@@ -163,6 +165,8 @@ export const publicText = {
       },
     },
     show: "Show my results",
+    answerThis: "Please answer this one.",
+    details: "Details and conditions",
     change: "Change answers",
     missing: (n: number) => (n === 1 ? "Please answer 1 more question first." : `Please answer ${n} more questions first.`),
     resultsTitle: "Your results",
@@ -275,7 +279,8 @@ export const publicText = {
     universityText: "Nothing is agreed yet. We would like to work with a university, so students can get free information there. Until then, please use the free contacts above. We will not give your data to a university unless you agree to it separately.",
     lawyerTitle: "Partner lawyer",
     lawyerText: "When someone must act for you, for example before a court or an authority.",
-    lawyerButton: "Ask a partner lawyer",
+    lawyerButton: "Is there a partner lawyer yet?",
+    more: (n: number) => (n === 1 ? "1 more point" : `${n} more points`),
     lawyerAnswer: "We have no partner lawyer yet. Please start with the student union. Later, the contract would be between you and the lawyer, and the lawyer would bill you.",
   },
   how: {
@@ -596,6 +601,18 @@ export const publicText = {
     nameHint: "We use it to greet you. A nickname is fine.",
     signedIn: "You are signed in.",
     goOn: "Continue",
+    why: {
+      "save-flat": "Sign up to save this flat. It is saved right after.",
+      "group-flat": "Sign up to look at this flat with a group. It is added right after.",
+      "add-bonus": "Sign up to keep this programme on your dashboard. It is added right after.",
+      "add-service": "Sign up to keep this service on your dashboard. It is added right after.",
+    },
+    errors: {
+      name: "Enter your first name or a nickname.",
+      email: "Enter an email address, for example name@example.com.",
+      password: "Use at least 6 characters.",
+      passwordEmpty: "Enter your password.",
+    },
     login: {
       title: "Welcome back",
       lead: "Log in to see your next step.",

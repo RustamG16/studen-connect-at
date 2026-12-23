@@ -76,6 +76,8 @@ export const common = {
     unsave: "Remove from saved flats",
     photoOf: "Photo of",
     noPhoto: "No photo yet",
+    illustration: "Illustration",
+    illustrationAlt: "Illustration of a room. This listing has no photo yet.",
   },
   status: {
     open: "Open to you",
@@ -90,6 +92,8 @@ export const common = {
   },
   tracker: {
     now: "Now",
+    notStarted: "Not started yet.",
+    atStep: (n: number, all: number) => `On step ${n} of ${all}.`,
     done: "Done so far",
     nothingDone: "Nothing ticked yet.",
     allDone: "All steps are ticked. There is nothing more to do here.",

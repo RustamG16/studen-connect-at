@@ -27,7 +27,7 @@ export default function PriceCard({ name, price, features, tone = "plain", descr
       <div className={cn("p-6 text-ink", tones[tone])}>
         <h3 className="type-subtitle">{name}</h3>
         <p className="mt-2 text-4xl font-extrabold tracking-tight">{price}</p>
-        <p className="mt-1 text-sm font-semibold">{note}</p>
+        {note && <p className="mt-1 text-sm font-semibold">{note}</p>}
       </div>
       <div className="flex flex-1 flex-col gap-4 p-6">
         {description && <p className="text-ink-2">{description}</p>}

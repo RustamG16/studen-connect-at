@@ -14,7 +14,7 @@ export function useAuthIntent() {
   return async (intent: Intent | undefined, returnTo = pathname + search): Promise<"done" | "redirected"> => {
     if (!isAuthenticated) {
       savePending(intent, returnTo);
-      navigate("/signup", { state: { from: returnTo } });
+      navigate("/signup", { state: { from: returnTo, why: intent?.type } });
       return "redirected";
     }
     if (intent) await runIntent(store, intent);

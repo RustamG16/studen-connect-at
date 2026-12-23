@@ -5,7 +5,8 @@ import { cn } from "@/lib/utils";
 import ExampleBadge from "./ExampleBadge";
 
 const tints = ["bg-primary/35", "bg-warm/45", "bg-depth/25"];
-const initials = (name: string) => name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
+/* "(You)" after a name is not part of it. */
+const initials = (name: string) => name.replace(/\([^)]*\)/g, "").trim().split(/\s+/).slice(0, 2).map((w) => w[0]?.toUpperCase()).join("");
 
 /** Photo, or initials on a tint: a profile works without a picture. */
 export function ProfilePhoto({ profile, className }: { profile: RoommateProfile; className?: string }) {
