@@ -1,4 +1,4 @@
-// Student, realtor and flats-filter, next-step and contact-choice journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the journeys run side by side.
+// Student, realtor, wording-check, flats-filter, next-step and contact-choice journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the journeys run side by side.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import * as L from "./lib.mjs";
@@ -144,6 +144,35 @@ async function ownCovers(p) {
     seen.set(src, id);
   }
 }
+/*
+ * Wording check on the two publish forms: everything else is filled in validly, only the free text decides.
+ * Rejected means the form stays and a reason on screen quotes the phrase.
+ */
+const BAD_TEXTS = [["Nice room. No Muslims please.", "No Muslims"], ["No Turks.", "No Turks"]];
+const GOOD_TEXT = "Bright room, no smokers, Turkish bakery next door";
+async function submitText(p, kind, text) {
+  const flat = kind === "flat";
+  await go(p, `/realtor/${kind}s/new`);
+  await p.locator("main form input").first().waitFor();
+  await L.fillForm(p, [[/title|headline/i, `QA wording ${kind}`]]);
+  if (flat) await L.peek(p, main(p).locator("#flat-energyClass")).then((there) => there && main(p).locator("#flat-energyClass").selectOption("B"));
+  await main(p).locator("form textarea").fill(text);
+  await click(p, /^publish/i, main(p), ["button"]);
+  await p.waitForTimeout(800);
+}
+async function rejected(p, kind, [text, phrase]) {
+  await submitText(p, kind, text);
+  if (L.pathOf(p) !== `/realtor/${kind}s/new`) throw new Error(`"${text}" was published`);
+  const reason = main(p).locator(kind === "flat" ? "#flat-description-issues [role=alert]" : "form [role=alert]").filter({ hasText: `We found: "${phrase}".` });
+  if (!(await has(reason))) throw new Error(`no reason quoting "${phrase}"`);
+  const onScreen = await reason.evaluate((e) => { const r = e.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  if (!onScreen) throw new Error("reason is outside the screen after Publish");
+}
+async function accepted(p, kind) {
+  await submitText(p, kind, GOOD_TEXT);
+  await p.waitForURL((u) => !u.pathname.endsWith("/new"), { timeout: 6000 }).catch(() => {});
+  if (L.pathOf(p) === `/realtor/${kind}s/new`) throw new Error("neutral text was not published");
+}
 for (const viewport of [L.DESKTOP, L.PHONE]) {
   const w = viewport.width;
   journey(`student-${w}`, viewport, [
@@ -241,6 +270,14 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
       await expectPath(p, /^\/flats\/[^/?]+/);
       await expectText(p, d.flat);
     }],
+  ]);
+  journey(`wording-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["switch to realtor", async (p) => { await go(p, "/how-it-works"); await L.switchRole(p, "realtor"); }],
+    ...["flat", "post"].flatMap((kind) => [
+      ...BAD_TEXTS.map((bad) => [`${kind} form rejects ${bad[1]}`, (p) => rejected(p, kind, bad)]),
+      [`${kind} form accepts a neutral text`, (p) => accepted(p, kind)],
+    ]),
   ]);
   /* Every step loads the page anew and does not scroll before the change: a card that was once scrolled into view
      stays visible, which would hide the bug. */

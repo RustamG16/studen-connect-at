@@ -67,4 +67,6 @@ run("must pass", PASS, (i) => i.length === 0);
 
 const quoted = checkListingText("Nice room. No  Muslims please.")[0]?.match;
 if (quoted !== "No  Muslims") { failed++; console.log(`FAIL quote: ${JSON.stringify(quoted)}`); }
+const total = BLOCK.length + GENDER.length + PASS.length + 1;
+console.log(`RESULT pass=${total - failed} fail=${failed}`);
 process.exit(failed ? 1 : 0);

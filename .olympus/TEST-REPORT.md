@@ -425,3 +425,36 @@ FAQ and /roommates said both people must have shared a contact to write. In the 
 
 Supabase mode; a real email app behind "Say hello"; a real screen reader; "Add to my dashboard" for the Carinthia entry;
 `src/components/cards/TrackerCard.tsx` is now unused and was left in place.
+
+## Round 2d: wording check and test runner (23 Dec 2026)
+
+`node qa-family/all.mjs`, run once after `npm run build` and `npm run lint` (both clean; lint 0 errors, 12 warnings).
+No hang. 4.3 GB memory free at the start.
+
+| Script | Passed | Failed | Seconds |
+|---|---|---|---|
+| wording.test | 153 | 0 | 1 |
+| a11y | 34 | 0 | 50 |
+| journeys | 102 | 0 | 184 |
+| sweep | 152 | 0 | 383 |
+| buttons | 186 | 0 | 420 |
+| Total (sweep, journeys, buttons run side by side) | 627 | 0 | **470, goal of 300 not met** |
+
+The run before this one (test runner, commit `cdf8f03`) took 425 s. One run each, so the difference says little.
+
+**Earlier hang** (diagnosis of the test runner work, not reproduced again here): Playwright's own headless browser was not
+installed, so full Google Chrome was used, up to seven at once with little free memory; some browser calls had no time limit,
+so a stalled browser left the script waiting for ever. The exact stuck call was not pinned down.
+
+**New journey `wording-1440` / `wording-390`** (16 checks): the flat form and the post form reject "Nice room. No Muslims please."
+and "No Turks.", show a reason on screen that quotes the phrase, and publish "Bright room, no smokers, Turkish bakery next door".
+Shown to fail at 1440 by temporary edits, then reverted: with the discrimination screen off all four "rejects" checks failed;
+with the neutral text blocked both "accepts" checks failed.
+
+**Not verified**
+
+- The wording check is a word list. Seen passing in a probe: "We don't take Muslims", "Muslims: no."
+- The new journey types the phrases into the description and post body only, not the other fields.
+- The "reason is on screen" and "quotes the phrase" assertions were not each broken on their own.
+- The 600 s / 900 s stops, the stall retry and per-check limits were not triggered in this run.
+- Supabase mode, a real screen reader, a second full run.

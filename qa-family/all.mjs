@@ -1,4 +1,4 @@
-// Runs all four scripts and prints a result table. node qa-family/all.mjs [baseURL] [--route=] [--size=]
+// Runs the wording test and the four browser scripts and prints a result table. node qa-family/all.mjs [baseURL] [--route=] [--size=]
 import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, createWriteStream } from "node:fs";
 import path from "node:path";
@@ -70,6 +70,7 @@ async function run(name) {
 /* a11y measures motion and focus, so it runs alone; the other three run side by side. QA_SCRIPTS replaces the list. */
 if (process.env.QA_SCRIPTS) await Promise.all(process.env.QA_SCRIPTS.split(",").map(run));
 else {
+  await run("wording.test"); // no browser, under a second
   await run("a11y");
   await Promise.all(["buttons", "sweep", "journeys"].map(run));
 }
