@@ -234,3 +234,21 @@ QA scripts changed with the site: `buttons.mjs` opens the new phone "Filters" bu
 | Splash on every hard load | Kept: the shared family loader is in the plan and the owner's words |
 | Undo ignored while a card is flying | Not changed: it works once the card lands |
 | Company details, privacy notice, terms missing | Owner input needed; not invented |
+
+## Finish round
+
+Model: claude-sonnet-5-6. After the changes: buttons.mjs 186 PASS / 0 FAIL / 0 console errors, journeys.mjs 32 PASS / 0 FAIL, sweep.mjs 0 failures, a11y.mjs 34 PASS / 0 FAIL, `npm run build` ok, `npm run lint` 0 errors (12 fast-refresh warnings). Changed screens were looked at in screenshots at 1440x780 and 390x844, flats and match dialog also at 1265x600.
+
+| Item | What changed | How checked |
+|---|---|---|
+| Ticked steps | No sample data ticks anything. The roommate tracker was ticked by the app (profile, first swipe, add to group, open group flats, and also "Say hello" on opening an email). Opening an email no longer ticks. The other four stay, each now says why; the dashboard card counts them. "A few students" became "a student". Home and How it works text match | Dashboard screenshots after profile, swipes and group |
+| /roommates signed in | No "You need an account"; "Create my profile" or "Go to the deck" | Screenshots |
+| For universities | 64 px under the hero | Screenshots |
+| Match dialog | Two columns from tablet width, title at display size; no contact: a note, no email button. No note flashes before the match is loaded | Overflow 0 px at all three sizes, with and without contact; mailto links read |
+| Flat form | Own inline errors, focus on the first bad field, wording error at its field, energy rule in one line (rule unchanged) | Empty, wording and energy submits: focus ids read, screenshots |
+| Toasts on phone | Top of the screen, clear of listing buttons and tab bar | Screenshot after publishing |
+| Flats | "District or city"; one filter row from tablet width (drop-downs), chips stay on phone; four compact cards per row | First row ends at 611 of 780 and 596 of 600 |
+| Proposal note | For realtors: once in the price section. Services already said it once per section | Screenshots |
+| c.txt | Deleted | git status |
+
+QA scripts changed with the site: `buttons.mjs` picks the city from the drop-down on desktop and accepts a "no contact" note (never an email without a recipient); `a11y.mjs` uses the drop-down for the Flip check and now expects the still picture on the match screen (the clip was removed in the previous fix round, after that script's last run).

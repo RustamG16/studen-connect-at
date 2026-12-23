@@ -25,9 +25,11 @@ interface FlatCardProps {
   /** Without it the heart saves through the store (signed out: sign-up first, the flat is kept). */
   onToggleSave?: (flat: Flat) => void;
   className?: string;
+  /** Shorter from tablet width up, so a whole row fits a low screen. */
+  compact?: boolean;
 }
 
-export default function FlatCard({ flat, saved = false, onToggleSave, className }: FlatCardProps) {
+export default function FlatCard({ flat, saved = false, onToggleSave, className, compact }: FlatCardProps) {
   const run = useAuthIntent();
   const heart = async () => {
     if (onToggleSave) return onToggleSave(flat);
@@ -42,7 +44,7 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className 
   return (
     <article data-flip-id={flat.id} data-reveal className={cn("group surface-card relative overflow-hidden transition-shadow hover:shadow-card-hover", className)}>
       <Link to={`/flats/${flat.id}`} className="block rounded-2xl">
-        <div className="relative aspect-[4/3] overflow-hidden">
+        <div className={cn("relative aspect-[4/3] overflow-hidden", compact && "md:aspect-[16/9] md:[@media(max-height:700px)]:aspect-[2/1]")}>
           <FlatPhoto flat={flat} className="transition-transform duration-500 motion-safe:group-hover:scale-[1.03]" />
           <div className="absolute left-3 top-3 flex max-w-[calc(100%-4.5rem)] flex-wrap gap-1.5">
             {isBoosted(flat) && <span className="rounded-full bg-ink px-2.5 py-0.5 text-xs font-bold text-white">{common.labels.sponsored}</span>}
@@ -54,8 +56,8 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className 
             €{monthlyTotal(flat)} <span className="font-medium">{common.labels.perMonth}</span>
           </p>
         </div>
-        <div className="space-y-1 p-4">
-          <h3 className="line-clamp-2 text-base leading-snug">{flat.title}</h3>
+        <div className={cn("space-y-1 p-4", compact && "md:p-3")}>
+          <h3 className={cn("line-clamp-2 text-base leading-snug", compact && "md:[@media(max-height:700px)]:line-clamp-1")}>{flat.title}</h3>
           <p className="text-sm text-ink-2">{flat.district ? `${flat.district}, ${flat.city}` : flat.city}</p>
           <ul className="flex flex-wrap gap-1.5 pt-1 text-xs font-semibold text-ink-2">
             <li className="rounded-full bg-muted px-2.5 py-1">{flat.rooms} {flat.rooms === 1 ? common.labels.room : common.labels.rooms}</li>

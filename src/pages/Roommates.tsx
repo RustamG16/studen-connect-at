@@ -5,6 +5,8 @@ import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/contexts/AuthContext";
+import { useStoreQuery } from "@/data/store/hooks";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
@@ -12,6 +14,7 @@ import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
 
 const t = publicText.roommates;
 const PROFILE = "/dashboard/roommates/profile";
+const DECK = "/dashboard/roommates";
 
 export default function Roommates() {
   const hero = useHeroEntrance();
@@ -19,8 +22,12 @@ export default function Roommates() {
   const authIntent = useAuthIntent();
   const navigate = useNavigate();
 
-  const create = async () => {
-    if ((await authIntent(undefined, PROFILE)) === "done") navigate(PROFILE);
+  const { isAuthenticated } = useAuth();
+  const { data: profile } = useStoreQuery((s) => s.profiles.mine(), [isAuthenticated]);
+  const to = isAuthenticated && profile ? DECK : PROFILE;
+
+  const open = async () => {
+    if ((await authIntent(undefined, to)) === "done") navigate(to);
   };
 
   return (
@@ -32,8 +39,8 @@ export default function Roommates() {
           libi={t.libi}
           actions={
             <div>
-              <Button variant="warm" size="lg" onClick={create}>{t.create}</Button>
-              <p className="mt-3 text-sm text-ink-2">{t.createHint}</p>
+              <Button variant="warm" size="lg" onClick={open}>{to === DECK ? t.deck : t.create}</Button>
+              {!isAuthenticated && <p className="mt-3 text-sm text-ink-2">{t.createHint}</p>}
             </div>
           }
           aside={<Mascot pose="celebrate" size={240} priority className="hidden w-48 md:block" />}

@@ -92,7 +92,7 @@ export interface DataStore {
     list(): Promise<Tracker[]>;
     /** Adding the same kind and refId again returns the existing tracker. */
     add(tracker: NewTracker): Promise<Tracker>;
-    tick(trackerId: string, stepId: string): Promise<Tracker>;
+    tick(trackerId: string, stepId: string, byApp?: boolean): Promise<Tracker>;
     untick(trackerId: string, stepId: string): Promise<Tracker>;
     remove(trackerId: string): Promise<void>;
   };

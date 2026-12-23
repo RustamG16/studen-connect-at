@@ -1,10 +1,14 @@
 import { Toaster as Sonner, toast } from "sonner";
+import { useIsMobile } from "@/hooks/use-mobile";
 
 type ToasterProps = React.ComponentProps<typeof Sonner>;
 
 const Toaster = ({ ...props }: ToasterProps) => {
+  /* On a phone the lower half holds the tab bar and the listing buttons, so messages come from the top. */
+  const phone = useIsMobile();
   return (
     <Sonner
+      position={phone ? "top-center" : "bottom-right"}
       theme="light"
       className="toaster group"
       toastOptions={{

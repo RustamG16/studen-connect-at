@@ -59,37 +59,46 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
 
   return (
     <div ref={ref} className="space-y-4 text-center">
-      <DialogTitle className="type-title">{t.title}</DialogTitle>
-      <DialogDescription className="text-base text-ink-2">{t.text(other.name)}</DialogDescription>
-      <div className="relative flex items-center justify-center">
-        <div data-photo="left" className="h-28 w-28 -rotate-6 overflow-hidden rounded-3xl border-4 border-white text-4xl shadow-card-hover"><ProfilePhoto profile={me} /></div>
-        <div data-photo="right" className="-ml-4 h-28 w-28 rotate-6 overflow-hidden rounded-3xl border-4 border-white text-4xl shadow-card-hover"><ProfilePhoto profile={other} /></div>
-        {dots.map((i) => (
-          <span key={i} data-dot aria-hidden className={`pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 rounded-full opacity-0 ${colours[i % 3]}`} />
-        ))}
-      </div>
-      {other.isExample && <ExampleBadge kind="profile" />}
-      <Mascot pose="celebrate" size={160} priority className="mx-auto w-28 [@media(max-height:700px)]:hidden" />
-      <LibiLine face={false} className="[@media(max-height:700px)]:hidden">{t.libi}</LibiLine>
-      <ol data-after className="flex justify-center gap-2 text-xs font-bold">
-        {t.steps.map((s, i) => (
-          <li key={s} className={`flex-1 border-t-4 pt-1.5 ${i === 0 ? "border-primary" : "border-muted text-ink-2"}`}>{s}</li>
-        ))}
-      </ol>
-      <div data-after className="flex flex-col gap-2">
-        {matched.contact ? (
-          <>
-            <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
-            <Button onClick={() => void add()}>{t.add}</Button>
-          </>
-        ) : (
-          /* No address to write to: the group is the way forward, the draft comes second. */
-          <>
-            <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
-            <SayHello other={matched} onOpen={() => void trackRoommateStep("match")} />
-          </>
-        )}
-        <Button variant="outline" onClick={onClose}>{t.keep}</Button>
+      <DialogTitle className="text-4xl font-extrabold leading-none md:text-6xl">{t.title}</DialogTitle>
+      <div className="grid items-center gap-4 md:grid-cols-2 md:gap-8">
+        <div className="space-y-4">
+          <div className="relative flex items-center justify-center">
+            <div data-photo="left" className="h-28 w-28 -rotate-6 overflow-hidden rounded-3xl border-4 border-white text-4xl shadow-card-hover"><ProfilePhoto profile={me} /></div>
+            <div data-photo="right" className="-ml-4 h-28 w-28 rotate-6 overflow-hidden rounded-3xl border-4 border-white text-4xl shadow-card-hover"><ProfilePhoto profile={other} /></div>
+            {dots.map((i) => (
+              <span key={i} data-dot aria-hidden className={`pointer-events-none absolute left-1/2 top-1/2 h-2.5 w-2.5 rounded-full opacity-0 ${colours[i % 3]}`} />
+            ))}
+          </div>
+          {other.isExample && <ExampleBadge kind="profile" />}
+          <Mascot pose="celebrate" size={160} priority className="mx-auto w-28 max-md:[@media(max-height:700px)]:hidden" />
+          <LibiLine face={false} className="max-md:hidden [@media(max-height:700px)]:hidden">{t.libi}</LibiLine>
+        </div>
+        <div className="space-y-4">
+          <DialogDescription className="text-base text-ink-2">{t.text(other.name)}</DialogDescription>
+          <ol data-after className="flex justify-center gap-2 text-xs font-bold">
+            {t.steps.map((s, i) => (
+              <li key={s} className={`flex-1 border-t-4 pt-1.5 ${i === 0 ? "border-primary" : "border-muted text-ink-2"}`}>{s}</li>
+            ))}
+          </ol>
+          <div data-after className="flex flex-col gap-2">
+            {/* With an address, writing comes first; without one, the group is the way forward. */}
+            {/* Until the match is loaded we do not know whether there is an address, so we say nothing about it. */}
+            {!matches ? (
+              <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
+            ) : matched.contact ? (
+              <>
+                <SayHello other={matched} />
+                <Button onClick={() => void add()}>{t.add}</Button>
+              </>
+            ) : (
+              <>
+                <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
+                <SayHello other={matched} />
+              </>
+            )}
+            <Button variant="outline" onClick={onClose}>{t.keep}</Button>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -98,7 +107,7 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
 export default function MatchScreen({ me, other, onClose }: { me: RoommateProfile; other: RoommateProfile | null; onClose: () => void }) {
   return (
     <Dialog open={!!other} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[95svh] max-w-md overflow-y-auto overflow-x-hidden rounded-3xl" data-lenis-prevent
+      <DialogContent className="max-h-[95svh] max-w-md md:max-w-3xl overflow-y-auto overflow-x-hidden rounded-3xl" data-lenis-prevent
         /* Opened by a swipe, so there is no trigger to go back to: focus the deck's Like button. */
         onCloseAutoFocus={(e) => {
           const like = document.querySelector<HTMLElement>("[data-deck-like]");

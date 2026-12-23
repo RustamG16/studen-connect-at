@@ -106,6 +106,13 @@ export const common = {
     removeText: "Your ticked steps for this item are deleted. An application you already made is not affected.",
     confirmedBy: "Confirmed by Care4Students",
     progress: "steps done",
+    someByApp: (n: number) => `${n === 1 ? "1 step was" : `${n} steps were`} ticked for you because you did ${n === 1 ? "it" : "them"} here. See All steps.`,
+    byApp: {
+      profile: "Ticked by the site: you created your profile here.",
+      swipe: "Ticked by the site: you liked or passed a student here.",
+      group: "Ticked by the site: you added a match to your group here.",
+      flats: "Ticked by the site: you opened the flats for your group.",
+    },
   },
   report: {
     trigger: "Report",
@@ -203,7 +210,7 @@ export const common = {
     roommateSearch: {
       title: "Roommate search",
       profile: { label: "Create your profile", action: "Edit my profile" },
-      swipe: { label: "Like or pass a few students", action: "Start swiping" },
+      swipe: { label: "Like or pass a student", action: "Start swiping" },
       match: { label: "Say hello to a match", action: "See my matches" },
       group: { label: "Form a group", action: "Open my group" },
       flats: { label: "Look at flats for your group", action: "Open my group" },

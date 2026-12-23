@@ -145,10 +145,10 @@ async function userRows<T>(table: "trackers" | "service_requests"): Promise<T[]>
   const rows = check(await db().from(table).select("id,data").eq("user_id", await uid()).order("created_at")) as { id: string; data: object }[];
   return rows.map((r) => ({ ...r.data, id: r.id }) as T);
 }
-async function updateTracker(id: string, stepId: string, doneAt: string | null): Promise<Tracker> {
+async function updateTracker(id: string, stepId: string, doneAt: string | null, byApp = false): Promise<Tracker> {
   const tracker = (await userRows<Tracker>("trackers")).find((t) => t.id === id);
   if (!tracker) throw new Error("tracker-not-found");
-  tracker.steps = tracker.steps.map((s) => (s.id === stepId ? { ...s, doneAt } : s));
+  tracker.steps = tracker.steps.map((s) => (s.id === stepId ? { ...s, doneAt, tickedByApp: byApp } : s));
   check(await db().from("trackers").update({ data: tracker }).eq("id", id));
   return tracker;
 }
@@ -391,7 +391,7 @@ export const supabaseStore: DataStore = {
       check(await db().from("trackers").insert({ id: tracker.id, user_id, data: tracker }));
       return tracker;
     },
-    tick: (id, stepId) => updateTracker(id, stepId, new Date().toISOString()),
+    tick: (id, stepId, byApp) => updateTracker(id, stepId, new Date().toISOString(), byApp),
     untick: (id, stepId) => updateTracker(id, stepId, null),
     async remove(id) {
       check(await db().from("trackers").delete().eq("id", id).eq("user_id", await uid()));

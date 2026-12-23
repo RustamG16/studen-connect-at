@@ -81,6 +81,7 @@ export default function ForRealtors() {
         <SectionShell tone="accent" stacked>
           <h2 className="type-title">{t.priceTitle}</h2>
           <p className="mt-2 max-w-3xl text-ink-2">{t.lawyer} {t.vat}</p>
+          <p className="mt-2 text-sm font-semibold">{t.allProposals}</p>
           <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {realtorTiers.map((tier) => (
               <PriceCard
@@ -88,6 +89,7 @@ export default function ForRealtors() {
                 name={tier.name}
                 price={tier.price}
                 tone={tones[tier.id]}
+                note=""
                 features={[...t.tiers[tier.id]]}
                 footnote={<p><strong>{t.marketFound}</strong> {referenceLine(tier.reference)}</p>}
                 action={
@@ -106,13 +108,11 @@ export default function ForRealtors() {
             <article data-reveal className="surface-card space-y-2 rounded-3xl p-6">
               <h3 className="type-subtitle">{t.boostTitle(boost.price, boost.days)}</h3>
               <p>{t.boostText}</p>
-              <p className="text-sm font-semibold">{common.labels.proposal}</p>
               <p className="text-sm text-ink-2"><strong>{t.marketFound}</strong> {referenceLine(boost.reference)}</p>
             </article>
             <article data-reveal className="surface-card space-y-2 rounded-3xl p-6">
               <h3 className="type-subtitle">{t.referralTitle}</h3>
               <p>{t.referralText}</p>
-              <p className="text-sm font-semibold">{common.labels.proposal}</p>
             </article>
           </div>
           <article data-reveal className="surface-card mt-5 rounded-3xl p-6">

@@ -86,11 +86,11 @@ function saveGroup(group: Group) {
   return viewOf(group);
 }
 
-function updateTracker(id: string, stepId: string, doneAt: string | null): Tracker {
+function updateTracker(id: string, stepId: string, doneAt: string | null, byApp = false): Tracker {
   const all = trackers();
   const tracker = all.find((t) => t.id === id);
   if (!tracker) throw new Error("tracker-not-found");
-  tracker.steps = tracker.steps.map((s) => (s.id === stepId ? { ...s, doneAt } : s));
+  tracker.steps = tracker.steps.map((s) => (s.id === stepId ? { ...s, doneAt, tickedByApp: byApp } : s));
   write(mine("trackers"), all);
   return tracker;
 }
@@ -302,8 +302,8 @@ export const localStore: DataStore = {
       write(mine("trackers"), [...trackers(), tracker]);
       return tracker;
     },
-    async tick(id, stepId) {
-      return updateTracker(id, stepId, new Date().toISOString());
+    async tick(id, stepId, byApp) {
+      return updateTracker(id, stepId, new Date().toISOString(), byApp);
     },
     async untick(id, stepId) {
       return updateTracker(id, stepId, null);

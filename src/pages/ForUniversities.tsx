@@ -17,7 +17,7 @@ export default function ForUniversities() {
 
   return (
     <PageShell title={common.pageTitles.forUniversities}>
-      <div ref={hero} className="page-shell">
+      <div ref={hero} className="page-shell pb-16">
         <PageHeader
           title={t.title}
           lead={t.lead}

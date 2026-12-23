@@ -23,10 +23,10 @@ export const publicText = {
       bonuses: { title: "Bonuses", text: "Answer a few questions. See what may be open to you, and what usually is not.", action: "Check bonuses" },
     },
     nextTitle: "You always see your next step",
-    nextText: "Your dashboard shows three things for each task. You tick the steps yourself, because only you know what you have done.",
+    nextText: "Your dashboard shows three things for each task. You tick the steps yourself; steps you do here are ticked for you.",
     next: [
       { title: "Now", text: "Where you are today." },
-      { title: "Done so far", text: "The steps you ticked, with dates." },
+      { title: "Done so far", text: "The ticked steps, with dates." },
       { title: "Next step", text: "One thing to do, with a button that takes you there." },
     ],
     noUpload: "You never upload documents here. We tell you what you need and where to get it.",
@@ -313,7 +313,7 @@ export const publicText = {
       { title: "How coaching will work", text: "Coaching is personal time with us. We explain and plan with you. You file everything yourself. It cannot be bought yet, and all prices are proposals.", action: "See services", to: "/services" },
     ],
     trackTitle: "Follow your next step",
-    trackText: "Add a bonus, a flat search or a roommate search to your dashboard. Each one shows what is done and what comes next. You tick each step when it is done. We do not ask for your documents: the checklist tells you what you need and where to get it.",
+    trackText: "Add a bonus, a flat search or a roommate search to your dashboard. Each one shows what is done and what comes next. You tick the steps yourself; steps you do here are ticked for you. We do not ask for your documents: the checklist tells you what you need and where to get it.",
     dashboard: "Open my dashboard",
   },
   faq: {
@@ -508,6 +508,7 @@ export const publicText = {
     ],
     priceTitle: "What it will cost",
     lawyer: "Before we charge for listings or boosts, a lawyer or the trade authority must confirm that we may offer them this way. Until then we charge nothing. Students do not pay for your listing.",
+    allProposals: "Every price here is a proposal.",
     vat: "We have not decided yet how VAT is shown in our prices.",
     marketFound: "What others charge:",
     tiers: {
@@ -572,6 +573,7 @@ export const publicText = {
     lead: "Meet other students, form a group and look for a bigger flat together.",
     libi: "Tell people if you sing in the shower. It is only fair.",
     create: "Create my profile",
+    deck: "Go to the deck",
     createHint: "You need an account. After you sign up, you go straight to your profile. Free for students (proposal).",
     howTitle: "How it works",
     steps: [

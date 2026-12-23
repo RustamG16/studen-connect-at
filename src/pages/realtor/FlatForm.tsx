@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { Camera, X } from "lucide-react";
 import ListingIssues from "@/components/app/ListingIssues";
@@ -8,8 +8,9 @@ import PageHeader from "@/components/layout/PageHeader";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { checkListing, checkListingText, type ListingIssue } from "@/data/listingCheck";
-import { ListingError, store } from "@/data/store";
+import { checkListingText, hasEnergyInfo } from "@/data/listingCheck";
+import { emailOk } from "@/components/public/AuthFrame";
+import { store } from "@/data/store";
 import { CITIES, ENERGY_CLASSES, ENERGY_EXEMPTIONS, type City, type EnergyClass, type EnergyExemption, type Flat, type FlatInput } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
@@ -19,12 +20,28 @@ import { imageToDataUrl } from "@/lib/image";
 const t = appText.flatForm;
 const MAX_PHOTOS = 6;
 
-function Field({ label, value, onChange, wide, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { label: string; value: string; onChange: (v: string) => void; wide?: boolean }) {
+type Errors = Partial<Record<string, string>>;
+
+const Note = ({ id, error }: { id: string; error?: string }) =>
+  error ? <p id={`${id}-error`} className="mt-1 text-sm font-semibold text-destructive">{error}</p> : null;
+
+/** What the browser needs to say "this field is wrong" to a screen reader. */
+const marks = (id: string, error?: string, extra?: boolean) => ({
+  id: `flat-${id}`,
+  "aria-invalid": !!error || !!extra,
+  "aria-describedby": error ? `flat-${id}-error` : undefined,
+});
+
+function Field({ name, label, value, onChange, wide, error, children, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { name: string; label: string; value: string; onChange: (v: string) => void; wide?: boolean; error?: string; children?: ReactNode }) {
   return (
-    <label className={`block text-sm font-bold ${wide ? "sm:col-span-2" : ""}`}>
-      {label}
-      <input {...input} value={value} onChange={(e) => onChange(e.target.value)} className={inputClass} />
-    </label>
+    <div className={wide ? "sm:col-span-2" : ""}>
+      <label className="block text-sm font-bold">
+        {label}
+        <input {...input} {...marks(name, error, !!children)} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${error || children ? "!border-destructive" : ""}`} />
+      </label>
+      <Note id={`flat-${name}`} error={error} />
+      {children}
+    </div>
   );
 }
 
@@ -47,7 +64,7 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
   const [firstHere, setFirstHere] = useState(flat?.firstHere ?? false);
   const [photos, setPhotos] = useState<string[]>(flat?.photos ?? []);
   const [photoError, setPhotoError] = useState("");
-  const [rejected, setRejected] = useState<ListingIssue[]>([]);
+  const [tried, setTried] = useState(false);
   const [busy, setBusy] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
   const bind = (key: keyof typeof v) => ({ value: v[key], onChange: (value: string) => setV((c) => ({ ...c, [key]: value })) });
@@ -64,9 +81,50 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     realtor: { name: v.name.trim(), company: opt(v.company), email: v.email.trim(), phone: opt(v.phone), address: v.address.trim(), registration: opt(v.registration) },
   });
 
-  /* Wording is checked while typing; the energy rule shows after a save attempt. */
-  const wording = checkListingText([v.title, v.description, v.features].join(" \n "));
-  const issues = [...wording, ...rejected.filter((i) => i.kind === "energy" && checkListing(input()).some((x) => x.kind === "energy"))];
+  /* Wording is checked while typing, at the field it is in. The other messages show after a save attempt. */
+  const wording = {
+    title: checkListingText(v.title),
+    description: checkListingText(v.description),
+    features: checkListingText(v.features),
+  };
+
+  /* Keys are in page order, so the first one with a message gets the focus. */
+  const validate = (): Errors => {
+    const e = t.errors;
+    const whole = (s: string, min: number) => Number.isInteger(Number(s)) && Number(s) >= min;
+    const need = (s: string, min: number) => (s === "" ? e.required : whole(s, min) ? undefined : e.whole(min));
+    const positive = (s: string) => (s === "" || Number(s) >= 0 ? undefined : e.negative);
+    const text = (s: string) => (s.trim() ? undefined : e.required);
+    return {
+      title: text(v.title),
+      rent: need(v.rent, 1),
+      costs: need(v.costs, 0),
+      deposit: v.deposit === "" || whole(v.deposit, 0) ? undefined : e.whole(0),
+      size: need(v.size, 1),
+      rooms: need(v.rooms, 1),
+      availableFrom: v.availableFrom ? undefined : e.date,
+      description: text(v.description),
+      hwb: positive(v.hwb),
+      eeb: positive(v.eeb),
+      fgee: positive(v.fgee),
+      name: text(v.name),
+      email: emailOk(v.email) ? undefined : e.email,
+      address: text(v.address),
+    };
+  };
+  const errors: Errors = tried ? validate() : {};
+  const energyMissing = tried && !hasEnergyInfo(input());
+
+  const firstBad = (): string | undefined => {
+    const found = validate();
+    const energy = hasEnergyInfo(input()) ? undefined : v.hwb === "" ? "hwb" : v.eeb === "" ? "eeb" : "energyClass";
+    const order = ["title", "rent", "costs", "deposit", "size", "rooms", "availableFrom", "description", "features", "hwb", "eeb", "fgee", "energy", "name", "email", "address"];
+    for (const key of order) {
+      if (key === "energy") {
+        if (energy) return energy;
+      } else if (found[key] || (key in wording && wording[key as keyof typeof wording].length)) return key;
+    }
+  };
 
   const addPhotos = async (event: ChangeEvent<HTMLInputElement>) => {
     const picked = [...(event.target.files ?? [])];
@@ -84,18 +142,20 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
-    const found = checkListing(input());
-    setRejected(found);
-    if (found.length) return;
+    setTried(true);
+    const bad = firstBad();
+    if (bad) {
+      document.getElementById(`flat-${bad}`)?.focus();
+      return;
+    }
     setBusy(true);
     try {
       if (flat) await store.flats.update(flat.id, input());
       else await store.flats.create(input());
       savedMessage();
       navigate("/realtor");
-    } catch (error) {
-      if (error instanceof ListingError) setRejected(error.issues);
-      else failed();
+    } catch {
+      failed();
       setBusy(false);
     }
   };
@@ -103,29 +163,37 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
   const whole = { type: "number", min: 0, step: 1, inputMode: "numeric" as const };
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} noValidate className="space-y-4">
       <section className={card}>
         <h2 className="type-subtitle sm:col-span-2">{t.flat}</h2>
-        <Field label={t.title} required maxLength={120} wide {...bind("title")} />
+        <Field name="title" label={t.title} required maxLength={120} wide error={errors.title} {...bind("title")}>
+          {wording.title.length ? <div className="mt-2"><ListingIssues issues={wording.title} /></div> : null}
+        </Field>
         <label className="block text-sm font-bold">
           {t.city}
           <select value={v.city} onChange={(e) => bind("city").onChange(e.target.value)} className={inputClass}>
             {CITIES.map((c) => <option key={c}>{c}</option>)}
           </select>
         </label>
-        <Field label={t.district} maxLength={60} {...bind("district")} />
-        <Field label={t.rent} required {...whole} min={1} {...bind("rent")} />
-        <Field label={t.costs} required {...whole} {...bind("costs")} />
-        <Field label={t.deposit} {...whole} {...bind("deposit")} />
-        <Field label={t.size} required {...whole} min={1} {...bind("size")} />
-        <Field label={t.rooms} required {...whole} min={1} {...bind("rooms")} />
-        <Field label={t.from} required type="date" {...bind("availableFrom")} />
-        <label className="block text-sm font-bold sm:col-span-2">
-          {t.description}
-          <textarea required rows={5} maxLength={3000} value={v.description} onChange={(e) => bind("description").onChange(e.target.value)} className={inputClass} />
-        </label>
-        <p className="text-xs text-ink-2 sm:col-span-2">{t.wording}</p>
-        <Field label={t.features} wide {...bind("features")} />
+        <Field name="district" label={t.district} maxLength={60} {...bind("district")} />
+        <Field name="rent" error={errors.rent} label={t.rent} required {...whole} min={1} {...bind("rent")} />
+        <Field name="costs" error={errors.costs} label={t.costs} required {...whole} {...bind("costs")} />
+        <Field name="deposit" error={errors.deposit} label={t.deposit} {...whole} {...bind("deposit")} />
+        <Field name="size" error={errors.size} label={t.size} required {...whole} min={1} {...bind("size")} />
+        <Field name="rooms" error={errors.rooms} label={t.rooms} required {...whole} min={1} {...bind("rooms")} />
+        <Field name="availableFrom" error={errors.availableFrom} label={t.from} required type="date" {...bind("availableFrom")} />
+        <div className="sm:col-span-2">
+          <label className="block text-sm font-bold">
+            {t.description}
+            <textarea required rows={5} maxLength={3000} {...marks("description", errors.description, wording.description.length > 0)} value={v.description} onChange={(e) => bind("description").onChange(e.target.value)} className={`${inputClass} ${errors.description || wording.description.length ? "!border-destructive" : ""}`} />
+          </label>
+          <Note id="flat-description" error={errors.description} />
+          {wording.description.length > 0 && <div className="mt-2"><ListingIssues issues={wording.description} /></div>}
+          <p className="mt-1 text-xs text-ink-2">{t.wording}</p>
+        </div>
+        <Field name="features" label={t.features} wide {...bind("features")}>
+          {wording.features.length ? <div className="mt-2"><ListingIssues issues={wording.features} /></div> : null}
+        </Field>
         <div className="sm:col-span-2">
           <p className="text-sm font-bold">{t.photos}</p>
           <p className="text-xs text-ink-2">{t.photosHint(MAX_PHOTOS)}</p>
@@ -157,13 +225,15 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
         <div className="sm:col-span-2">
           <h2 className="type-subtitle">{t.energy}</h2>
           <p className="text-sm text-ink-2">{t.energyHint}</p>
+          <p className="mt-1 text-sm font-bold">{t.energyRule}</p>
+          {energyMissing && <p role="alert" className="mt-1 text-sm font-semibold text-destructive">{common.listingIssues.energy}</p>}
         </div>
-        <Field label={t.hwb} type="number" min={0} step="any" {...bind("hwb")} />
-        <Field label={t.eeb} type="number" min={0} step="any" {...bind("eeb")} />
-        <Field label={t.fgee} type="number" min={0} step="any" {...bind("fgee")} />
+        <Field name="hwb" error={errors.hwb} label={t.hwb} type="number" min={0} step="any" {...bind("hwb")} />
+        <Field name="eeb" error={errors.eeb} label={t.eeb} type="number" min={0} step="any" {...bind("eeb")} />
+        <Field name="fgee" error={errors.fgee} label={t.fgee} type="number" min={0} step="any" {...bind("fgee")} />
         <label className="block text-sm font-bold">
           {t.energyClass}
-          <select value={v.energyClass} onChange={(e) => bind("energyClass").onChange(e.target.value)} className={inputClass}>
+          <select id="flat-energyClass" value={v.energyClass} onChange={(e) => bind("energyClass").onChange(e.target.value)} className={inputClass}>
             <option value="">{t.none}</option>
             {ENERGY_CLASSES.map((c) => <option key={c}>{c}</option>)}
           </select>
@@ -181,14 +251,14 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
           <h2 className="type-subtitle">{t.trader}</h2>
           <p className="text-sm text-ink-2">{t.traderWhy}</p>
         </div>
-        <Field label={t.name} required {...bind("name")} />
-        <Field label={t.company} {...bind("company")} />
-        <Field label={t.email} required type="email" {...bind("email")} />
-        <Field label={t.phone} type="tel" {...bind("phone")} />
-        <Field label={t.address} required wide {...bind("address")} />
-        <Field label={t.registration} wide {...bind("registration")} />
+        <Field name="name" error={errors.name} label={t.name} required {...bind("name")} />
+        <Field name="company" label={t.company} {...bind("company")} />
+        <Field name="email" error={errors.email} label={t.email} required type="email" {...bind("email")} />
+        <Field name="phone" label={t.phone} type="tel" {...bind("phone")} />
+        <Field name="address" error={errors.address} label={t.address} required wide {...bind("address")} />
+        <Field name="registration" label={t.registration} wide {...bind("registration")} />
       </section>
-      <ListingIssues issues={issues} />
+      <p role="alert" className="text-sm font-semibold text-destructive">{tried && firstBad() ? t.fixMarked : ""}</p>
       <div className="flex gap-2">
         <Button type="submit" variant="warm" size="lg" disabled={busy}>{flat ? t.save : t.publish}</Button>
         <Button variant="outline" size="lg" asChild><Link to="/realtor">{t.cancel}</Link></Button>

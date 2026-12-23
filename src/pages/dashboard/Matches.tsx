@@ -99,7 +99,7 @@ export default function Matches() {
               actions={
                 <div className="space-y-3 text-center">
                   <p className="text-sm text-ink-2">{[open.university, open.about].filter(Boolean).join(". ")}</p>
-                  <SayHello other={open} onOpen={() => void trackRoommateStep("match")} />
+                  <SayHello other={open} />
                 </div>
               }
             />

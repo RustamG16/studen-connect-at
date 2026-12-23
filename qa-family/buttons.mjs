@@ -148,7 +148,10 @@ const rows = [
     await click(p, /clear( all)?( filters)?|reset/i, main(p));
     await p.waitForTimeout(600);
     if ((await cards.count()) !== total) throw new Error("Clear filters does not restore");
-    await click(p, /^graz$/i, main(p));
+    /* City is a drop-down from tablet width up, chips on a phone. */
+    const city = main(p).getByLabel(/^city/i).and(main(p).locator("select"));
+    if (await has(city, 500)) await city.selectOption("Graz");
+    else await click(p, /^graz$/i, main(p));
     await p.waitForTimeout(800);
     if ((await cards.count()) >= total) throw new Error("city chip does not filter");
     const sort = main(p).getByLabel(/sort/i).or(control(main(p), /sort/i)).first();
@@ -354,7 +357,10 @@ const rows = [
   ["Match screen: say hello, add to group, keep swiping", true, async (p) => {
     await L.createProfile(p);
     await L.likeUntilMatch(p);
-    await expectMailto(p, /say hello/i);
+    /* A match with no shared contact gets a note, never an email without a recipient. */
+    if (await has(p.getByRole("dialog").getByText(/shared no contact details/i), 500)) {
+      if (await p.getByRole("dialog").locator('a[href^="mailto:"]').count()) throw new Error("email button without a recipient");
+    } else if (/^mailto:\?/.test(await expectMailto(p, /say hello/i))) throw new Error("email without a recipient");
     await L.matchScreen(p).click();
     await expectPath(p, "/dashboard/roommates");
     await L.likeUntilMatch(p);

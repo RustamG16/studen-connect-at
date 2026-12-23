@@ -152,6 +152,8 @@ export interface TrackerStep {
   label: string;
   /** ISO timestamp when ticked, null when open. */
   doneAt: string | null;
+  /** True when the site ticked it itself, after the student did the step here. */
+  tickedByApp?: boolean;
   /** Where the next-step button goes: an app route or an external page. */
   action?: { label: string; to?: string; href?: string };
   /** Steps of a paid coaching that staff confirmed (none yet). */

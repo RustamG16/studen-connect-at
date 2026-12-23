@@ -13,6 +13,8 @@ import ConfirmDialog from "./ConfirmDialog";
 
 const t = common.tracker;
 
+const byApp = (s: TrackerStep) => (s.doneAt && s.tickedByApp ? (t.byApp as Record<string, string>)[s.id] : undefined);
+
 const fail = () => toast.error(common.auth.intentFailed);
 
 function StepButton({ action, variant }: { action: NonNullable<TrackerStep["action"]>; variant: "warm" }) {
@@ -30,7 +32,7 @@ function StepButton({ action, variant }: { action: NonNullable<TrackerStep["acti
   );
 }
 
-/** One item: where it stands now, what is done (with dates), and the next step. The student ticks it. */
+/** One item: where it stands now, what is done (with dates), and the next step. The student ticks it; a step done on this site is ticked and says why. */
 export default function TrackerCard({ tracker, removable = true, compact, className }: { tracker: Tracker; removable?: boolean; compact?: boolean; className?: string }) {
   const ref = useRef<HTMLElement>(null);
   const done = tracker.steps.filter((s) => s.doneAt);
@@ -76,6 +78,7 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
       <div>
         <p className="text-sm font-bold">{t.now}</p>
         <p className="text-base">{!next ? t.allDone : done.length ? t.atStep(done.length + 1, tracker.steps.length) : t.notStarted}</p>
+        {compact && done.some(byApp) && <p className="mt-1 text-xs text-ink-2">{t.someByApp(done.filter(byApp).length)}</p>}
       </div>
 
       {!compact && (
@@ -89,6 +92,7 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
                   <span>
                     {s.label} <span className="whitespace-nowrap">({day(s.doneAt!)})</span>
                     {s.confirmedByStaff && <span className="ml-1 font-semibold">{t.confirmedBy}</span>}
+                    {byApp(s) && <span className="block text-xs">{byApp(s)}</span>}
                   </span>
                 </li>
               ))}
@@ -118,9 +122,12 @@ export default function TrackerCard({ tracker, removable = true, compact, classN
         <ul className="mt-2">
           {tracker.steps.map((s) => (
             <li key={s.id}>
-              <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm">
+              <label className="flex min-h-10 cursor-pointer items-center gap-3 py-1 text-sm">
                 <input type="checkbox" checked={!!s.doneAt} onChange={() => toggle(s)} className="h-5 w-5 accent-depth" />
-                <span className={cn(s.doneAt && "text-ink-2 line-through")}>{s.label}</span>
+                <span>
+                  <span className={cn(s.doneAt && "text-ink-2 line-through")}>{s.label}</span>
+                  {byApp(s) && <span className="block text-xs text-ink-2">{byApp(s)}</span>}
+                </span>
               </label>
             </li>
           ))}

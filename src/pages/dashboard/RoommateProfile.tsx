@@ -94,7 +94,7 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
       if (step < LAST) go(step + 1);
       else {
         const tracker = await store.trackers.add(roommateTracker());
-        if (!tracker.steps.find((s) => s.id === "profile")?.doneAt) await store.trackers.tick(tracker.id, "profile");
+        if (!tracker.steps.find((s) => s.id === "profile")?.doneAt) await store.trackers.tick(tracker.id, "profile", true);
         savedMessage();
         navigate("/dashboard/roommates");
       }

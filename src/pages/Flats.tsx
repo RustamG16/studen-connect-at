@@ -20,6 +20,7 @@ const t = appText.flats;
 const BUDGETS = ["400", "600", "1000", "1500"];
 const ROOMS = ["1", "2", "3", "4"];
 const DATES = ["2027-02-01", "2027-03-01", "2027-04-01"];
+const selectClass = "block min-h-11 w-full rounded-xl border border-input bg-surface px-2 text-sm font-semibold text-ink";
 
 function ChipRow({ label, value, options, text, all, onPick }: { label: string; value: string; options: string[]; text: (v: string) => string; all: string; onPick: (v: string) => void }) {
   return (
@@ -30,6 +31,18 @@ function ChipRow({ label, value, options, text, all, onPick }: { label: string; 
         <button key={o} type="button" aria-pressed={value === o} onClick={() => onPick(value === o ? "" : o)} className={chipClass(value === o)}>{text(o)}</button>
       ))}
     </div>
+  );
+}
+
+function FilterSelect({ label, value, options, text, all, onPick }: { label: string; value: string; options: string[]; text: (v: string) => string; all: string; onPick: (v: string) => void }) {
+  return (
+    <label className="hidden text-xs font-bold md:block">
+      {label}
+      <select value={value} onChange={(e) => onPick(e.target.value)} className={selectClass}>
+        <option value="">{all}</option>
+        {options.map((o) => <option key={o} value={o}>{text(o)}</option>)}
+      </select>
+    </label>
   );
 }
 
@@ -83,56 +96,52 @@ export default function Flats() {
   const rooms = get("rooms") && !ROOMS.includes(get("rooms")) ? [...ROOMS, get("rooms")] : ROOMS;
 
   return (
-    <PageShell title={common.pageTitles.flats}>
+    <PageShell title={common.pageTitles.flats} className="md:!pt-24">
       <div ref={hero} className="page-shell pb-20">
-        <PageHeader title={t.title} lead={t.lead} className="pb-3 md:pb-5" aside={<Mascot pose="key" size={128} priority className="hidden w-28 md:block lg:w-32" />} />
-        <div className="surface-card space-y-2 p-3 md:p-4">
-          <div className="flex gap-2">
-          <label className="relative block min-w-0 flex-1">
-            <span className="sr-only">{t.search}</span>
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-2" aria-hidden />
-            <input
-              type="search"
-              value={query}
-              placeholder={t.search}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                set("q", e.target.value);
-              }}
-              className={`${inputClass} !mt-0 pl-11`}
-            />
-          </label>
+        <PageHeader title={t.title} lead={t.lead} className="items-center pb-3 md:pb-3 [&_h1]:md:text-4xl [&_p]:md:mt-1" aside={<Mascot pose="key" size={80} priority className="hidden w-16 md:block" />} />
+        <div className="surface-card p-3">
+          <div className="flex flex-wrap items-end gap-2">
+            <label className="relative block min-w-0 flex-1 md:min-w-[12rem]">
+              <span className="sr-only">{t.search}</span>
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-ink-2" aria-hidden />
+              <input
+                type="search"
+                value={query}
+                placeholder={t.searchPlaceholder}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  set("q", e.target.value);
+                }}
+                className={`${inputClass} !mt-0 pl-11`}
+              />
+            </label>
             <Button variant="outline" className="shrink-0 md:hidden" aria-expanded={filtersOpen} aria-controls="flat-filters" onClick={() => setFiltersOpen((o) => !o)}>
               <SlidersHorizontal aria-hidden />
               {t.filters}
               {activeCount > 0 && <span className="rounded-full bg-warm px-2 text-xs text-ink">{activeCount}</span>}
             </Button>
-          </div>
-          <div id="flat-filters" className={`space-y-2 ${filtersOpen ? "" : "max-md:hidden"}`}>
-          <div className="grid gap-x-4 gap-y-1 lg:grid-cols-2">
-          <ChipRow label={t.city} value={get("city")} options={[...CITIES]} text={(v) => v} all={t.all} onPick={(v) => set("city", v)} />
-          <ChipRow label={t.rent} value={get("budget")} options={budgets} text={(v) => `€${v}`} all={t.any} onPick={(v) => set("budget", v)} />
-          <ChipRow label={t.rooms} value={get("rooms")} options={rooms} text={(v) => t.roomsPlus(Number(v))} all={t.any} onPick={(v) => set("rooms", v)} />
-          <ChipRow label={t.moveIn} value={get("movein")} options={DATES} text={formatDate} all={t.any} onPick={(v) => set("movein", v)} />
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-1 pt-3">
-            <button type="button" aria-pressed={!!filters.firstHere} onClick={() => set("first", filters.firstHere ? "" : "1")} className={chipClass(!!filters.firstHere)}>{t.firstHere}</button>
-            <div className="flex flex-wrap items-center gap-3">
-              <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
-              <Button variant="ghost" size="sm" aria-expanded={howSort} aria-controls="how-we-sort" onClick={() => setHowSort((open) => !open)}>{t.howSort}</Button>
-              <label className="flex items-center gap-2 text-sm font-bold">
+            {/* Phone: chips behind the Filters button. Wider: everything in the one row with the search. */}
+            <div id="flat-filters" className={`flex w-full flex-col items-start gap-2 md:contents ${filtersOpen ? "" : "max-md:hidden"}`}>
+              <div className="w-full space-y-2 md:hidden">
+                <ChipRow label={t.city} value={get("city")} options={[...CITIES]} text={(v) => v} all={t.all} onPick={(v) => set("city", v)} />
+                <ChipRow label={t.rent} value={get("budget")} options={budgets} text={(v) => `€${v}`} all={t.any} onPick={(v) => set("budget", v)} />
+                <ChipRow label={t.rooms} value={get("rooms")} options={rooms} text={(v) => t.roomsPlus(Number(v))} all={t.any} onPick={(v) => set("rooms", v)} />
+                <ChipRow label={t.moveIn} value={get("movein")} options={DATES} text={formatDate} all={t.any} onPick={(v) => set("movein", v)} />
+              </div>
+              <FilterSelect label={t.city} value={get("city")} options={[...CITIES]} text={(v) => v} all={t.all} onPick={(v) => set("city", v)} />
+              <FilterSelect label={t.rent} value={get("budget")} options={budgets} text={(v) => `€${v}`} all={t.any} onPick={(v) => set("budget", v)} />
+              <FilterSelect label={t.rooms} value={get("rooms")} options={rooms} text={(v) => t.roomsPlus(Number(v))} all={t.any} onPick={(v) => set("rooms", v)} />
+              <FilterSelect label={t.moveIn} value={get("movein")} options={DATES} text={formatDate} all={t.any} onPick={(v) => set("movein", v)} />
+              <button type="button" aria-pressed={!!filters.firstHere} onClick={() => set("first", filters.firstHere ? "" : "1")} className={`${chipClass(!!filters.firstHere)} md:min-h-11`}>{t.firstHere}</button>
+              <label className="text-xs font-bold">
                 {t.sort}
-                <select value={filters.sort} onChange={(e) => set("sort", e.target.value === "newest" ? "" : e.target.value)} className="min-h-10 rounded-full border border-input bg-surface px-3 font-semibold">
+                <select value={filters.sort} onChange={(e) => set("sort", e.target.value === "newest" ? "" : e.target.value)} className={selectClass}>
                   <option value="newest">{t.newest}</option>
                   <option value="rent-asc">{t.cheap}</option>
                   <option value="rent-desc">{t.dear}</option>
                 </select>
               </label>
             </div>
-          </div>
-          <ul id="how-we-sort" hidden={!howSort} className="space-y-1 rounded-2xl bg-accent px-4 py-3 text-sm">
-            {t.howSortText.map((line) => <li key={line}>{line}</li>)}
-          </ul>
           </div>
         </div>
 
@@ -141,15 +150,24 @@ export default function Flats() {
             {get("budget") ? t.group(get("budget"), get("rooms")) : t.groupRooms(get("rooms"))}
           </p>
         )}
-        <p className="mb-3 mt-3 text-sm font-semibold text-ink-2" aria-live="polite">{data?.flats.some((f) => f.isExample) && `${t.exampleNotice} `}{data ? t.count(data.flats.length) : common.loader.loading}</p>
+        <div className="my-2 flex flex-wrap items-center justify-between gap-x-4">
+          <p className="text-sm font-semibold text-ink-2" aria-live="polite">{data?.flats.some((f) => f.isExample) && `${t.exampleNotice} `}{data ? t.count(data.flats.length) : common.loader.loading}</p>
+          <div className="flex flex-wrap items-center gap-1">
+            <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
+            <Button variant="ghost" size="sm" aria-expanded={howSort} aria-controls="how-we-sort" onClick={() => setHowSort((open) => !open)}>{t.howSort}</Button>
+          </div>
+        </div>
+        <ul id="how-we-sort" hidden={!howSort} className="mb-3 space-y-1 rounded-2xl bg-accent px-4 py-3 text-sm">
+          {t.howSortText.map((line) => <li key={line}>{line}</li>)}
+        </ul>
         {error && (
           <EmptyState title={t.loadFailed}>
             <Button onClick={reload}>{t.retry}</Button>
           </EmptyState>
         )}
         <div ref={reveal}>
-          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {data?.flats.map((f) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} />)}
+          <div ref={grid} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {data?.flats.map((f) => <FlatCard key={f.id} flat={f} saved={data.saved.includes(f.id)} compact />)}
           </div>
         </div>
         {data && !data.flats.length && (

@@ -137,7 +137,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
   const videos = await page.locator("video").count();
   ok(on ? videos > 0 : videos === 0, `${reducedMotion}: ${videos} autoplaying clips on home`);
   await go(page, "/flats"); await page.waitForTimeout(1200);
-  await page.getByRole("button", { name: /^graz$/i }).click(); await page.waitForTimeout(80);
+  await page.locator("main select").first().selectOption("Graz"); await page.waitForTimeout(80);
   const flip = await page.evaluate(() => [...document.querySelectorAll("[data-flip-id]")].filter((e) => e.style.transform && e.style.transform !== "none" || e.style.translate && e.style.translate !== "none" || e.style.opacity && +e.style.opacity < 1).length);
   ok(on ? flip > 0 : flip === 0, `${reducedMotion}: Flip on flat filters (${flip} cards moving)`);
   await L.signUp(page);
@@ -154,7 +154,7 @@ for (const reducedMotion of ["no-preference", "reduce"]) {
   const dialogBox = page.getByRole("dialog");
   if (await has(dialogBox)) {
     const clips = await dialogBox.locator("video").count();
-    ok(on ? clips === 1 : clips === 0, `${reducedMotion}: match screen clips ${clips}`);
+    ok(clips === 0, `${reducedMotion}: match screen shows the still picture, clips ${clips}`);
     await page.keyboard.press("Escape");
   } else ok(false, `${reducedMotion}: no match screen`);
   await page.waitForTimeout(500);
