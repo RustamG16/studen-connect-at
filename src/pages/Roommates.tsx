@@ -1,11 +1,66 @@
-import PagePlaceholder from "@/components/layout/PagePlaceholder";
+import { useNavigate } from "react-router-dom";
+import { ShieldCheck } from "lucide-react";
+import { Mascot } from "@/components/family/Mascot";
+import PageHeader from "@/components/layout/PageHeader";
 import PageShell from "@/components/layout/PageShell";
+import SectionShell from "@/components/layout/SectionShell";
+import { Button } from "@/components/ui/button";
+import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { common } from "@/i18n/en/common";
+import { publicText } from "@/i18n/en/public";
+import { useGsapReveal, useHeroEntrance } from "@/lib/motion";
+
+const t = publicText.roommates;
+const PROFILE = "/dashboard/roommates/profile";
 
 export default function Roommates() {
+  const hero = useHeroEntrance();
+  const reveal = useGsapReveal();
+  const authIntent = useAuthIntent();
+  const navigate = useNavigate();
+
+  const create = async () => {
+    if ((await authIntent(undefined, PROFILE)) === "done") navigate(PROFILE);
+  };
+
   return (
-    <PageShell>
-      <PagePlaceholder title={common.pageTitles.roommatesPublic} />
+    <PageShell title={common.pageTitles.roommatesPublic}>
+      <div ref={hero} className="page-shell pb-10 [&_h1]:leading-[1.15]">
+        <PageHeader
+          title={t.title}
+          lead={t.lead}
+          actions={<Button variant="warm" size="lg" onClick={create}>{t.create}</Button>}
+          aside={<Mascot pose="celebrate" size={240} priority className="hidden w-48 md:block" />}
+        />
+      </div>
+      <div ref={reveal}>
+        <SectionShell tone="surface" stacked>
+          <h2 className="type-title">{t.howTitle}</h2>
+          <ol className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            {t.steps.map((s, i) => (
+              <li key={s.title} data-reveal className="rounded-3xl bg-background p-6">
+                <span aria-hidden className="flex h-11 w-11 items-center justify-center rounded-full bg-primary text-lg font-extrabold">{i + 1}</span>
+                <h3 className="type-subtitle mt-4">{s.title}</h3>
+                <p className="mt-2 text-ink-2">{s.text}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-6 text-sm text-ink-2">{t.testNote}</p>
+        </SectionShell>
+        <SectionShell tone="accent" stacked>
+          <div data-reveal className="surface-card max-w-3xl rounded-3xl p-6 md:p-8">
+            <h2 className="type-title">{t.safetyTitle}</h2>
+            <ul className="mt-5 space-y-3">
+              {t.safety.map((s) => (
+                <li key={s} className="flex gap-3">
+                  <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-depth" aria-hidden />
+                  {s}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </SectionShell>
+      </div>
     </PageShell>
   );
 }

@@ -1,0 +1,48 @@
+import type { InputHTMLAttributes, ReactNode } from "react";
+import { Link } from "react-router-dom";
+import { Mascot, type MascotPose } from "@/components/family/Mascot";
+import PageShell from "@/components/layout/PageShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useHeroEntrance, useFloat } from "@/lib/motion";
+
+/** Log in, sign up and forgot password: one card, Libi beside it on wider screens. */
+export default function AuthFrame({ title, lead, pose = "welcome", children }: { title: string; lead?: string; pose?: MascotPose; children: ReactNode }) {
+  const hero = useHeroEntrance();
+  const float = useFloat();
+  return (
+    <PageShell title={title}>
+      <div ref={hero} className="page-shell grid items-center gap-10 pb-20 pt-4 md:grid-cols-[1fr_minmax(0,28rem)]">
+        <div ref={float} className="hidden justify-center md:flex">
+          <Mascot pose={pose} size={320} priority />
+        </div>
+        <div className="surface-card rounded-3xl p-6 sm:p-8">
+          <h1 data-split className="type-title leading-[1.15]">{title}</h1>
+          {lead && <p data-hero-fade className="mt-2 text-ink-2">{lead}</p>}
+          <div className="mt-6 space-y-5">{children}</div>
+        </div>
+      </div>
+    </PageShell>
+  );
+}
+
+export function Field({ id, label, hint, ...input }: { id: string; label: string; hint?: string } & InputHTMLAttributes<HTMLInputElement>) {
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-bold">{label}</label>
+      <Input id={id} name={id} className="h-12 rounded-xl" aria-describedby={hint ? `${id}-hint` : undefined} {...input} />
+      {hint && <p id={`${id}-hint`} className="mt-1 text-sm text-ink-2">{hint}</p>}
+    </div>
+  );
+}
+
+export function SignedIn({ text, action, to }: { text: string; action: string; to: string }) {
+  return (
+    <>
+      <p>{text}</p>
+      <Button asChild size="lg" className="w-full">
+        <Link to={to}>{action}</Link>
+      </Button>
+    </>
+  );
+}
