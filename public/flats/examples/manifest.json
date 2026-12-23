@@ -12,7 +12,11 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: bright room with parquet floor and a tall window"
+      "alt": "Example: bright room with a wooden floor and three tall windows",
+      "source": "Unsplash",
+      "photographer": "Christian Lue",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/empty-room-with-wooden-floor-and-large-window-4YhNRgL59Fc"
     },
     "shared-kitchen": {
       "src1152": "shared-kitchen-1152.webp",
@@ -25,7 +29,11 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: shared kitchen with a round table"
+      "alt": "Example: shared kitchen with a wooden table and chairs",
+      "source": "Unsplash",
+      "photographer": "Antoine Pouligny",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/wooden-dining-table-in-modern-kitchen-1BbBU8jRqeo"
     },
     "small-studio": {
       "src1152": "small-studio-1152.webp",
@@ -38,7 +46,11 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: small studio with a bed and a kitchenette"
+      "alt": "Example: small studio with a bed, a table and a kitchenette",
+      "source": "Unsplash",
+      "photographer": "Aquilion Property",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-kitchen-with-a-table-and-chairs-in-it-NoPzk4m4jHc"
     },
     "room-balcony": {
       "src1152": "room-balcony-1152.webp",
@@ -51,7 +63,11 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: room with a small balcony"
+      "alt": "Example: room with a door to a small balcony",
+      "source": "Unsplash",
+      "photographer": "Alex Tyson",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-living-room-with-hard-wood-floors-and-white-walls-f7l3x_ek7cM"
     },
     "two-room-living": {
       "src1152": "two-room-living-1152.webp",
@@ -64,7 +80,11 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: living room of a two-room flat"
+      "alt": "Example: living room with a sofa and two windows",
+      "source": "Unsplash",
+      "photographer": "Lisa Anna",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-lots-of-windows-p_IXXMPDdec"
     },
     "attic-room": {
       "src1152": "attic-room-1152.webp",
@@ -77,7 +97,113 @@
         "width": 600,
         "height": 450
       },
-      "alt": "Example: attic room with a roof window"
+      "alt": "Example: attic room with a bed, a desk and a small window",
+      "source": "Unsplash",
+      "photographer": "Kirsten Miles",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/attic-bedroom-with-a-bed-and-window-NhNccu6YZAE"
+    },
+    "bathroom": {
+      "src1152": "bathroom-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "bathroom-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: bathroom with a bath, a toilet and a sink",
+      "source": "Unsplash",
+      "photographer": "Francesca Tosolini",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/rectangular-brown-and-white-sink-kDtuOUIkwrk"
+    },
+    "desk-corner": {
+      "src1152": "desk-corner-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "desk-corner-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: desk by two tall windows",
+      "source": "Unsplash",
+      "photographer": "Annie Spratt",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-living-room-filled-with-furniture-and-a-large-window-2pia6OAe5rA"
+    },
+    "old-hallway": {
+      "src1152": "old-hallway-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "old-hallway-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: long hallway with green walls in an old building",
+      "source": "Unsplash",
+      "photographer": "Strange Happenings",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-long-hallway-with-green-walls-and-a-chandelier-gAYt5Ru6fZM"
+    },
+    "small-kitchen": {
+      "src1152": "small-kitchen-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "small-kitchen-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: small kitchen with a cooker, a sink and a shelf",
+      "source": "Unsplash",
+      "photographer": "Lisa Anna",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-kitchen-with-a-stove-top-oven-next-to-a-window-SJKW56vPqhU"
+    },
+    "bedroom": {
+      "src1152": "bedroom-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "bedroom-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: bedroom with a bed, a chest of drawers and two doors",
+      "source": "Unsplash",
+      "photographer": "Lisa Anna",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/a-bedroom-with-a-bed-dresser-and-mirror-pGXt8bZK_l4"
+    },
+    "street-view": {
+      "src1152": "street-view-1152.webp",
+      "size1152": {
+        "width": 1152,
+        "height": 864
+      },
+      "src600": "street-view-600.webp",
+      "size600": {
+        "width": 600,
+        "height": 450
+      },
+      "alt": "Example: view from a window down a street with apartment houses",
+      "source": "Unsplash",
+      "photographer": "Maximilian Bungart",
+      "licence": "Unsplash License (https://unsplash.com/license)",
+      "sourceUrl": "https://unsplash.com/photos/city-street-at-golden-hour-jols6D53JdM"
     }
   }
 }

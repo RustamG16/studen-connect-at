@@ -1,6 +1,7 @@
 /**
  * Invented example data. Every item carries isExample and is shown with an "Example" badge. No real people,
- * no real addresses, no origin or nationality. Photos are empty: cards draw a tinted tile or initials.
+ * no real addresses, no origin or nationality. Flat photos are stock pictures
+ * (credits in .olympus/photo-credits.md), not the flats described. Profiles have no photo: cards draw initials.
  */
 import type { Flat, Post, RoommateProfile, City, Habit, EnergyClass } from "./types";
 
@@ -27,6 +28,22 @@ const rows: Row[] = [
   ["f12", "Five rooms for a large group", "Vienna", "Ottakring", 1650, 460, 138, 5, "2027-04-01", true, 39, "A", 2, ["Two bathrooms", "Balcony"]],
 ];
 
+/* First name is the cover. Files: public/flats/examples/<name>-1152.webp */
+const PHOTOS: Record<string, string[]> = {
+  f01: ["bright-room", "shared-kitchen", "bathroom"],
+  f02: ["room-balcony", "two-room-living", "small-kitchen", "bathroom"],
+  f03: ["two-room-living", "shared-kitchen", "bedroom", "old-hallway"],
+  f04: ["small-studio", "bathroom"],
+  f05: ["attic-room", "shared-kitchen", "desk-corner", "bathroom"],
+  f06: ["bedroom", "small-kitchen", "desk-corner"],
+  f07: ["shared-kitchen", "old-hallway", "bright-room", "attic-room", "bathroom"],
+  f08: ["desk-corner", "small-studio", "small-kitchen"],
+  f09: ["bright-room", "shared-kitchen", "street-view"],
+  f10: ["small-kitchen", "two-room-living", "bedroom", "street-view"],
+  f11: ["two-room-living", "bedroom", "small-kitchen", "old-hallway"],
+  f12: ["room-balcony", "shared-kitchen", "attic-room", "bedroom", "bathroom", "street-view"],
+};
+
 export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, costs, size, rooms, availableFrom, firstHere, hwb, energyClass, owner, features], i) => ({
   id: `sample-${id}`,
   ownerId: `sample-realtor-${owner}`,
@@ -41,7 +58,7 @@ export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, c
   availableFrom,
   description: "An invented example listing that shows how a flat looks here. It cannot be rented.",
   features,
-  photos: [],
+  photos: PHOTOS[id].map((name) => `/flats/examples/${name}-1152.webp`),
   firstHere,
   hwb,
   eeb: hwb + 45,

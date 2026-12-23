@@ -42,7 +42,8 @@ const mine = (name: string, uid = me().id) => `u.${uid}.${name}`;
 /* Flats and posts are seeded once from the sample data so that realtor edits stick. */
 function flats(): Flat[] {
   const stored = read<Flat[] | null>("flats", null);
-  if (stored) return stored;
+  /* Examples seeded before they had pictures get them now. */
+  if (stored) return stored.map((f) => (f.isExample && !f.photos.length ? { ...f, photos: sampleFlats.find((s) => s.id === f.id)?.photos ?? [] } : f));
   write("flats", sampleFlats);
   return [...sampleFlats];
 }
