@@ -86,7 +86,7 @@ Copy the files, then adapt them. Do not import across folders. All paths are ins
 | Mascot files | `public/mascot/` with `manifest.json` | see below |
 | Backdrops | `public/scenes/` with `manifest.json`: `desk-window`, `old-town`, `student-room` | use `desk-window` and `old-town`. `student-room` belongs to C4S |
 
-**Loader.** Use `FamilyLoader` with `name="Education4Students"`: same `src/assets/loading.json` (identical in both repos), name below, 1.4 s on a full page load, still picture with reduced motion. Today the E4S loader has no name and no reduced-motion version. C4S uses `lottie-react` 3.1 (`LottieLight`, `src`), E4S has 2.4 (`Lottie`, `animationData`), so the file will not work unchanged. Put your choice in the plan: upgrade and move the menu and footer logo too (my preference), or adapt the component to 2.4.
+**Loader.** Use `FamilyLoader` with `name="Education4Students"`: same `src/assets/loading.json` (identical in both repos), name below, 1.4 s on the first full page load in a tab (not on every load), still picture with reduced motion. Today the E4S loader has no name and no reduced-motion version. C4S uses `lottie-react` 3.1 (`LottieLight`, `src`), E4S has 2.4 (`Lottie`, `animationData`), so the file will not work unchanged. Put your choice in the plan: upgrade and move the menu and footer logo too (my preference), or adapt the component to 2.4.
 
 **Contrast.** Ink text on primary (4.62:1). Never white on primary (2.6:1). E4S does this wrong today in default buttons, active city tabs, service card hover and the contact panel.
 
@@ -193,10 +193,30 @@ For 7, 8 and 9, propose honest new texts in the plan. The number must come from 
 3. **Then the other pages:** university page, documents, residence permit, Vienna, about, not found.
 4. **Languages:** write English first in short, simple words. Then Azerbaijani, Turkish and Russian, marked for a native check. The layout must hold with the longer texts. Keep the language switch.
 5. **Who does what:** the stronger model plans, decides and reviews. Sonnet agents build from clear tasks. Each agent that changes files gets its own git worktree, and no two agents edit the same file. Only the lead changes shared files (`index.css`, `tailwind.config.ts`, `App.tsx`, `LanguageContext.tsx`, family components, `package.json`).
-6. **Blind review at the end:** a fresh agent that did not build anything gets only the local address, sections 1, 4 and 6 and the list below. It clicks every button on every page and reports. Fix, then test again.
+6. **Blind review at the end, same benchmark as C4S:** a fresh agent on the stronger model that did not build anything gets only the local address, sections 1, 4 and 6 and the list in section 9. It uses the site like a student: every button, every filter, search, sort and language switch without reloading, at 390x844, 1440x780 and 1920x1080, with motion on. It scores out of 100: Design 40, Usability 30, Creativity 20, Content 10. Hard caps: a dead button or a false "sent/saved" message caps the total at 70, sideways scroll or a broken layout at 75, a console error on a main page at 80. Tell me the score as it comes out, also when it is bad. One fix round, one more review. The bar: no cap applied and at least 82, the best C4S score so far.
 7. Small local commits. Stage only your own files, never `git add -A`.
 
-## 8. Done means
+## 8. Tests and time (mistakes made on C4S, do not repeat them)
+
+On C4S one roll-out took over 3 hours. About 2 of them were test scripts: 93 button checks that reloaded the page for every click, run seven times in three different steps, and three runs died at the 10 minute command limit. After all that the scripts still missed the worst bug: on the flats page, cards stayed invisible after a filter, search or sort, because the scroll-reveal animation did not run again for new cards. The blind review found it and the score fell from 82 to 75.
+
+Like a kitchen: taste the soup once when it is done, not after every spoon of salt, and taste the soup, not the pot.
+
+| Rule | How |
+|---|---|
+| Time the tests before any agent gets them | The full set, all scripts and sizes, runs in under 5 minutes. If not, make it faster first |
+| No slow waits | Wait for a thing on the page. Never for "network idle" (the video never goes quiet) and never a fixed sleep |
+| One page load per page | Run all checks for that page on it. Reload only when a check changed something. Run sizes side by side |
+| A test switch skips the loader | One own test proves the loader still shows its name |
+| Each test set runs once per stage | A builder runs build, lint and the checks for its own pages. The lead runs the full set once after the merge. A fix round re-runs only what failed and what it touched, then the full set once at the end |
+| Nothing waits for a cut-off | A command that could pass 5 minutes starts in the background with a log |
+| Every step has a time budget | Write it in the plan. Look at half time. At double the budget, find the reason, do not wait |
+| Test the main task, with motion on | Change the city filter, the search, the sort and the language without reloading. After each, every card on the page must be visible (opacity 1) within 2 seconds. Content that appears after a click must never depend on a scroll animation that already ran |
+| A green test is not the proof | The blind review is. Tell me both |
+
+C4S has fast test scripts you may copy as a start: `C:/Users/marij/Projects/Care4Students/qa-family/` (read its `README.md` first). The quality bar does not drop: all checks in section 9 stay, they only run faster and once.
+
+## 9. Done means
 
 - [ ] Checked at 390x844, 1440x780, 1920x1080 and 2560x1440. No sideways scroll. The page looks full on the two big sizes.
 - [ ] All four languages checked at 390 and 1440. No English left over in the other three.
@@ -208,6 +228,7 @@ For 7, 8 and 9, propose honest new texts in the plan. The number must come from 
 - [ ] The links to C4S work from the menu, phone menu, footer, home hand-over and permit page.
 - [ ] No key in any Libi picture. No invented number. Every fact has a source and a date.
 - [ ] Both sites side by side at 1440 and 390 look like one family: same colours, font, menu pill, buttons, logo, Libi and loader. Still, you can tell at once which one is which. Show me these screenshots.
-- [ ] A short report: what changed, what is open, what I must decide. Nothing is pushed.
+- [ ] The full test set ran in under 5 minutes, and the blind review gave at least 82 with no cap. Both numbers are in the report.
+- [ ] A short report: what changed, what is open, what I must decide, and how long each step took against its budget. Nothing is pushed.
 
 Start now with step 0, then write the plan and stop.
