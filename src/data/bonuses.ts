@@ -61,7 +61,8 @@ const UNIWIEN_FUND_URL = "https://oeh.univie.ac.at/fileadmin/foerderungen/sozial
 const LEISTUNG_URL = "https://studienpraeses.univie.ac.at/fileadmin/user_upload/studienpraeses/Notfall-Go-Live/2025_2026_306.pdf";
 const WOHN_VIENNA_URL = "https://www.wien.gv.at/pdf/ma50/infoblatt-wohnbeihilfe-englisch.pdf";
 const WOHN_UPPER_URL = "https://www.land-oberoesterreich.gv.at/wohnbeihilfe.htm";
-const WOHN_STYRIA_URL = "https://www.ris.bka.gv.at/Dokumente/Landesnormen/LST40035858/LST40035858.pdf";
+const WOHN_STYRIA_URL = "https://www.verwaltung.steiermark.at/cms/beitrag/12540919/127384147/";
+const WOHN_CARINTHIA_URL = "https://www.ktn.gv.at/Service/Formulare-und-Leistungen/BW-L58";
 const FAMILIE_URL = "https://www.oesterreich.gv.at/themen/familie_und_partnerschaft/familienbeihilfe/Seite.080712.html";
 const KLIMA_URL = "https://www.klimaticket.at/";
 const VIENNA_PASS_URL = "https://www.wienerlinien.at/en/web/wl-en/tickets-for-students";
@@ -228,6 +229,47 @@ export const bonuses: Bonus[] = [
     ],
   },
   {
+    id: "wohnbeihilfe-carinthia",
+    name: "Wohnbeihilfe, Carinthia (housing aid)",
+    what: "Help with the rent from the province of Carinthia, for example in Klagenfurt.",
+    authority: "Province of Carinthia",
+    amount:
+      "At most €500 per month, €540 from 1 January 2027. For one person the office counts at most 50 m² at €6.50 (€7.00 from 2027), so at most €325 (€350 from 2027). Never more than your real costs.",
+    conditions: [
+      "Austrian citizenship or equal status. The official page names EU and EEA citizens, recognised refugees and holders of Daueraufenthalt EU as examples",
+      "A student permit is not among these examples. We found no official page that decides it, so ask the office",
+      "Students: the office asks for proof of enrolment",
+      "You are 18 or older and the main tenant of the flat",
+      "You live there all year, not only during term",
+      "The rent in your contract is at most €11.66 per m² with VAT",
+      "Up to €1,000 household income a month, nothing is taken off the aid. Money from parents counts as income",
+    ],
+    nextWindow: "We found no closing date. It is paid from the month your application is complete, for up to 12 months.",
+    officialUrl: WOHN_CARINTHIA_URL,
+    urlNote: "The official page is in German.",
+    checkedOn: CHECKED_ON,
+    check: (a) => {
+      if (a.city !== "carinthia") return null;
+      if (a.status === "austrian") return open("Your status fits. Your income and your flat decide the rest.");
+      if (a.status === "longterm") return open("The official page names Daueraufenthalt EU. Your income and your flat decide the rest.");
+      if (a.status === "eu") return maybe("The official page names EU citizens. Ask the office if this covers you as a student.");
+      if (a.status === "student-permit") return maybe("A student permit is not among the groups the official page names. Do not count on this money. Ask the office.");
+      return maybe("It depends on your title. Ask the office.");
+    },
+    steps: [
+      { id: "read", label: "Read the conditions on the official page" },
+      { id: "status", label: "Check that your status counts as equal to Austrian" },
+      { id: "landlord", label: "Get the landlord's confirmation (form BW120)" },
+      { id: "apply", label: "Apply to the province, online or on the form. It is free" },
+      { id: "answer", label: "Decision received" },
+    ],
+    documents: [
+      { id: "wohn-carinthia-landlord", label: "The landlord's confirmation and your current rent bill", where: "Your landlord. The form is on the official page", url: WOHN_CARINTHIA_URL },
+      { id: "wohn-carinthia-income", label: "Income of everyone in the household, usually from last year, and proof of enrolment", where: "Your own papers and your university", url: WOHN_CARINTHIA_URL },
+      { id: "wohn-carinthia-status", label: "ID, and for citizens of other countries proof of your status", where: "Your own papers. Ask the province what it accepts." },
+    ],
+  },
+  {
     id: "wohnbeihilfe-vienna",
     name: "Wohnbeihilfe, Vienna (housing aid)",
     what: "Help with the rent from the City of Vienna.",
@@ -304,36 +346,39 @@ export const bonuses: Bonus[] = [
     name: "Wohnunterstützung, Styria (housing aid)",
     what: "Help with housing costs from the province of Styria, under new rules since 1 April 2026.",
     authority: "Province of Styria",
-    amount: "We have not checked the amount yet. Ask the province.",
+    amount:
+      "At most €188.25 per month for one person, by the law as it stands on 23 December 2026. The province's information page still shows €143.00, so ask which figure applies to you. The amount goes down with higher income.",
     conditions: [
       "More than 5 years of main residence in Austria without a break, for everyone",
       "Your status must be on the list in the law. A student permit is not on it",
+      "For students, the parents' income counts too, even if you live apart",
+      "Household income, weighted by household size, at most €1,414.00 a month",
       "With a permanent residence title: 54 months of income, or more than 240 months in total",
       "With a permanent residence title: proof of German",
     ],
-    nextWindow: "We found no date. Ask the province.",
+    nextWindow: "We found no closing date. It is approved for up to 12 months at a time.",
     officialUrl: WOHN_STYRIA_URL,
-    urlNote: "The official page is the text of the law, in German.",
+    urlNote: "The official page is in German.",
     checkedOn: CHECKED_ON,
     check: (a) => {
       if (a.city !== "styria") return null;
       if (a.status === "student-permit") return closed("A student permit is not on the list.");
       if (a.years !== "over5") return closed("Styria asks everyone for more than 5 years of main residence in Austria.");
       if (a.status === "austrian") return open("You have the years. Ask the province about the other conditions.");
-      if (a.status === "eu") return maybe("Ask if your status is on the list.");
+      if (a.status === "eu") return maybe("EU residence rights are on the list. Your income, and as a student your parents' income, decides.");
       if (a.status === "longterm") return maybe("You also need the months of income and proof of German.");
       return maybe("You need a status on the list.");
     },
     steps: [
       { id: "years", label: "Count your years of main residence in Austria" },
       { id: "status", label: "Check if your status is on the list" },
-      { id: "ask", label: "Ask the province about the amount and how to apply" },
+      { id: "ask", label: "Ask the province which amount applies to you" },
       { id: "apply", label: "Application sent by you" },
       { id: "answer", label: "Decision received" },
     ],
     documents: [
       { id: "wohn-styria-years", label: "Proof of more than 5 years of main residence in Austria, and your residence title", where: "Your own papers. Ask the province what it accepts." },
-      { id: "wohn-styria-list", label: "A check: is your status on the list in the law?", where: "Text of the law, in German", url: WOHN_STYRIA_URL },
+      { id: "wohn-styria-list", label: "Enrolment and study grant papers, your income and your parents' income", where: "Information page of the province, in German", url: WOHN_STYRIA_URL },
     ],
   },
   {
@@ -428,7 +473,7 @@ export const bonuses: Bonus[] = [
   },
 ];
 
-/** Housing aid was read for Vienna, Upper Austria and Styria only. */
-export const housingAidUnchecked = (city?: CheckerCity) => city === "carinthia" || city === "other";
+/** Housing aid was read for Carinthia, Vienna, Upper Austria and Styria only. */
+export const housingAidUnchecked = (city?: CheckerCity) => city === "other";
 
 export const getBonus = (id: string) => bonuses.find((bonus) => bonus.id === id);

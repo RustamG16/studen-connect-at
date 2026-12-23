@@ -230,7 +230,7 @@ export const publicText = {
     empty: "Nothing in this group for your answers.",
     otherProvinces: {
       title: "Housing aid in other provinces",
-      text: "Not checked yet: Tyrol, Salzburg, Vorarlberg, Carinthia, Lower Austria and Burgenland. We show no amounts until we have read the official pages. Ask the ÖH. Their advice is free.",
+      text: "Not checked yet: Tyrol, Salzburg, Vorarlberg, Lower Austria and Burgenland. We show no amounts until we have read the official pages. Ask the ÖH. Their advice is free.",
       button: "Student union advice",
     },
   },
@@ -283,7 +283,7 @@ export const publicText = {
         points: [
           "Your status comes first. Studienbeihilfe needs Austrian citizenship or equal status.",
           "A student permit alone does not give equal status. The title \"Daueraufenthalt-EU\" does.",
-          "Housing aid is different in each province. In the three we checked, people from outside the EU usually need about five years here. Styria asks everyone for more than five years.",
+          "Housing aid is different in each province. In the four we checked, people from outside the EU usually need long-term status or about five years here. Styria asks everyone for more than five years.",
           "Familienbeihilfe is normally claimed by your parents. With a student permit it is decided case by case.",
           "The ÖH social funds name no citizenship, but you have no legal right to the money.",
           "Applying for Studienbeihilfe costs nothing.",
