@@ -370,3 +370,58 @@ Wide screens (screenshots `look/round2/wide-*`; cap `--content-max` 2240 px left
 Opinion: 2240 px holds up (no holes, lines stay readable), but some wide tiles (flats "News from realtors", services "Universities") are mostly empty; the owner should decide.
 
 Not checked: the full suite ran once, so flakiness is unknown; screenshots were looked at for 2560 only; the home full-page shot has a long blank area under "You always see your next step" (probably the pinned scroll space, not checked by scrolling); no Firefox, Safari or touch device.
+
+## Round 2c: review 3 fixes (23 Dec 2026)
+
+Commits: `cc2a72e` (bonus facts), `f0c25f1` (one next-step function, contact choice), `935f717` (forms, mascots, flat covers),
+`9a80b44` (new checks), then the commit with this section. All local, nothing pushed.
+
+### New checks in `qa-family/journeys.mjs`, each shown failing once
+
+| Check | How it was made to fail (temporary edit, reverted) | Failure shown |
+|---|---|---|
+| Next step: main card and progress card agree and are possible after every action | `nextStep.ts`: "Say hello" always possible | "Say hello to your match" shown although no match shared a contact |
+| No two example flats share a cover | `sample.ts`: f02 given f01's cover | sample-f01 and sample-f02 share the cover |
+| A typed contact without the tick cannot move on silently (Next and Skip) | `RoommateProfile.tsx`: the question switched off | "Step 2 of 6" not shown |
+
+The next-step check covers the roommate search only (one progress card). It does not cover flat, bonus or service cards.
+
+### Full suite (`node qa-family/all.mjs`, run once)
+
+| Script | Passed | Failed | Seconds |
+|---|---|---|---|
+| a11y | 34 | 0 | 58 |
+| journeys | 86 | 0 | 219 |
+| buttons | 186 | 0 | 490 |
+| sweep, inside the run | no result | hung, stopped by hand | 1776 |
+| sweep, re-run alone with `--jobs=2` | 152 | 0 | 322 |
+| Total of the full run | | | **1835, far over 300** |
+
+In the full run every 1905x950 page load timed out (30 s), then sweep wrote nothing for over 20 minutes and I stopped its process.
+Alone it passed. The cause is not confirmed (about 4 GB memory was free; three scripts run side by side).
+`all.mjs` now stops any script after 15 minutes. That guard was syntax-checked, not triggered.
+Even without the hang, buttons took 490 s here (204 s in the earlier table), so the run was not under 300 s.
+
+### Stale or weak test code fixed
+
+- `lib.mjs` `createProfile`: leaves the contact field empty; waits for the wizard and its "Step n of 6" line
+  (at 1440 the first step could be read before the form had loaded, so it counted 7 steps).
+
+### Copy fix
+
+FAQ and /roommates said both people must have shared a contact to write. In the app you can write to a match who shared one.
+
+### Visible mascot images per public page, 1920x1080 (not Home)
+
+| Page | Whole page | Most on one screen |
+|---|---|---|
+| /feed | **4** | 3 |
+| /how-it-works | **4** | 3 |
+| /services, /roommates, /for-realtors, /for-universities, /legal-help, /faq, /contact | 3 | 1 to 2 |
+| /flats, /flats/sample-f01, /legal | 2 | 1 to 2 |
+| /bonuses, /login, /signup, /forgot-password, not-found | 1 | 1 |
+
+### Not verified
+
+Supabase mode; a real email app behind "Say hello"; a real screen reader; "Add to my dashboard" for the Carinthia entry;
+`src/components/cards/TrackerCard.tsx` is now unused and was left in place.

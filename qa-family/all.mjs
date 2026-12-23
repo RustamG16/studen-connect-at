@@ -22,7 +22,9 @@ async function run(name) {
         text += d;
         out.write(d);
       });
-    child.on("close", done);
+    /* A hung browser must not hang the run: stop this script (our own child) after 15 minutes. */
+    const stop = setTimeout(() => { console.log(`${name}: FAIL no result after 900 s, stopped`); child.kill(); }, 900000);
+    child.on("close", (c) => { clearTimeout(stop); done(c); });
   });
   out.end();
   for (const line of text.split("\n")) if (line.startsWith("FAIL")) console.log(`${name}: ${line}`);
