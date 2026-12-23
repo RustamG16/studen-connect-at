@@ -137,3 +137,26 @@ Open from review 3, not fixed: dashboard next step wrong or contradicting after 
 Incident: the roll-out took over 3 hours, about 2 of them slow test scripts run seven times. Rule added to the Design plugin (0.4.2, `visual-qa`: "Keep the test run short").
 
 Not verified: the fast suite ran once after the last fix (flakiness unknown), Supabase mode, a real phone, Safari, Firefox, a screen reader.
+
+## Round 2c (23 Dec 2026)
+
+Fix round on the ten problems from review 3. Local commits `cc2a72e`, `f0c25f1`, `935f717`, `9a80b44`, `77e1160`. Nothing pushed.
+
+| Blind review (Opus, site-critic) | Score | Note |
+|---|---|---|
+| Review 3 | 78 | no cap |
+| Review 4, after this round | 78 | no cap; Usability 22 to 23, Content 8 to 7 |
+
+Fixed: one function for the dashboard next step, contact choice in the roommate profile, six example roommates per city (some with a contact), publish form errors in view, fewer Libis, short steps row on /roommates, no photo used twice, filled empty tiles, Carinthia and Styria housing aid from the official pages.
+
+New problems from review 4, not fixed:
+1. The wording check lets "No Muslims please" and "No Turks." through (religion and nationalities are not covered). Fix before any realtor uses the site.
+2. No free "first weeks" path (address registration, insurance, bank), although the home page promises four steps.
+3. Flat search: "Wien" finds nothing; no "Show N flats" button in the phone filter; label covered on the no-photo first card.
+4. Checklist and bonus tracker do not share their ticks.
+5. A match without a contact is a dead end; no warning when group members want different cities.
+6. /services and /legal-help show internal notes ("So we changed the plan").
+
+Tests: a11y 34/0, journeys 86/0, buttons 186/0, sweep 152/0. The full run took 1835 s, not under 300 s: sweep hung at 1905x950 inside the full run (cause not confirmed, passed alone in 322 s), buttons took 490 s. `all.mjs` now stops a script after 15 minutes (only syntax-checked). The under-5-minutes goal is not met at the moment.
+
+Not verified: Supabase mode, a real phone, Safari, Firefox, a screen reader, the Carinthia and Styria figures by a second reader, `/feed` and `/how-it-works` have 4 Libis on the whole page (3 on one screen). Unused file left: `src/components/cards/TrackerCard.tsx`.
