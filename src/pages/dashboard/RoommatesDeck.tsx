@@ -37,7 +37,7 @@ export default function RoommatesDeck() {
 
   return (
     <>
-      <AppHero title={t.title} lead={t.lead} pose="phone" tone="lagoon" compact className="!mb-4 [@media(max-height:700px)]:!mb-2 [@media(max-height:700px)]:[&>div]:!py-2" />
+      <AppHero title={t.title} lead={t.lead} pose="phone" tone="lagoon" compact className="!mb-4 [@media(max-height:700px)]:!mb-2 [@media(max-height:700px)]:[&>div]:!py-2 [@media(max-height:700px)]:[&_img]:!w-11" />
       {data && !me && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
           <EmptyState title={t.noProfileTitle} text={t.noProfileText} pose="welcome" className="justify-center rounded-[2rem] py-12">

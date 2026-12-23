@@ -4,7 +4,7 @@ import PoseSwap from "@/components/family/PoseSwap";
 import type { MascotPose } from "@/components/family/Mascot";
 import { cn } from "@/lib/utils";
 
-export const tileTones = {
+const tileTones = {
   sun: "ground-sun",
   lagoon: "ground-lagoon",
   surface: "bg-surface",

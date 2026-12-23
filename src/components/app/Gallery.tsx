@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight, Images } from "lucide-react";
 import { Mascot } from "@/components/family/Mascot";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
@@ -34,6 +34,8 @@ function Credit({ path, className }: { path: string; className?: string }) {
 export default function Gallery({ photos, title, overlay }: { photos: string[]; title: string; overlay?: ReactNode }) {
   const [open, setOpen] = useState<number | null>(null);
   const [seen, setSeen] = useState(0);
+  /* The viewer has no Radix trigger, so it remembers where focus came from. */
+  const opener = useRef<HTMLElement | null>(null);
   const all = photos.length;
 
   if (!all) {
@@ -66,7 +68,7 @@ export default function Gallery({ photos, title, overlay }: { photos: string[]; 
             const info = photoInfo(path);
             return (
               <li key={`${path.slice(-40)}-${i}`} className={cn("w-full shrink-0 snap-center md:min-h-0 md:min-w-0", i < shown ? layouts[shown][i] : "md:hidden")}>
-                <button type="button" onClick={() => setOpen(i)} aria-label={t.open(i + 1, all)} className="group block h-full w-full overflow-hidden focus-visible:!outline-offset-[-4px]">
+                <button type="button" onClick={(e) => { opener.current = e.currentTarget; setOpen(i); }} aria-label={t.open(i + 1, all)} className="group block h-full w-full overflow-hidden focus-visible:!outline-offset-[-4px]">
                   <img
                     src={info.src}
                     srcSet={info.srcSet}
@@ -84,7 +86,7 @@ export default function Gallery({ photos, title, overlay }: { photos: string[]; 
         {all > 1 && (
           <>
             <span aria-hidden className="pointer-events-none absolute bottom-3 right-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold md:hidden">{t.count(Math.min(seen, all - 1) + 1, all)}</span>
-            <button type="button" onClick={() => setOpen(0)} className="absolute bottom-4 right-4 hidden min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold shadow-card-hover active:scale-[0.97] md:inline-flex">
+            <button type="button" onClick={(e) => { opener.current = e.currentTarget; setOpen(0); }} className="absolute bottom-4 right-4 hidden min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold shadow-card-hover active:scale-[0.97] md:inline-flex">
               <Images className="h-4 w-4" aria-hidden />
               {t.all(all)}
             </button>
@@ -94,7 +96,7 @@ export default function Gallery({ photos, title, overlay }: { photos: string[]; 
       <Credit path={photos[0]} className="mt-1 px-2" />
 
       <Dialog open={open !== null} onOpenChange={(o) => !o && setOpen(null)}>
-        <DialogContent className="max-h-[96svh] w-[96vw] max-w-6xl gap-2 overflow-y-auto rounded-3xl p-3 pt-14 md:p-4 md:pt-14" data-lenis-prevent aria-describedby={undefined} onKeyDown={keys}>
+        <DialogContent className="max-h-[96svh] w-[96vw] max-w-6xl gap-2 overflow-y-auto rounded-3xl p-3 pt-14 md:p-4 md:pt-14" data-lenis-prevent aria-describedby={undefined} onKeyDown={keys} onCloseAutoFocus={(e) => { e.preventDefault(); opener.current?.focus(); }}>
           <DialogTitle className="absolute left-4 top-4 max-w-[calc(100%-5rem)] truncate text-base">{title}</DialogTitle>
           {open !== null && (
             <>
