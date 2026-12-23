@@ -1,5 +1,8 @@
 # Marketing setup for Care4Students and Education4Students
 
+**Second in line.** Run `CONVENIUM-SYSTEM-PROMPT.md` (same folder) first. That run may give Marketing a `lead`
+skill and a plugin entry; if it did, sections A2 and A5 here are out of date on that point, so follow the new lead.
+
 Written 23 Dec 2026 by Caelum in the Care4Students chat. Two parts:
 **Part A** is the brief (facts the agent needs). **Part B** is the prompt to paste into a new chat.
 Open the new chat in `C:/Users/marij/Projects/Convenium.World/convenium-marketing`, in plan mode.
