@@ -74,6 +74,7 @@ export const appText = {
   },
   services: {
     title: "My services",
+    retired: "A service we no longer offer",
     lead: "Coaching you asked about. Nothing can be bought yet, and prices are proposals.",
     browse: "See services",
     emptyTitle: "No requests yet",

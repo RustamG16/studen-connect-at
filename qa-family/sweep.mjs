@@ -11,7 +11,7 @@ const SIZES = [[1265, 600], [1440, 780], [1905, 950], [390, 844]];
 const BANNED = /completely free|5,000\+|1,200\+|2,400\+|8,640|95% match/i;
 
 mkdirSync(L.SHOTS, { recursive: true });
-const browser = await L.launch();
+let browser;
 const failures = [];
 const fail = (size, route, reason) => { failures.push({ size, route, reason: reason.slice(0, 120) }); console.log(`FAIL ${size} ${route} - ${reason}`); };
 
@@ -61,7 +61,10 @@ async function check(page, errors, size, route, name) {
   for (const e of errors.splice(0)) fail(size, route, `console: ${e.text}`);
 }
 
-for (const [width, height] of SIZES) {
+// One browser per size: in a single long-lived one the renderer ran out of memory at the last size.
+for (const [width, height] of SIZES.filter(([w]) => !process.env.QA_WIDTH || `${w}` === process.env.QA_WIDTH)) {
+  await browser?.close();
+  browser = await L.launch();
   const viewport = { width, height };
   const size = `${width}x${height}`;
   const { state, ids } = await seeded(viewport);

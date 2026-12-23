@@ -62,7 +62,7 @@ export default function MyServices() {
           <h2 className="type-subtitle mb-4">{t.requests}</h2>
           <ul className="space-y-3">
             {data.requests.map((r) => {
-              const name = getService(r.serviceId)?.name ?? r.serviceId;
+              const name = getService(r.serviceId)?.name ?? t.retired;
               const mail = r.serviceId in common.serviceMail ? common.serviceMail[r.serviceId as keyof typeof common.serviceMail] : null;
               return (
                 <li key={r.id} data-reveal className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-3xl p-5">

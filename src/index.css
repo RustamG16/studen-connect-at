@@ -62,7 +62,7 @@
 
     --pad-inline: clamp(1.25rem, 2.5vw, 3rem);
     --section-y: clamp(5rem, 10vh, 9rem);
-    --content-max: 1920px;
+    --content-max: 2240px;
     --content-width: min(92vw, var(--content-max));
     --tab-h: 0px;
   }

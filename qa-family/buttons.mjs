@@ -59,7 +59,7 @@ const pageRows = [
     await expectPath(p, /^\/realtor\/posts\/[^/]+\/edit/);
   }],
   ...REDIRECTS.map(([a, b]) => [`redirect ${a} -> ${b}`, a.startsWith("/dashboard"), async (p) => { await go(p, a); await expectPath(p, b); }]),
-  ["page * Not Found", false, async (p) => { await go(p, "/no-such-page"); await expectText(p, /not found|lost|no such page/i); await need(p, /take me home|go home|back to (the )?(start|home)/i); }],
+  ["page * Not Found", false, async (p) => { await go(p, "/no-such-page"); await expectText(p, /not found|does not exist|lost|no such page/i); await need(p, /take me home|go home|back to (the )?(start|home)/i); }],
 ];
 
 /* ---------- Buttons table (one entry per row) ---------- */
@@ -97,7 +97,6 @@ const rows = [
     await go(p, "/services");
     await all(
       () => expectMailto(p, /arrival coaching/i),
-      () => expectMailto(p, /study start/i),
       () => expectMailto(p, /consulting hour/i),
       () => from(p, "/services", /start free|start for free/i, "/signup"),
     );

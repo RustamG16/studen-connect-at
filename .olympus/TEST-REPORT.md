@@ -252,3 +252,49 @@ Model: claude-sonnet-5-6. After the changes: buttons.mjs 186 PASS / 0 FAIL / 0 c
 | c.txt | Deleted | git status |
 
 QA scripts changed with the site: `buttons.mjs` picks the city from the drop-down on desktop and accepts a "no contact" note (never an email without a recipient); `a11y.mjs` uses the drop-down for the Flip check and now expects the still picture on the match screen (the clip was removed in the previous fix round, after that script's last run).
+
+## Round 2: all pages adapted to the home design (23 Dec 2026)
+
+Model: claude-sonnet-5-6. Branch family-redesign after merging the public-pages and app-pages branches (no conflicts).
+On-device mode, the dev server on http://localhost:8080.
+
+| Check | Result |
+|---|---|
+| `npm run build` | ok (the chunk over 500 kB warning remains) |
+| `npm run lint` | 0 errors, 12 fast-refresh warnings (`.claude` worktree copies are now ignored) |
+| `buttons.mjs` 1440 and 390, run one size at a time | 93 + 93 PASS, 0 console error routes |
+| `journeys.mjs` | 32 PASS, 0 FAIL |
+| `sweep.mjs`, 35 routes at 1265, 1440, 1905, 390 | 0 failures |
+| `a11y.mjs` | 34 PASS, 0 failures |
+| 8 main routes at 390, 1265, 1440, 1905, 2560 | no horizontal scroll, no console errors or warnings, still with reduced motion, no focus target without a focus style, no example photo without "Example" |
+
+### Content width (share of the viewport)
+
+| Width | `/` | Public pages | Dashboard, realtor |
+|---|---|---|---|
+| 1265 | 100% (full-bleed bands) | 89.9% | 96.2% |
+| 1440 | 100% | 92% | 96.6% |
+| 1905 | 100% | 92% (1753 px) | 96.5% |
+| 2560 | 100% | 87.5% (2240 px), was 75% (1920 px) | 96.4% |
+| 390 | 100% | 89.7% | 91.8% |
+
+Keyboard: the only targets Tab did not reach are the links inside the closed "Photo credits" box on /flats.
+Opening the box is a normal Tab stop.
+
+### Fixed in this pass
+
+- Content cap raised from 1920 px to 2240 px (`--content-max`), so pages fill 2560 screens. No change below about 2087 px.
+- Dashboard of a new account: Libi's line was unreadable on the dark panel, and the orange circle ran under the text at 1265.
+- A stored request for the removed package showed its raw id; it now says "A service we no longer offer".
+- QA scripts: removed the "Study start" button check, accepted the new Not Found wording, one browser per size in
+  `sweep.mjs` (in one long-lived browser the pages crashed at the last size; alone, 390 had 0 failures).
+
+### Still open
+
+- The sweep crash is most likely memory in the test browser; this is not proven.
+- One phone run of `buttons.mjs` reported "no h1" on /dashboard once. Six repeat loads and a full rerun passed.
+- /reset-password exists only with Supabase, so its new layout was not seen.
+- Libi's teal is weak on teal tiles; the same example photos repeat on wide screens; most heroes share one shape.
+- The link to Education4Students is in the desktop menu only from 1700 px (footer and cards always have it).
+- Owner decision: keep "Help with grant or permit forms" and the residence permit texts (read here as legal information).
+- `art/RoomScene.tsx` is no longer used.

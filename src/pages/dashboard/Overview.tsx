@@ -84,7 +84,7 @@ export default function Overview() {
       {data && (
         <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
           <section data-reveal className="on-dark relative flex min-h-[20rem] flex-col overflow-hidden rounded-[2rem] bg-depth p-6 text-white md:p-8 lg:col-span-7 lg:row-span-2 xl:col-span-8 3xl:p-12">
-            <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-warm md:h-96 md:w-96 3xl:h-[34rem] 3xl:w-[34rem]" />
+            <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-warm md:h-96 md:w-96 lg:h-72 lg:w-72 xl:h-96 xl:w-96 3xl:h-[34rem] 3xl:w-[34rem]" />
             <div className="relative z-10 max-w-xl pb-40 sm:pb-0 sm:pr-40 lg:pr-24 xl:pr-44 3xl:max-w-2xl">
               {priority ? (
                 <>
@@ -116,7 +116,7 @@ export default function Overview() {
                     <Button size="lg" asChild><Link to="/flats">{t.findFlat}</Link></Button>
                     <Button variant="pill-light" size="lg" asChild><Link to="/dashboard/roommates/profile">{t.findRoommates}</Link></Button>
                   </div>
-                  <LibiLine face={false} className="mt-5">{t.libi}</LibiLine>
+                  <LibiLine face={false} className="mt-5 [&>span]:bg-surface">{t.libi}</LibiLine>
                 </>
               )}
             </div>
