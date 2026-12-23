@@ -39,7 +39,7 @@ Phone: bottom tab bar in the dashboard. Not used: black ground, neon, countdowns
 
 - `Mascot pose="…"`: WebP 600 / 1200, clips as MP4 + poster; reduced motion or data-saver shows the poster. Generated, never hand-drawn SVG.
 - Poses and clips: PLAN section 2.
-- `FamilyLoader name="Care4Students"`: `src/assets/loading.json` via `lottie-react`, name below, 1.4 s on full load;
+- `FamilyLoader name="Care4Students"`: `src/assets/loading.json` via `lottie-react`, name below, 1.4 s on the first full load in a tab;
   reduced motion shows a still frame + name. The artwork's cyan is kept so both sites match.
 
 ## Motion

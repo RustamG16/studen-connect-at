@@ -1,3 +1,4 @@
+import { Users, House } from "lucide-react";
 import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
@@ -37,12 +38,12 @@ export default function Group() {
       <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="box" />
       {data && !view && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
-          <EmptyState title={t.emptyTitle} text={t.emptyText} pose="welcome" className="justify-center rounded-[2rem] py-14">
+          <EmptyState title={t.emptyTitle} text={t.emptyText} pose={null} className="justify-center rounded-[2rem] py-14">
             <Button variant="warm" asChild><Link to="/dashboard/roommates/matches">{t.matches}</Link></Button>
           </EmptyState>
           <div className="grid gap-4">
-            <Tile to="/dashboard/roommates" tone="lagoon" poses={["welcome", "high-five"]} {...u.roommates} />
-            <Tile to="/flats" tone="depth" poses={["map", "key"]} {...u.browse} />
+            <Tile to="/dashboard/roommates" tone="lagoon" icon={Users} {...u.roommates} />
+            <Tile to="/flats" tone="depth" icon={House} {...u.browse} />
           </div>
         </div>
       )}

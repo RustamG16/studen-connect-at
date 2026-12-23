@@ -1,7 +1,6 @@
 import { Link } from "react-router-dom";
-import { Heart } from "lucide-react";
+import { Heart, ImageOff } from "lucide-react";
 import { photoInfo } from "@/components/app/photos";
-import { Mascot } from "@/components/family/Mascot";
 import { toast } from "sonner";
 import { useAuthIntent } from "@/hooks/useAuthIntent";
 import { isBoosted, monthlyTotal, store } from "@/data/store";
@@ -12,12 +11,12 @@ import { cn } from "@/lib/utils";
 import ExampleBadge from "./ExampleBadge";
 
 /** The cover photo. A listing without one says so: a stock picture would pretend to show the flat. */
-export function FlatPhoto({ flat, className, sizes = "(min-width: 768px) 33vw, 100vw" }: { flat: Flat; className?: string; sizes?: string }) {
+export function FlatPhoto({ flat, className, sizes = "(min-width: 768px) 33vw, 100vw", bare }: { flat: Flat; className?: string; sizes?: string; /** Small tiles with text on them: the icon only, high up. */ bare?: boolean }) {
   if (!flat.photos[0]) {
     return (
-      <span className={cn("ground-lagoon flex h-full w-full flex-col items-center justify-center gap-1 pb-[18%]", className)}>
-        <Mascot pose="key" size={160} className="h-2/5 w-auto object-contain" />
-        <span className="text-sm font-bold text-ink">{common.labels.noPhoto}</span>
+      <span className={cn("ground-lagoon flex h-full w-full flex-col items-center justify-center gap-2 pb-[18%]", className, bare && "!justify-start !pb-0 pt-[22%]")}>
+        <ImageOff className="h-8 w-8 text-depth" aria-hidden />
+        <span className={bare ? "sr-only" : "text-sm font-bold text-ink"}>{common.labels.noPhoto}</span>
       </span>
     );
   }
@@ -69,9 +68,9 @@ export default function FlatCard({ flat, saved = false, onToggleSave, className,
           <span className="absolute inset-0">
             <FlatPhoto flat={flat} sizes={big ? "(min-width: 768px) 60vw, 100vw" : "(min-width: 1536px) 24vw, (min-width: 640px) 48vw, 100vw"} className={cn("transition-transform duration-500 motion-safe:group-hover:scale-105", !flat.photos[0] && "!justify-start !pb-0 pt-[18%]")} />
           </span>
-          {!!flat.photos[0] && <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />}
+          {!!flat.photos[0] && <span aria-hidden className={cn("absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent", big && "[@media(min-width:1024px)_and_(max-height:850px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:850px)]:top-0 [@media(min-width:1024px)_and_(max-height:850px)]:rotate-180")} />}
           <FlatBadges flat={flat} className="absolute left-3 top-3 max-w-[calc(100%-4.5rem)]" />
-          <span className={cn("absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 p-4", big && "md:p-6", flat.photos[0] ? "text-white" : "bg-ink/90 text-white")}>
+          <span className={cn("absolute inset-x-0 bottom-0 flex flex-col items-start gap-1.5 p-4", big && "md:p-6 [@media(min-width:1024px)_and_(max-height:850px)]:bottom-auto [@media(min-width:1024px)_and_(max-height:850px)]:top-0 [@media(min-width:1024px)_and_(max-height:850px)]:pt-14", flat.photos[0] ? "text-white" : "bg-ink/90 text-white")}>
             <span className={cn("rounded-full bg-white px-3 py-1 font-extrabold text-ink", big ? "text-xl md:text-2xl" : "text-base")}>
               €{monthlyTotal(flat)} <span className="text-xs font-semibold">{common.labels.perMonth}</span>
             </span>

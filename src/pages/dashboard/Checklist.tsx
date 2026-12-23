@@ -1,4 +1,4 @@
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Euro, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
 import AppHero from "@/components/app/AppHero";
 import Tile, { Split } from "@/components/app/Tile";
@@ -74,8 +74,8 @@ export default function Checklist() {
                 <div className="h-full origin-left bg-depth transition-transform duration-300" style={{ transform: `scaleX(${counted.length ? ready / counted.length : 0})` }} />
               </div>
             </div>
-            <Tile to="/dashboard/bonuses" tone="warm" poses={["coin", "celebrate"]} {...u.myBonuses} />
-            <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} className="sm:col-span-2 xl:col-span-1" {...u.legal} />
+            <Tile to="/dashboard/bonuses" tone="warm" icon={Euro} {...u.myBonuses} />
+            <Tile to="/legal-help" tone="depth" icon={Scale} className="sm:col-span-2 xl:col-span-1" {...u.legal} />
           </>
         }
       >

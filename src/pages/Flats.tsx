@@ -114,7 +114,7 @@ export default function Flats() {
   return (
     <PageShell title={common.pageTitles.flats} className="!pb-0 md:!pt-24">
       <div className="page-shell pb-16">
-        <AppHero title={t.title} lead={t.lead} pose="map" scene="old-town" className="mb-3 md:mb-4" />
+        <AppHero title={t.title} lead={t.lead} pose="map" scene="old-town" compact className="mb-3 md:mb-4" />
         {data?.flats.some((f) => f.isExample) && <StatusNote className="mb-3 md:mb-4">{t.exampleNotice}</StatusNote>}
         <div className="surface-card p-3">
           <div className="flex flex-wrap items-end gap-2">

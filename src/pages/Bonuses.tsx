@@ -51,12 +51,12 @@ function BonusCard({ bonus, result, added }: { bonus: Bonus; result?: Result; ad
   return (
     <article data-flip-id={bonus.id} aria-labelledby={`bonus-${bonus.id}`} className="surface-card flex flex-col gap-3 rounded-[2rem] p-6 transition-shadow duration-300 hover:shadow-card-hover">
       <div>
-        {result && <StatusBadge status={result.status} className="mb-3" />}
+        {result && <StatusBadge status={result.status} label={bonus.discount && result.status === "open" ? t.discountFits : undefined} className="mb-3" />}
         <h3 id={`bonus-${bonus.id}`} className="type-subtitle">{bonus.name}</h3>
       </div>
       <dl className="space-y-3 text-sm">
         <div>
-          <dt className="font-extrabold">{t.amount}</dt>
+          <dt className="font-extrabold">{bonus.discount ? t.price : t.amount}</dt>
           <dd>{bonus.amount}</dd>
         </div>
         <div>
@@ -147,7 +147,15 @@ export default function Bonuses() {
 
   return (
     <PageShell title={common.pageTitles.bonuses} className="!pb-0">
-      <PageHero title={t.title} lead={t.lead} libi={t.libi} status={t.status} scene={{ pose: "coin", ground: "warm" }} />
+      <PageHero
+        title={t.title}
+        lead={t.lead}
+        libi={t.libi}
+        status={t.status}
+        actions={<Button variant="warm" size="lg" onClick={() => jumpTo("checker")}>{t.start}</Button>}
+        scene={{ pose: "coin", ground: "warm", className: "lg:!h-[clamp(18rem,46svh,40rem)]" }}
+        low
+      />
 
       <SectionShell id="checker" tabIndex={-1} tone="depth" stacked aria-labelledby="checker-title">
         <h2 id="checker-title" className="type-title">{t.checkerTitle}</h2>
@@ -222,7 +230,16 @@ export default function Bonuses() {
         )}
         {withResults && filter !== "all" && <p className="mt-4 text-sm">{t.explain[filter]}</p>}
         <div ref={ref} className="mt-8 grid gap-5 md:grid-cols-2 wide:grid-cols-3">
-          {visible.map((r) => (
+          {visible.filter((r) => !r.bonus.discount).map((r) => (
+            <BonusCard key={r.bonus.id} bonus={r.bonus} result={r.result} added={added.has(r.bonus.id)} />
+          ))}
+          {visible.some((r) => r.bonus.discount) && (
+            <div className="col-span-full mt-5">
+              <h2 className="type-subtitle">{t.discountsTitle}</h2>
+              <p className="mt-1 text-ink-2">{t.discountsLead}</p>
+            </div>
+          )}
+          {visible.filter((r) => r.bonus.discount).map((r) => (
             <BonusCard key={r.bonus.id} bonus={r.bonus} result={r.result} added={added.has(r.bonus.id)} />
           ))}
         </div>

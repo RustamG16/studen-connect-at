@@ -1,3 +1,4 @@
+import { Heart, LifeBuoy } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
@@ -140,8 +141,8 @@ export default function Settings() {
           </section>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:col-span-2 2xl:col-span-1 2xl:grid-cols-1">
-          <Tile to="/dashboard/flats" tone="teal" poses={["key", "celebrate"]} {...u.savedFlats} />
-          <Tile to="/dashboard/help" tone="depth" poses={["legal", "explain"]} {...u.help} />
+          <Tile to="/dashboard/flats" tone="teal" icon={Heart} {...u.savedFlats} />
+          <Tile to="/dashboard/help" tone="depth" icon={LifeBuoy} {...u.help} />
         </div>
       </div>
     </>

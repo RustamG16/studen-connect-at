@@ -40,6 +40,8 @@ export interface Bonus {
   what: string;
   authority: string;
   amount: string;
+  /** A cheaper price you pay, not money you get. Listed apart. */
+  discount?: boolean;
   conditions: string[];
   nextWindow: string;
   officialUrl: string;
@@ -377,6 +379,7 @@ export const bonuses: Bonus[] = [
   {
     id: "klimaticket-jugend",
     name: "KlimaTicket Ö Jugend (youth travel ticket)",
+    discount: true,
     what: "A cheaper yearly travel ticket for young people. A discount, not a grant.",
     authority: "KlimaTicket",
     amount: "You pay €1,050 per year (2026 price). The price changes on 1 Jan 2027. Check the official page.",
@@ -399,6 +402,7 @@ export const bonuses: Bonus[] = [
   {
     id: "vienna-youth-pass",
     name: "Vienna yearly pass for people under 26",
+    discount: true,
     what: "A cheaper yearly ticket for public transport in Vienna. It is a discount, not a grant. The old semester ticket no longer exists.",
     authority: "Wiener Linien",
     amount:

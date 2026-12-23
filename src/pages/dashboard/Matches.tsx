@@ -1,3 +1,4 @@
+import { UsersRound, Heart } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -49,13 +50,13 @@ export default function Matches() {
       <Split
         aside={
           <>
-            <Tile to="/dashboard/roommates/group" tone="sun" poses={["box", "celebrate"]} {...u.group} />
-            <Tile to="/dashboard/flats" tone="depth" poses={["key", "map"]} {...u.savedFlats} />
+            <Tile to="/dashboard/roommates/group" tone="sun" icon={UsersRound} {...u.group} />
+            <Tile to="/dashboard/flats" tone="depth" icon={Heart} {...u.savedFlats} />
           </>
         }
       >
       {data && !data.matches.length && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="welcome" className="rounded-[2rem] py-14">
+        <EmptyState title={t.emptyTitle} text={t.emptyText} pose={null} className="rounded-[2rem] py-14">
           <Button variant="warm" asChild><Link to="/dashboard/roommates">{t.swipe}</Link></Button>
         </EmptyState>
       )}
@@ -67,9 +68,11 @@ export default function Matches() {
               <ProfileCard
                 profile={profile}
                 variant="row"
+                note={<p className="break-words text-sm font-semibold text-ink">{profile.contact ? appText.match.shared(profile.contact) : t.noContact}</p>}
                 className="h-full rounded-3xl"
                 actions={
                   <>
+                    {profile.contact && <Button size="sm" variant="warm" onClick={() => setOpen(profile)}>{appText.match.hello}</Button>}
                     <Button size="sm" variant="outline" onClick={() => setOpen(profile)}>{t.open}</Button>
                     <Button size="sm" disabled={inGroup} onClick={() => void add(profile.id)}>{inGroup ? t.added : t.add}</Button>
                     <ConfirmDialog

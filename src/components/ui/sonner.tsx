@@ -10,6 +10,8 @@ const Toaster = ({ ...props }: ToasterProps) => {
     <Sonner
       position={phone ? "top-center" : "bottom-right"}
       theme="light"
+      /* Sonner brings its own typeface; use the site's. */
+      style={{ fontFamily: "inherit" }}
       className="toaster group"
       toastOptions={{
         classNames: {

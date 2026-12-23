@@ -1,3 +1,4 @@
+import { ListChecks, Scale } from "lucide-react";
 import { Link } from "react-router-dom";
 import EmptyState from "@/components/cards/EmptyState";
 import TrackerCard from "@/components/cards/TrackerCard";
@@ -36,13 +37,13 @@ export default function MyBonuses() {
         <Split
           aside={
             <>
-              <Tile to="/dashboard/checklist" tone="lagoon" poses={["checklist", "celebrate"]} {...u.checklist} />
-              <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} {...u.legal} />
+              <Tile to="/dashboard/checklist" tone="lagoon" icon={ListChecks} {...u.checklist} />
+              <Tile to="/legal-help" tone="depth" icon={Scale} {...u.legal} />
             </>
           }
         >
           {list && !list.length && (
-            <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="think" className="rounded-[2rem] py-14">
+            <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose={null} className="rounded-[2rem] py-14">
               <Button variant="warm" asChild><Link to="/bonuses">{t.check}</Link></Button>
             </EmptyState>
           )}

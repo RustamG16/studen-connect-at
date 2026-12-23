@@ -1,3 +1,4 @@
+import { Newspaper, Info, CirclePlus } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
@@ -75,12 +76,12 @@ export default function RealtorHome() {
         <Split
           aside={
             <>
-              <Tile to="/realtor/posts" tone="depth" poses={["phone", "explain"]} {...u.posts} />
-              <Tile to="/for-realtors" tone="lagoon" poses={["point-down", "welcome"]} title={appText.bands.firstTitle} text={appText.bands.firstText} action={appText.bands.realtorAction} />
+              <Tile to="/realtor/posts" tone="depth" icon={Newspaper} {...u.posts} />
+              <Tile to="/for-realtors" tone="lagoon" icon={Info} title={appText.bands.firstTitle} text={appText.bands.firstText} action={appText.bands.realtorAction} />
             </>
           }
         >
-          {data && !data.length && <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose="key" className="rounded-[2rem] py-14" />}
+          {data && !data.length && <EmptyState title={t.emptyTitle} text={t.emptyText} libi={t.libi} pose={null} className="rounded-[2rem] py-14" />}
           <div className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(18rem,1fr))] lg:gap-5">
             {data?.map((f) => (
               <article key={f.id} data-reveal className="surface-card flex min-w-0 flex-col overflow-hidden rounded-[2rem] transition-shadow hover:shadow-card-hover">
@@ -120,7 +121,7 @@ export default function RealtorHome() {
                 </div>
               </article>
             ))}
-            {!!data?.length && data.length < 3 && <Tile to="/realtor/flats/new" tone="sun" poses={["box", "key"]} {...u.listing} className="[&>a>span]:min-h-64" />}
+            {!!data?.length && data.length < 3 && <Tile to="/realtor/flats/new" tone="sun" icon={CirclePlus} {...u.listing} className="[&>a>span]:min-h-64" />}
           </div>
         </Split>
       </div>

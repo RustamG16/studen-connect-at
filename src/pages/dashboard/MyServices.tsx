@@ -1,3 +1,4 @@
+import { Euro, Scale, CircleHelp } from "lucide-react";
 import { Link } from "react-router-dom";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
 import EmptyState from "@/components/cards/EmptyState";
@@ -46,14 +47,14 @@ export default function MyServices() {
       <Split
         aside={
           <>
-            <Tile to="/dashboard/bonuses" tone="warm" poses={["coin", "celebrate"]} {...u.myBonuses} />
-            <Tile to="/legal-help" tone="depth" poses={["legal", "explain"]} {...u.legal} />
-            <Tile to="/faq" poses={["think", "explain"]} className="sm:col-span-2 xl:col-span-1" {...u.faq} />
+            <Tile to="/dashboard/bonuses" tone="warm" icon={Euro} {...u.myBonuses} />
+            <Tile to="/legal-help" tone="depth" icon={Scale} {...u.legal} />
+            <Tile to="/faq" icon={CircleHelp} className="sm:col-span-2 xl:col-span-1" {...u.faq} />
           </>
         }
       >
       {empty && (
-        <EmptyState title={t.emptyTitle} text={t.emptyText} pose="laptop" className="rounded-[2rem] py-14">
+        <EmptyState title={t.emptyTitle} text={t.emptyText} pose={null} className="rounded-[2rem] py-14">
           <Button variant="warm" asChild><Link to="/services">{t.browse}</Link></Button>
         </EmptyState>
       )}

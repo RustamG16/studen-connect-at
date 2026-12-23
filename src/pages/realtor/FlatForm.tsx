@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { Camera, X } from "lucide-react";
+import { Camera, ImageOff, X } from "lucide-react";
 import ListingIssues from "@/components/app/ListingIssues";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import EmptyState from "@/components/cards/EmptyState";
 import AppHero from "@/components/app/AppHero";
-import { Mascot } from "@/components/family/Mascot";
 import LibiLine from "@/components/family/LibiLine";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
@@ -18,6 +17,7 @@ import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { asset } from "@/lib/asset";
 import { imageToDataUrl } from "@/lib/image";
+import { cn } from "@/lib/utils";
 
 const t = appText.flatForm;
 const u = appText.ui;
@@ -37,8 +37,8 @@ const marks = (id: string, error?: string, extra?: boolean) => ({
 
 function Field({ name, label, value, onChange, wide, error, children, ...input }: Omit<InputHTMLAttributes<HTMLInputElement>, "onChange"> & { name: string; label: string; value: string; onChange: (v: string) => void; wide?: boolean; error?: string; children?: ReactNode }) {
   return (
-    <div className={wide ? "sm:col-span-2" : ""}>
-      <label className="block text-sm font-bold">
+    <div className={cn("flex flex-col", wide && "sm:col-span-2")}>
+      <label className="flex flex-1 flex-col justify-between text-sm font-bold">
         {label}
         <input {...input} {...marks(name, error, !!children)} value={value} onChange={(e) => onChange(e.target.value)} className={`${inputClass} ${error || children ? "!border-destructive" : ""}`} />
       </label>
@@ -271,22 +271,25 @@ function Form({ flat, last }: { flat: Flat | null; last?: Flat }) {
     <aside className="hidden space-y-4 xl:sticky xl:top-6 xl:block">
       <div className="ground-sun rounded-[2rem] p-6 shadow-card">
         <h2 className="type-subtitle">{u.preview}</h2>
-        <div className="surface-card mt-3 overflow-hidden rounded-3xl">
+        <div className="relative mt-3 flex aspect-[4/3.4] flex-col justify-end overflow-hidden rounded-[1.75rem] shadow-card">
           {photos[0] ? (
-            <img src={asset(photos[0])} alt="" className="aspect-[4/3] w-full object-cover" />
+            <>
+              <img src={asset(photos[0])} alt="" className="absolute inset-0 h-full w-full object-cover" />
+              <span aria-hidden className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-black/85 via-black/45 to-transparent" />
+            </>
           ) : (
-            <div className="ground-lagoon flex aspect-[4/3] items-end justify-center gap-2 px-4">
-              <Mascot pose="box" size={160} className="h-4/5 w-auto object-contain" />
-              <p className="mb-4 text-sm font-bold">{u.previewPhoto}</p>
+            <div className="ground-lagoon absolute inset-0 flex flex-col items-center gap-2 px-4 pt-[18%]">
+              <ImageOff className="h-8 w-8 text-depth" aria-hidden />
+              <p className="text-center text-sm font-bold">{u.previewPhoto}</p>
             </div>
           )}
-          <div className="space-y-1 break-words p-4">
-            <p className="text-2xl font-extrabold">€{(Number(v.rent) || 0) + (Number(v.costs) || 0)} <span className="text-sm font-semibold text-ink-2">{common.labels.perMonth}</span></p>
-            <p className="font-bold">{v.title.trim() || u.previewTitle}</p>
-            <p className="text-sm text-ink-2">{[v.district.trim(), v.city].filter(Boolean).join(", ")}</p>
+          <div className={cn("relative flex flex-col items-start gap-1.5 break-words p-4 text-white", !photos[0] && "bg-ink/90")}>
+            <p className="rounded-full bg-white px-3 py-1 font-extrabold text-ink">€{(Number(v.rent) || 0) + (Number(v.costs) || 0)} <span className="text-xs font-semibold">{common.labels.perMonth}</span></p>
+            <p className="font-bold leading-snug">{v.title.trim() || u.previewTitle}</p>
+            <p className="text-sm text-white/90">{[v.district.trim(), v.city].filter(Boolean).join(", ")}</p>
           </div>
         </div>
-        <LibiLine className="mt-4">{t.libi}</LibiLine>
+        <LibiLine face={false} className="mt-4">{t.libi}</LibiLine>
       </div>
     </aside>
     </div>

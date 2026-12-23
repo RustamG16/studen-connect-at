@@ -67,13 +67,15 @@ interface HeroProps {
   /** The one status line of the page. */
   status?: string;
   scene: SceneProps;
+  /** Less air below, for a page whose work starts right after. */
+  low?: boolean;
 }
 
 /** The top of a public page: headline and actions beside Libi's scene, then one status line. */
-export default function PageHero({ title, lead, libi, actions, status, scene }: HeroProps) {
+export default function PageHero({ title, lead, libi, actions, status, scene, low }: HeroProps) {
   const ref = useHeroEntrance();
   return (
-    <div ref={ref} className="page-shell pb-16 md:pb-20">
+    <div ref={ref} className={cn("page-shell", low ? "pb-12" : "pb-16 md:pb-20")}>
       <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.05fr] lg:gap-12 wide:gap-20">
         <div>
           <h1 data-split className="type-page wide:text-[5.25rem]">{title}</h1>
@@ -89,7 +91,7 @@ export default function PageHero({ title, lead, libi, actions, status, scene }: 
           <LibiScene {...scene} />
         </div>
       </div>
-      {status && <StatusNote className="mt-10">{status}</StatusNote>}
+      {status && <StatusNote className={low ? "mt-6" : "mt-10"}>{status}</StatusNote>}
     </div>
   );
 }

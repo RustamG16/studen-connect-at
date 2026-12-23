@@ -1,3 +1,4 @@
+import { Heart, UsersRound } from "lucide-react";
 import { useCallback, useState } from "react";
 import { Link } from "react-router-dom";
 import MatchScreen from "@/components/app/MatchScreen";
@@ -9,7 +10,6 @@ import { ProfilePhoto } from "@/components/cards/ProfileCard";
 import ReportDialog from "@/components/cards/ReportDialog";
 import AppHero from "@/components/app/AppHero";
 import Tile from "@/components/app/Tile";
-import { Mascot } from "@/components/family/Mascot";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import { Button } from "@/components/ui/button";
 import { store } from "@/data/store";
@@ -40,12 +40,12 @@ export default function RoommatesDeck() {
       <AppHero title={t.title} lead={t.lead} pose="phone" tone="lagoon" compact className="!mb-4 [@media(max-height:700px)]:!mb-2 [@media(max-height:700px)]:[&>div]:!py-2 [@media(max-height:700px)]:[&_img]:!w-11" />
       {data && !me && (
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] xl:gap-6">
-          <EmptyState title={t.noProfileTitle} text={t.noProfileText} pose="welcome" className="justify-center rounded-[2rem] py-12">
+          <EmptyState title={t.noProfileTitle} text={t.noProfileText} pose={null} className="justify-center rounded-[2rem] py-12">
             <Button variant="warm" asChild><Link to="/dashboard/roommates/profile">{t.create}</Link></Button>
           </EmptyState>
           <div className="grid gap-4">
-            <Tile to="/dashboard/roommates/matches" tone="sun" poses={["think", "high-five"]} title={appText.matches.title} text={appText.matches.lead} action={t.seeMatches} />
-            <Tile to="/dashboard/roommates/group" tone="depth" poses={["box", "celebrate"]} {...u.group} />
+            <Tile to="/dashboard/roommates/matches" tone="sun" icon={Heart} title={appText.matches.title} text={appText.matches.lead} action={t.seeMatches} />
+            <Tile to="/dashboard/roommates/group" tone="depth" icon={UsersRound} {...u.group} />
           </div>
         </div>
       )}
@@ -53,7 +53,7 @@ export default function RoommatesDeck() {
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_17.5rem] xl:grid-cols-[minmax(0,1fr)_minmax(22rem,1.2fr)_minmax(0,1fr)]">
           <div className="ground-sun hidden flex-col items-center gap-4 rounded-[2rem] p-6 text-center xl:flex">
             <p className="font-bold">{appText.match.steps.join(" → ")}</p>
-            <Mascot pose={data.matches.length ? "celebrate" : "high-five"} size={280} className="w-40 3xl:w-56" />
+            <Heart aria-hidden className="h-16 w-16 fill-warm text-ink" />
           </div>
           <div className="min-w-0">
             {me.hidden && (
@@ -78,7 +78,7 @@ export default function RoommatesDeck() {
               </>
             ) : (
               <>
-                <EmptyState title={t.endTitle} text={t.endText} libi={t.libi} pose="rest">
+                <EmptyState title={t.endTitle} text={t.endText} libi={t.libi} pose={null}>
                   <Button variant="warm" asChild><Link to="/dashboard/roommates/profile">{t.editFilters}</Link></Button>
                   <Button variant="outline" asChild><Link to="/dashboard/roommates/matches">{t.seeMatches}</Link></Button>
                 </EmptyState>

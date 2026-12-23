@@ -1,11 +1,10 @@
 import { Link } from "react-router-dom";
-import { Check } from "lucide-react";
+import { Check, ListChecks, Euro, LifeBuoy } from "lucide-react";
 import LibiLine from "@/components/family/LibiLine";
 import { FlatPhoto } from "@/components/cards/FlatCard";
 import ExampleBadge from "@/components/cards/ExampleBadge";
 import TrackerCard from "@/components/cards/TrackerCard";
 import { Mascot } from "@/components/family/Mascot";
-import PoseSwap from "@/components/family/PoseSwap";
 import PageHeader from "@/components/layout/PageHeader";
 import { usePageTitle } from "@/components/layout/usePageTitle";
 import FlatStrip from "@/components/app/FlatStrip";
@@ -60,8 +59,13 @@ export default function Overview() {
   if (data && !isNew) {
     const open = data.trackers.filter((x) => x.steps.some((s) => !s.doneAt));
     const tracker = open.find((x) => x.steps.some((s) => s.doneAt)) ?? open[0];
-    const step = tracker?.steps.find((s) => !s.doneAt);
-    if (tracker && step) {
+    /* With no address to write to, "say hello" is not a next step: the group is. */
+    const silent = data.matches.length > 0 && !data.matches.some((m) => m.profile.contact);
+    const step = tracker?.steps.find((s) => !s.doneAt && !(silent && s.id === "match"));
+    const group: Priority = { title: t.groupTitle, text: t.groupText, action: { label: t.goMatches, to: "/dashboard/roommates/matches" } };
+    if (silent && tracker?.kind === "roommate-search" && (!step || step.id === "group")) {
+      priority = group;
+    } else if (tracker && step) {
       priority = {
         title: step.label,
         text: t.inTracker(tracker.title),
@@ -69,6 +73,7 @@ export default function Overview() {
         step: { trackerId: tracker.id, stepId: step.id },
       };
     } else if (!data.profile) priority = { title: t.createProfileTitle, text: t.createProfileText, action: { label: t.createProfile, to: "/dashboard/roommates/profile" } };
+    else if (silent) priority = group;
     else if (data.matches.length) priority = { title: t.matchTitle, text: t.matchText, action: { label: t.goMatches, to: "/dashboard/roommates/matches" } };
     else if (data.saved.length) priority = { title: t.savedTitle, text: t.savedText, action: { label: t.goSaved, to: "/dashboard/flats" } };
     else priority = { title: t.swipeTitle, text: t.swipeText, action: { label: t.goSwipe, to: "/dashboard/roommates" } };
@@ -84,8 +89,8 @@ export default function Overview() {
       {data && (
         <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
           <section data-reveal className="on-dark relative flex min-h-[20rem] flex-col overflow-hidden rounded-[2rem] bg-depth p-6 text-white md:p-8 lg:col-span-7 lg:row-span-2 xl:col-span-8 3xl:p-12">
-            <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-warm md:h-96 md:w-96 lg:h-72 lg:w-72 xl:h-96 xl:w-96 3xl:h-[34rem] 3xl:w-[34rem]" />
-            <div className="relative z-10 max-w-xl pb-40 sm:pb-0 sm:pr-40 lg:pr-24 xl:pr-44 3xl:max-w-2xl">
+            <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-warm md:h-96 md:w-96 lg:h-72 lg:w-72 xl:h-96 xl:w-96 3xl:h-[28rem] 3xl:w-[28rem]" />
+            <div className="relative z-10 max-w-xl pb-40 sm:pb-0 sm:pr-40 lg:pr-24 xl:pr-44">
               {priority ? (
                 <>
                   <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.nextStep}</p>
@@ -131,7 +136,7 @@ export default function Overview() {
                 <span className="mt-auto flex gap-2 pt-2">
                   {savedFlats.slice(0, 3).map((f) => (
                     <span key={f.id} className="relative block aspect-[4/3] w-1/3 overflow-hidden rounded-2xl">
-                      <FlatPhoto flat={f} sizes="12vw" />
+                      <FlatPhoto flat={f} bare sizes="12vw" />
                       {f.isExample && <ExampleBadge className="absolute left-1 top-1 !px-1.5 !text-[10px]" />}
                     </span>
                   ))}
@@ -146,14 +151,12 @@ export default function Overview() {
               <Link to="/dashboard/roommates/matches" className={`${stat} ground-lagoon min-h-44`}>
                 <span className="text-sm font-bold">{t.matches}</span>
                 <span className="type-page">{data.matches.length}</span>
-                <PoseSwap rest="welcome" active="high-five" size={160} className="absolute bottom-1 right-1 h-24 w-20 3xl:h-36 3xl:w-28" />
               </Link>
             </div>
             <div data-reveal>
               <Link to="/dashboard/roommates/profile" className={`${stat} min-h-44 bg-surface`}>
                 <span className="text-sm font-bold">{t.profile}</span>
                 <span className="type-subtitle">{profileState}</span>
-                <PoseSwap rest="think" active="phone" size={160} className="absolute bottom-1 right-1 h-24 w-20 3xl:h-36 3xl:w-28" />
               </Link>
             </div>
           </div>
@@ -179,9 +182,9 @@ export default function Overview() {
       {data && (
         <>
           <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 xl:gap-5">
-            <Tile to="/dashboard/checklist" tone="lagoon" poses={["checklist", "celebrate"]} {...u.checklist} />
-            <Tile to="/dashboard/bonuses" tone="warm" poses={["coin", "celebrate"]} {...u.myBonuses} />
-            <Tile to="/dashboard/help" poses={["legal", "explain"]} className="sm:col-span-2 xl:col-span-1" {...u.help} />
+            <Tile to="/dashboard/checklist" tone="lagoon" icon={ListChecks} {...u.checklist} />
+            <Tile to="/dashboard/bonuses" tone="warm" icon={Euro} {...u.myBonuses} />
+            <Tile to="/dashboard/help" icon={LifeBuoy} className="sm:col-span-2 xl:col-span-1" {...u.help} />
           </div>
           <FlatStrip flats={others} title={u.examples} className="mt-10" />
         </>

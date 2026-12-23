@@ -1,3 +1,4 @@
+import { House, CirclePlus, PenLine } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
@@ -46,12 +47,12 @@ export default function PostsList() {
       <Split
         aside={
           <>
-            <Tile to="/realtor" tone="sun" poses={["key", "celebrate"]} title={t.title} text={t.lead} action={appText.flatForm.back} />
-            <Tile to="/realtor/flats/new" tone="depth" poses={["box", "welcome"]} {...u.listing} />
+            <Tile to="/realtor" tone="sun" icon={House} title={t.title} text={t.lead} action={appText.flatForm.back} />
+            <Tile to="/realtor/flats/new" tone="depth" icon={CirclePlus} {...u.listing} />
           </>
         }
       >
-      {data && !data.posts.length && <EmptyState title={t.postsEmptyTitle} text={t.postsEmptyText} pose="explain" className="rounded-[2rem] py-14" />}
+      {data && !data.posts.length && <EmptyState title={t.postsEmptyTitle} text={t.postsEmptyText} pose={null} className="rounded-[2rem] py-14" />}
       <div className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(19rem,1fr))]">
         {data?.posts.map((p) => (
           <article key={p.id} className="surface-card flex min-w-0 flex-col overflow-hidden rounded-[2rem]">
@@ -83,7 +84,7 @@ export default function PostsList() {
             </div>
           </article>
         ))}
-        {!!data?.posts.length && data.posts.length < 3 && <Tile to="/realtor/posts/new" tone="surface" poses={["phone", "welcome"]} title={appText.postForm.newTitle} text={t.postsEmptyText} action={u.listing.action} className="[&>a>span]:min-h-64" />}
+        {!!data?.posts.length && data.posts.length < 3 && <Tile to="/realtor/posts/new" tone="surface" icon={PenLine} title={appText.postForm.newTitle} text={t.postsEmptyText} action={u.listing.action} className="[&>a>span]:min-h-64" />}
       </div>
       </Split>
     </>

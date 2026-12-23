@@ -87,8 +87,8 @@ export const common = {
     illustrationAlt: "Illustration of a room. This listing has no photo yet.",
   },
   status: {
-    open: "Open to you",
-    maybe: "Maybe, ask here",
+    open: "May be open to you",
+    maybe: "Unclear, ask first",
     closed: "Usually not open to you",
   },
   noGuarantee: "No grant is guaranteed.",
@@ -165,6 +165,7 @@ export const common = {
   },
   listingIssues: {
     discrimination: "This wording shuts people out because of their origin, gender or family status. That is not allowed in a housing ad. Delete it and write about the flat, the costs and the date.",
+    gender: "This wording asks for one gender. A whole flat may not be advertised like that. A shared flat looking for a flatmate can be an exception, but this site cannot check it and does not publish it. Delete it and write about the flat, the costs and the date.",
     fee: "Students pay no commission, finder fee or reservation fee for flats advertised here. Delete it, or write \"no commission\".",
     energy: "Add HWB, EEB and the energy class from the certificate (older certificate: HWB and fGEE), or choose an exemption.",
   },
@@ -217,8 +218,8 @@ export const common = {
     roommateSearch: {
       title: "Roommate search",
       profile: { label: "Create your profile", action: "Edit my profile" },
-      swipe: { label: "Like or pass a student", action: "Start swiping" },
-      match: { label: "Say hello to a match", action: "See my matches" },
+      swipe: { label: "Like or pass a student", action: "Open the deck" },
+      match: { label: "Say hello, if a match shared a contact", action: "See my matches" },
       group: { label: "Form a group", action: "Open my group" },
       flats: { label: "Look at flats for your group", action: "Open my group" },
     },

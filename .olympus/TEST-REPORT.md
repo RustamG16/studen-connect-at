@@ -298,3 +298,34 @@ Opening the box is a normal Tab stop.
 - The link to Education4Students is in the desktop menu only from 1700 px (footer and cards always have it).
 - Owner decision: keep "Help with grant or permit forms" and the residence permit texts (read here as legal information).
 - `art/RoomScene.tsx` is no longer used.
+
+## Round 2 fix round (after the blind review, 82/100)
+
+Model: claude-sonnet-5-6. Each problem was looked at in the browser or the code before the fix. Home page concept, service split and honesty rules unchanged.
+
+| # | Problem | Fixed? | What was done, or why not |
+|---|---|---|---|
+| 1 | "No photo yet" behind the price; note says all flats are examples | Yes | No-photo picture is an icon; on small tiles the words are for screen readers only. Note now says only flats marked "Example" are made up |
+| 2 | Libi covers "Roommate profile" and "Ready" | Yes | Mascots removed from the small status cards; the priority card circle is smaller on wide screens |
+| 3 | "Say hello" is a dead end | Yes | Each match card says what was shared and has "Say hello" only when there is a contact. With no contact the next step is "Add your match to your group"; the tracker step reads "Say hello, if a match shared a contact" |
+| 4 | Checker overclaims; travel prices shown as bonus amounts | Yes | "May be open to you", "Unclear, ask first". Travel tickets sit under "Discounts, not money for you", with "Price" and "Your age fits" |
+| 5 | "Only for women." published without a warning | Yes | Gender wording is blocked with its own message, which names the shared-flat exception and says this site cannot check it |
+| 6 | Loader on every full load | Partly | Shown once per tab (first load) at the family's 1.4 s. Not removed: the shared loader is an owner requirement. The first load on the dev server is still slower than a built site |
+| 7 | Too many mascots in dashboard and realtor area | Yes | One Libi per screen on the dashboard and realtor pages checked (hero or priority card); side cards use icons. Public pages keep their poses |
+| 8 | Content starts too low on /flats and /bonuses | Yes | Low hero on Flats; on short desktop screens the large tile shows price and title at its top. Bonuses has a "Start the check" button and a lower scene; the checker still starts below the first screen at 780 high |
+| 9 | Repeated flat photos; letter-only roommate cards | Partly | New covers for three flats; one photo is still a cover twice (12 flats, 11 usable pictures). Deck cards show a drawn room, initials and habit icons. No faces were made up |
+| 10a | Paired fields at different heights | Yes | Labels stretch, inputs sit on one line |
+| 10b | Preview unlike the board | Yes | Preview is a photo tile like the board |
+| 10c | "Edit my filters" opens a wizard | Yes | Now "Edit my profile" |
+| 10d | "Start swiping" with an empty deck | Yes | Now "Open the deck" |
+| 10e | Toast typeface | Yes | Toasts use the site font |
+| 10f | Carinthia housing aid not checked | No | No official page has been read (FACTS.md). The site says so rather than guess |
+
+| Check after the fixes | Result |
+|---|---|
+| `npm run build` | ok (the chunk over 500 kB warning remains) |
+| `npm run lint` | 0 errors, 12 fast-refresh warnings |
+| `buttons.mjs` 1440 / 390 | 93 PASS 0 FAIL / 93 PASS 0 FAIL, 0 console error routes |
+| `journeys.mjs` | 32 PASS, 0 FAIL |
+| `sweep.mjs` | 0 failures |
+| `a11y.mjs` | 34 PASS, 0 failures |

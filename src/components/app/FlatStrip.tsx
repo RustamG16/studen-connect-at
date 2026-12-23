@@ -28,7 +28,7 @@ export default function FlatStrip({ flats, title, className }: { flats: Flat[]; 
         {flats.slice(0, 4).map((f, i) => (
           <li key={f.id} data-reveal className={cn(i > 1 && "max-lg:hidden")}>
             <Link to={`/flats/${f.id}`} className="group relative block aspect-[4/5] overflow-hidden rounded-3xl shadow-card transition-transform duration-300 motion-safe:hover:-translate-y-1 md:aspect-[4/3]">
-              <FlatPhoto flat={f} sizes="(min-width: 1024px) 20vw, 48vw" className="transition-transform duration-500 motion-safe:group-hover:scale-105" />
+              <FlatPhoto flat={f} bare sizes="(min-width: 1024px) 20vw, 48vw" className="transition-transform duration-500 motion-safe:group-hover:scale-105" />
               <span aria-hidden className="absolute inset-x-0 bottom-0 h-2/3 bg-gradient-to-t from-black/80 to-transparent" />
               {f.isExample && <ExampleBadge kind="flat" className="absolute left-2 top-2" />}
               <span className="absolute inset-x-0 bottom-0 p-3 text-white">

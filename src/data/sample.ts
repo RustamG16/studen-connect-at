@@ -38,10 +38,10 @@ const PHOTOS: Record<string, string[]> = {
   f06: ["bedroom", "small-kitchen", "desk-corner"],
   f07: ["shared-kitchen", "old-hallway", "bright-room", "attic-room", "bathroom"],
   f08: ["desk-corner", "small-studio", "small-kitchen"],
-  f09: ["bright-room", "shared-kitchen", "street-view"],
+  f09: ["street-view", "bright-room", "shared-kitchen"],
   f10: ["small-kitchen", "two-room-living", "bedroom", "street-view"],
-  f11: ["two-room-living", "bedroom", "small-kitchen", "old-hallway"],
-  f12: ["room-balcony", "shared-kitchen", "attic-room", "bedroom", "bathroom", "street-view"],
+  f11: ["old-hallway", "two-room-living", "bedroom", "small-kitchen"],
+  f12: ["bright-room", "room-balcony", "shared-kitchen", "attic-room", "bedroom", "bathroom", "street-view"],
 };
 
 export const sampleFlats: Flat[] = rows.map(([id, title, city, district, rent, costs, size, rooms, availableFrom, firstHere, hwb, energyClass, owner, features], i) => ({

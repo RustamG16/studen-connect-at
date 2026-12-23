@@ -1,3 +1,4 @@
+import { Search, LifeBuoy } from "lucide-react";
 import { Link } from "react-router-dom";
 import EmptyState from "@/components/cards/EmptyState";
 import FlatCard from "@/components/cards/FlatCard";
@@ -48,11 +49,11 @@ export default function MyFlats() {
             {data.saved.length ? (
               <div ref={ref} className="grid gap-4 sm:grid-cols-[repeat(auto-fill,minmax(17rem,1fr))] 3xl:grid-cols-[repeat(auto-fill,minmax(22rem,1fr))]">
                 {data.saved.map((f) => <FlatCard key={f.id} flat={f} saved onToggleSave={toggle} />)}
-                {data.saved.length < 3 && <Tile to="/flats" tone="sun" poses={["map", "key"]} {...u.browse} className="[&>a>span]:min-h-56" />}
+                {data.saved.length < 3 && <Tile to="/flats" tone="sun" icon={Search} {...u.browse} className="[&>a>span]:min-h-56" />}
               </div>
             ) : (
               <>
-                <EmptyState title={t.emptyTitle} text={t.emptyText} pose="map" className="rounded-[2rem]">
+                <EmptyState title={t.emptyTitle} text={t.emptyText} pose={null} className="rounded-[2rem]">
                   <Button asChild><Link to="/flats">{t.browse}</Link></Button>
                 </EmptyState>
                 <FlatStrip flats={data.others} title={u.examples} className="mt-8" />
@@ -100,7 +101,7 @@ export default function MyFlats() {
                 </Button>
               </div>
             </section>
-            <Tile to="/dashboard/help" tone="depth" poses={["legal", "explain"]} className="lg:col-span-2 2xl:col-span-1 2xl:mt-11" {...u.help} />
+            <Tile to="/dashboard/help" tone="depth" icon={LifeBuoy} className="lg:col-span-2 2xl:col-span-1 2xl:mt-11" {...u.help} />
           </div>
         </div>
       )}
