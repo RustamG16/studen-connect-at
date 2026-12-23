@@ -13,6 +13,15 @@ const BLOCK = [
   "keine Behinderten", "no wheelchair users", "no disabled people", "no gays", "keine Schwulen", "LGBT not welcome",
   "no old people", "no smokers, pets or children", "🏠 no Turks", "keine Senioren", "only under 30", "no couples", "no families", "keine Kinder", "Kinder unerwünscht",
   "not suitable for children", "no single mothers", "perfect German", "German only", "Only Turkish.",
+  // second review: passed before, must block
+  "EU passports only.", "Nur mit österreichischem Pass", "Austrian citizenship required.",
+  "No headscarves in the house please.", "No hijab.", "Keine Kopftücher", "Ausländer bitte nicht melden",
+  "Suche Mieter. Türken und Araber brauchen sich nicht melden", "Sorry, Muslims need not bother.",
+  "The room is available. Wheelchair users cannot be accepted", "Tenants with kids will not be considered",
+  "Tenants with a migration background will not be considered", "Mieter mit dunkler Hautfarbe unerwünscht",
+  "Applicants with brown skin will be refused", "No people with mental illness", "No same-sex couples",
+  "Nobody over 40 please", "Maximum age 35", "Höchstens 30 Jahre alt", "Deutsch als Muttersprache Voraussetzung",
+  "No Pakis", "We are looking for a tenant. Must be Austrian.", "Kinderlose Mieter bevorzugt",
 ];
 const GENDER = [
   "women only", "Only girls", "female flatmate wanted", "no men", "nur Frauen", "nur für Studentinnen",
@@ -30,6 +39,15 @@ const PASS = [
   "Only one room, students and couples welcome", "No pets and families are welcome",
   "Not only students but also families live here", "No lift, students and couples welcome",
   "Human rights office around the corner", "No parking. Arab and Italian food on the street.",
+  // second review: blocked before, must pass
+  "Just families and students in the building", "Only the kids room has a balcony",
+  "Nur Frau Huber hat den Schlüssel", "Only women's bathroom is on the second floor",
+  // neighbours of the new rules
+  "Bring your passport to the viewing", "Passport required for the contract", "Pets cannot be accepted",
+  "Bitte nicht melden wegen Parkplatz", "Late applications will not be considered", "Maximum 30 m2 per room",
+  "Höchstens 30 Jahre Mietdauer", "The tenant must be quiet", "The contract must be in German.",
+  "Deutsch als Muttersprache nicht nötig", "Counselling for people with mental illness nearby",
+  "The kitchen has brown cupboards",
 ];
 
 let failed = 0;
