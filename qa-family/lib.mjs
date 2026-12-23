@@ -274,9 +274,13 @@ async function tickAdult(page) {
 /** Six-step roommate profile, no photo. `onStep(i)` runs before each step is left. */
 export async function createProfile(page, onStep) {
   if (pathOf(page) !== "/dashboard/roommates/profile") await go(page, "/dashboard/roommates/profile");
+  /* The wizard renders after the store answers; its "Step n of 6" line says which step is on screen. */
+  const where = page.locator("main form p[aria-live]");
+  await where.waitFor();
   for (let i = 1; i <= 10; i++) {
     await tickAdult(page);
-    await fillForm(page);
+    /* No contact: a typed one without the tick stops the step (journeys.mjs checks that on its own). */
+    await fillForm(page, [[/for your matches/i, ""]]);
     const city = control(page.locator("main"), /^klagenfurt$/i, ["radio", "button"]);
     if (await peek(page, city)) await city.click();
     if (onStep) await onStep(i);
@@ -288,7 +292,7 @@ export async function createProfile(page, onStep) {
       return i;
     }
     const next = control(page, /^(next|continue)\b/i, ["button"]);
-    const text = () => page.locator("main").first().innerText();
+    const text = () => where.innerText();
     const before = await text();
     if (await next.isVisible()) await next.click();
     else await click(page, /^skip\b/i, page, ["button"]);

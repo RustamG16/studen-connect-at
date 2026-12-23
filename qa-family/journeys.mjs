@@ -1,4 +1,4 @@
-// Student, realtor and flats-filter journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the six journeys run side by side.
+// Student, realtor and flats-filter, next-step and contact-choice journeys start to end with a screenshot per step. node qa-family/journeys.mjs [baseURL] [--route=] [--size=]; the journeys run side by side.
 import { mkdirSync } from "node:fs";
 import path from "node:path";
 import * as L from "./lib.mjs";
@@ -71,6 +71,77 @@ async function pickSort(p, value) {
   await sort.selectOption(value);
 }
 const search = (p, text) => main(p).getByRole("searchbox").fill(text);
+/*
+ * Next-step consistency. After every action the main card and every progress card on the overview must agree and ask
+ * for something possible. `state` is what this journey did itself (matches, group), not what the app says it is.
+ */
+async function nextSteps(p, state) {
+  await go(p, "/dashboard");
+  await p.locator("main h2[data-next-step]").first().waitFor();
+  await p.locator("main article").first().waitFor();
+  const hero = (await p.locator("main h2[data-next-step]").innerText()).trim();
+  const cards = (await p.locator("main article [data-next-step]").allInnerTexts()).map((t) => t.trim());
+  const all = [hero, ...cards];
+  const bad = (re, why) => { const hit = all.find((t) => re.test(t)); if (hit) throw new Error(`"${hit}" shown although ${why}`); };
+  if (!state.contact) bad(/say hello/i, "no match shared a contact");
+  if (state.inGroup) bad(/add .*(match|group)/i, "the match is already in the group");
+  if (!state.inGroup) bad(/flats? for (your|our) group|look for (a )?flats? (together|as a group)/i, "nobody is in the group");
+  if (!state.matched) bad(/say hello|form a group|add .*group/i, "there is no match yet");
+  if (state.matched) bad(/like or pass/i, "there is already a match");
+  /* One list only (the roommate search): the main card and its progress card must say the same. */
+  if (!cards.length) return expectText(p, /all steps are ticked|nothing to do here/i);
+  if (cards.length !== 1 || cards[0] !== hero) throw new Error(`main card "${hero}", progress cards ${JSON.stringify(cards)}`);
+}
+/* Tick by hand whatever the main card offers to tick, checking after each. */
+async function tickSteps(p, state) {
+  for (let i = 0; i < 6; i++) {
+    const mark = main(p).getByRole("button", { name: /i have done this/i }).first();
+    if (!(await L.peek(p, mark))) return;
+    await mark.click();
+    await L.quiet(p, 300);
+    await nextSteps(p, state);
+  }
+  throw new Error("the main card still offers a tick after 6 ticks");
+}
+async function matchAndCheck(p, state, contact) {
+  await go(p, "/dashboard/roommates");
+  await L.likeUntilMatch(p);
+  state.matched = true;
+  state.contact ||= contact;
+  await nextSteps(p, state);
+}
+async function addAllToGroup(p, state) {
+  await go(p, "/dashboard/roommates/matches");
+  const add = main(p).getByRole("button", { name: /add to my group/i }).first();
+  await add.waitFor();
+  await add.click();
+  await L.quiet(p, 300);
+  state.inGroup = true;
+  await nextSteps(p, state);
+}
+/* The contact field of wizard step 2, typed without the tick. */
+async function typeContact(p, button) {
+  await go(p, "/dashboard/roommates/profile?step=2");
+  await p.locator("#contact").fill("qa-contact@example.com");
+  await click(p, button, main(p), ["button"]);
+  await p.waitForTimeout(800);
+  await expectText(p, /Step 2 of 6/);
+  await expectText(p, /did not tick/);
+}
+/* Every example flat on /flats has its own cover photo. */
+async function ownCovers(p) {
+  await go(p, "/flats");
+  await p.locator("main [data-flip-id]").first().waitFor();
+  const covers = await p.locator("main [data-flip-id]").evaluateAll((cards) =>
+    cards.filter((c) => /example/i.test(c.textContent)).map((c) => [c.dataset.flipId, c.querySelector("img")?.getAttribute("src") ?? ""]));
+  if (covers.length < 12) throw new Error(`${covers.length} example flats, expected 12`);
+  const seen = new Map();
+  for (const [id, src] of covers) {
+    if (!src) throw new Error(`${id} has no cover photo`);
+    if (seen.has(src)) throw new Error(`${seen.get(src)} and ${id} share the cover ${src}`);
+    seen.set(src, id);
+  }
+}
 for (const viewport of [L.DESKTOP, L.PHONE]) {
   const w = viewport.width;
   journey(`student-${w}`, viewport, [
@@ -121,6 +192,36 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
     }],
   ]);
 
+  journey(`next-step-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["profile done, no contact", async (p, d) => { await L.createProfile(p); await nextSteps(p, d); }],
+    ["first match, no contact", (p, d) => matchAndCheck(p, d, false)],
+    ["add the match to the group", (p, d) => addAllToGroup(p, d)],
+    ["tick steps", (p, d) => tickSteps(p, d)],
+  ]);
+  journey(`next-step-contact-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["profile done", async (p, d) => { await L.createProfile(p); await nextSteps(p, d); }],
+    ["first match, no contact", (p, d) => matchAndCheck(p, d, false)],
+    ["tick before the group", (p, d) => tickSteps(p, d)],
+    ["second match, shared a contact", (p, d) => matchAndCheck(p, d, true)],
+    ["tick after the contact", (p, d) => tickSteps(p, d)],
+    ["add to the group", (p, d) => addAllToGroup(p, d)],
+    ["tick in the group", (p, d) => tickSteps(p, d)],
+  ]);
+  journey(`contact-choice-${w}`, viewport, [
+    ["sign up", (p) => L.signUp(p)],
+    ["profile done", (p) => L.createProfile(p)],
+    ["Next with an unticked contact stops and asks", (p) => typeContact(p, /^next$/i)],
+    ["Skip with an unticked contact stops and asks", (p) => typeContact(p, /^skip$/i)],
+    ["do not share clears the field", async (p) => {
+      await click(p, /^do not share/i, main(p), ["button"]);
+      if (await p.locator("#contact").inputValue()) throw new Error("field not cleared");
+      await click(p, /^next$/i, main(p), ["button"]);
+      await expectText(p, /Step 3 of 6/);
+    }],
+  ]);
+
   const stamp = `${Date.now()}`.slice(-6);
   journey(`realtor-${w}`, viewport, [
     ["sign up", (p) => L.signUp(p)],
@@ -147,6 +248,7 @@ for (const viewport of [L.DESKTOP, L.PHONE]) {
     await cardsShown(p, options);
   };
   journey(`flats-filters-${w}`, viewport, [
+    ["no shared cover photo", (p) => ownCovers(p)],
     ["cards on load", change("/flats", async () => {})],
     ["filter by city", change("/flats", async (p) => { await pickCity(p, "Graz"); await expectPath(p, /city=Graz/); })],
     ["change sort", change("/flats", async (p) => { await pickSort(p, "rent-asc"); await expectPath(p, /sort=rent-asc/); })],
