@@ -118,3 +118,22 @@ Not tested by anyone: Supabase mode (login, reset password, photos, the schema i
 - Carinthia housing aid is "not checked yet", although Klagenfurt is your first city: it is not in FACTS.md.
 - `media-src/` (old video tool) points at a removed folder; `README.md` still describes the old site.
 - Left over from the run: worktrees `Care4Students-wt-a` and `-wt-b`, branches `build-a` and `build-b` (already merged, safe to remove), folder `.playwright-mcp/` (ignored by git).
+
+## Round 2 (23 Dec 2026)
+
+Done, local commits on `family-redesign`, nothing pushed: fluid width up to 2240 px, new Libi poses and scenes, home page approved by the owner, home style on all pages, real Unsplash flat photos with credits (`.olympus/photo-credits.md`), "Study start" removed (before arrival belongs to Education4Students), family links, fast test scripts, `.olympus/E4S-PROMPT.md`, `.olympus/BUSINESS-PLAN.md`.
+
+| Blind review (Opus, site-critic) | Score | Note |
+|---|---|---|
+| Round 1 end | 81 | |
+| Round 2, first | 82 | no cap |
+| Round 2, after fix round | 75 | capped: flat cards invisible after filter, search or sort |
+| Round 2b, after the filter fix | 78 | no cap |
+
+Tests: `node qa-family/all.mjs`, 420 passed, 0 failed, 288 s (before: about 30 minutes). It now checks that cards are visible after filter, sort and search.
+
+Open from review 3, not fixed: dashboard next step wrong or contradicting after "I have done this"; contact typed without the tick is dropped silently; error reason off screen on the publish form; false "fields without optional are required" line; pinned steps too long; too many Libis per page; empty tiles on wide screens ("News from realtors", "Photo credits"); one photo used for two flats; Carinthia housing aid not checked.
+
+Incident: the roll-out took over 3 hours, about 2 of them slow test scripts run seven times. Rule added to the Design plugin (0.4.2, `visual-qa`: "Keep the test run short").
+
+Not verified: the fast suite ran once after the last fix (flakiness unknown), Supabase mode, a real phone, Safari, Firefox, a screen reader.
