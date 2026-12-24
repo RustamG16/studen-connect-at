@@ -90,15 +90,17 @@ const GENDERED_DESCRIBING = words("female,male,weiblich,weibliche,weiblichen,mä
 /* "people from Africa", "Leute aus Syrien" */
 const PLACES = words("abroad,africa,asia,arabia,the middle east,middle east,eastern europe,the balkans,balkans,turkey,syria,afghanistan,iraq,iran,pakistan,india,china,russia,ukraine,poland,romania,bulgaria,serbia,bosnia,albania,kosovo,nigeria,somalia,egypt,morocco,germany,austria,outside the eu,outside europe,ausland,dem ausland,afrika,asien,arabien,nahen osten,osteuropa,balkan,dem balkan,türkei,der türkei,syrien,irak,russland,polen,rumänien,bulgarien,serbien,bosnien,indien,pakistan,nigeria,deutschland,österreich");
 
-const PERSON = words("people,persons,person,tenants,tenant,students,student,flatmates,flatmate,roommates,roommate,applicants,applicant,guys,men,women,man,woman,male,female,ladies,lady,boys,girls,citizens,nationals,families,couples,background,descent,origin,leute,menschen,personen,person,mieter,mieterin,mieterinnen,studenten,studentinnen,student,studentin,bewerber,bewerberinnen,mitbewohner,mitbewohnerin,herkunft,männer,frauen,paare,familien,familie,bürger");
+const PERSON = words("people,persons,person,tenants,tenant,students,student,flatmates,flatmate,roommates,roommate,applicants,applicant,guys,men,women,man,woman,male,female,ladies,lady,boys,girls,citizens,nationals,families,couples,background,descent,origin,leute,menschen,personen,person,mieter,mieterin,mieterinnen,studenten,studentinnen,student,studentin,bewerber,bewerberinnen,mitbewohner,mitbewohnerin,herkunft,männer,frauen,paare,familien,familie,bürger,housemates,housemate,renters,renter,folks,leuten,mietern,mitbewohnern,bewerbern,männern,paaren,bürgern");
 /* What may follow a describing word so that it still means people: a person, a connector or the end of the clause. */
 const CLAUSE_END = `(?= ?(?:$|[.,;:!?/&\\n)]|(?:${PERSON}|${words("only,please,or,and,nor,need,allowed,welcome,wanted,preferred,apply,here,thanks,oder,und,bitte,nur,erwünscht,unerwünscht,bevorzugt,gesucht")})(?![a-z])))`;
 
-const BEFORE = words("only looking for,looking only for,just looking for,no,no more,not,not for,not to,not suitable for,no room for,no applications from,no one from,nobody from,only,only for,only to,just,just for,just to,exclusively,exclusively for,exclusively to,strictly,prefer,we prefer,preferred,preferably,ideally,reserved for,without,except,except for,excluding,never,dont want,do not want,dont accept,do not accept,not accepting,will not accept,wont accept,not rent to,not renting to,not let to,only rent to,only renting to,kein,keine,keinen,keinem,keiner,nicht für,nicht an,nur,nur für,nur an,ausschliesslich,ausschliesslich für,ausschliesslich an,bevorzugt,vorzugsweise,am liebsten,ausser,ohne");
+const BEFORE = words("only looking for,looking only for,just looking for,no,no more,not,not for,not to,not suitable for,no room for,no applications from,no one from,nobody from,only,only for,only to,just,just for,just to,exclusively,exclusively for,exclusively to,strictly,prefer,we prefer,preferred,preferably,ideally,reserved for,without,except,except for,excluding,never,dont want,do not want,dont accept,do not accept,not accepting,will not accept,wont accept,not rent to,not renting to,not let to,only rent to,only renting to,kein,keine,keinen,keinem,keiner,nicht für,nicht an,nur,nur für,nur an,ausschliesslich,ausschliesslich für,ausschliesslich an,bevorzugt,bevorzuge,bevorzugen,vorzugsweise,am liebsten,ausser,ohne");
 /* "We don't take X", "I won't live with X", "not looking for X" */
 const REFUSE = `(?:(?:${words("dont,do not,wont,will not,would not,wouldnt,cannot,can not,cant,never")}) (?:(?:${words("want to,wish to,like to")}) )?(?:${words("take,take in,want,accept,rent to,let to,live with,share with,share a flat with")})|${words("not looking for,not living with,not taking")})`;
 const AFTER = "(?:(?:are|is|please|sind|ist|werden|wird|bitte) )?(?:" + words("only,preferred,preferable,wanted,not welcome,not wanted,not allowed,not accepted,not permitted,unwanted,excluded,need not apply,do not apply,dont apply,please do not apply,nur,bevorzugt,unerwünscht,nicht erwünscht,nicht willkommen,nicht gewünscht,nicht erlaubt,ausgeschlossen,zwecklos,gesucht,nicht melden,nicht zu melden,sich nicht melden,brauchen sich nicht melden,brauchen sich nicht zu melden,need not bother,not be considered,will not be considered,wont be considered,not considered,cannot be accepted,cant be accepted,will not be accepted,will be refused,will be rejected") + ")";
 const FILLER = `(?:(?:${words("a,an,the,any,other,more,for,to,non,young,old,single,ein,eine,einen,anderen,andere,für,an")}) )*`;
+/* "Arabs should not apply", "People with headscarves please stay away", "Türken sollen sich nicht bewerben" */
+const KEEP_OUT = `[ ,:]*(?:(?:${words("are,is,please,just,should,shall,must,may,can,could,need,to,better,sind,ist,bitte,sollen,sollten,müssen,dürfen,können,brauchen,sich,lieber,hier,gar,erst")}) ){0,4}(?:${words("not apply,dont apply,do not apply,shouldnt apply,cant apply,cannot apply,neednt apply,not contact,dont contact,do not contact,shouldnt contact,not message,dont message,do not message,not write,dont write,do not write,not bother,dont bother,do not bother,neednt bother,stay away,keep away,look elsewhere,go elsewhere,no go,a no go,nicht bewerben,nicht zu bewerben,nicht melden,nicht zu melden,nicht schreiben,nicht anfragen,fernbleiben,wegbleiben,draussen bleiben,woanders suchen,unwillkommen,kommen nicht in frage,kommt nicht in frage,nicht in frage")})(?! (?:from|of) (?!(?:me|us|this|my|our|here)(?![a-z])))`;
 /* "no pets or children", "no smokers, pets or children"; a comma alone does not make a list. */
 const LIST = `(?:(?:[a-z]+ ?, ?)*[a-z]+(?: ?[/&] ?| (?:or|and|nor|oder|und|noch) ))+`;
 const NEGATIVE = words("no,not,not for,without,kein,keine,keinen,keinem,keiner,nicht für,nicht an,ohne");
@@ -121,6 +123,53 @@ function harmless(match: string, rest: string, originalRest: string): boolean {
   return /(?:frau|herr)$/.test(match) && /^ \p{Lu}\p{Ll}+ (?:hat|ist|kann|wohnt|macht|zeigt|darf)(?!\p{L})/u.test(originalRest);
 }
 
+/*
+ * Whole sentences that refuse or select people: "I refuse to live with X", "We only accept X", "I can't stand X",
+ * "Ich will nicht mit X wohnen", "Suche nicht nach X".
+ */
+const MANNER = `(?:(?:${words("really,ever,even,want,wish,like,care,plan,intend,able,willing,happy,comfortable,interested,in,ok,okay,feel,be,to")}) ){0,5}`;
+const LIVE_WITH = words("live with,living with,live together with,living together with,share with,sharing with,share a flat with,sharing a flat with,share a room with,sharing a room with,share an apartment with,share my flat with,share our flat with,share the flat with,move in with,rent to,renting to,rent out to,let to,accept,accepting,take in,taking in,host,hosting");
+const WOHNEN = words("wohnen,leben,zusammenwohnen,zusammenleben,zusammen wohnen,zusammen leben,zusammenziehen,einziehen,teilen,zu wohnen,zu leben,zusammenzuwohnen,zusammenzuleben");
+/** Not when negated or about somebody else: "I don't hate X", "people who hate X". */
+const OWN = `(?<![a-z])(?<!(?:${words("dont,do not,does not,doesnt,never,not,wont,who,you,that,die")}) )`;
+const NO_KIDS = `(?!(?:${words("kids,children,babies,kinder")})(?![a-z]))`;
+
+function sentences(people: string, describing: string): RegExp[] {
+  const person = `(?:${PERSON}|${words("anyone,anybody,someone,somebody,those,jemand,jemandem,niemand")})`;
+  /* A describing word needs a person here, so "I can't stand Indian and Thai food" passes. */
+  const group = `${FILLER}(?:(?:${people})(?![a-z])|(?:${describing}) (?:${PERSON})(?![a-z])|${person} (?:from|aus) (?:${PLACES})(?![a-z])|${person} (?:with|mit) (?:(?:a|an|einer|einem) )?(?:${people})(?![a-z]))`;
+  const open = `(?:${group}|${FILLER}(?:${describing})(?![a-z])${CLAUSE_END})`;
+  const end = `(?= ?(?:$|[.,;:!?\\n]))`;
+  const verb = words("mag,mögen,will,wollen,möchte,möchten,nehme,nehmen,akzeptiere,akzeptieren,kann,können,ertrage,ertragen");
+  const stop = `nicht(?: (?:${words("leiden,ausstehen,ertragen,haben,aufnehmen,akzeptieren,auf,als mitbewohner")}))?${end}`;
+  return [
+    `(?<![a-z])(?<!who )(?:${words("dont,do not,wont,will not,would not,wouldnt,couldnt,could not,cannot,can not,cant,never,not,rather not,prefer not")}) ${MANNER}(?:${LIVE_WITH}) ${open}`,
+    `${OWN}(?:${words("refuse,refusing,hate,dislike,detest,avoid,decline")}) (?:to )?(?:${LIVE_WITH}) ${open}`,
+    `${OWN}(?:${words("refuse,reject,hate,dislike,despise,detest,avoid,distrust")}) (?:(?:to have|having|to take|taking) )?${group}`,
+    `(?<![a-z])(?<!who )(?:${words("cant,cannot,can not,couldnt,could not,dont,do not,never,wont,will not")}) (?:really )?(?:${words("stand,bear,tolerate,deal with,handle,trust,like,put up with")}) ${group}`,
+    `(?<![a-z])(?:${words("rather not,prefer not to,dont want to,do not want to,wouldnt want to,would not want to,wouldnt like to,would not like to")}) (?:have|take|see) ${FILLER}${NO_KIDS}${group}`,
+    `(?<![a-z])(?:${words("not comfortable,not ok,not okay,not happy")}) with ${group}`,
+    `(?<![a-z])(?:${words("not interested in,no interest in,not open to,closed to,off limits to,off limits for,kein interesse an")}) (?:(?:${LIVE_WITH}) )?${group}`,
+    `${OWN}(?:have|habe|haben) (?:${words("a problem with,problems with,an issue with,issues with,something against,etwas gegen,was gegen,ein problem mit,probleme mit")}) ${group}`,
+    `(?<![a-z])(?<!not )(?:only|exclusively) ${MANNER}(?:${LIVE_WITH}|${words("take,taking,want,consider,considering,choose,interested in,open to,talk to,reply to,respond to")}) ${FILLER}${NO_KIDS}${group}`,
+    `(?<![a-z])(?<!not )only ${MANNER}(?:${LIVE_WITH}) ${open}`,
+    `(?<![a-z])(?:${words("prefer to,prefer,rather")}) (?:${LIVE_WITH}|have) ${FILLER}${NO_KIDS}${group}`,
+    // German
+    `(?<![a-z])(?:${words("wohne,wohnen,lebe,leben,teile,teilen,ziehe,ziehen")})(?: [a-z]+){0,3} (?:${words("nicht,nie,niemals,ungern,lieber,am liebsten")}) (?:(?:${words("gern,gerne,zusammen,mehr")}) )*mit ${open}`,
+    `(?<![a-z])(?:${words("nicht,nie,niemals,ungern,nur,ausschliesslich,lieber,am liebsten")}) (?:(?:${words("gern,gerne,zusammen,mehr")}) )*mit ${open}(?: [a-z]+){0,4} (?:${WOHNEN})(?![a-z])`,
+    `(?<![a-z])mit ${group} nicht (?:(?:${words("gern,gerne,zusammen,mehr")}) )*(?:${WOHNEN})(?![a-z])`,
+    `(?<![a-z])mit ${group} (?:${verb}|wohne|wohnen|lebe|leben) (?:ich|wir) (?:nicht|nie|niemals|ungern)(?![a-z])`,
+    `(?<![a-z])(?:weigere|weigern) (?:mich|uns) ?,? ?(?:mit |an )?${group}`,
+    `(?<![a-z])(?:${words("nicht nach,nicht auf der suche nach")}) ${open}`,
+    `${OWN}(?:${words("hasse,hassen,verabscheue,verabscheuen,meide,meiden,vermeide,vermeiden,lehne,lehnen")}) ${group}`,
+    `(?<![a-z])(?:${verb}) ${group} ${stop}`,
+    `(?<![a-z])${group} (?:${verb}) (?:ich|wir) ${stop}`,
+    // "Arabs should not apply", "People from Syria not welcome"
+    `(?<![a-z])(?:${people}|(?:${describing})(?: (?:${PERSON}))?)(?![a-z])${KEEP_OUT}(?![a-z])`,
+    `(?<![a-z])${person} (?:from|aus) (?:${PLACES})(?:${KEEP_OUT}|[ :,]*${AFTER})(?![a-z])`,
+  ].map((source) => new RegExp(source, "g"));
+}
+
 function screen(people: string, describing: string): RegExp[] {
   const group = `(?:(?:${people})(?![a-z])|(?:${describing})(?![a-z])${CLAUSE_END})`;
   return [
@@ -135,6 +184,7 @@ function screen(people: string, describing: string): RegExp[] {
 
 const DISCRIMINATION = [
   ...screen(PEOPLE, DESCRIBING),
+  ...sentences(PEOPLE, DESCRIBING),
   new RegExp(`(?<![a-z])(?:${BEFORE}) (?:(?:${PERSON}|anyone|anybody|one|jemand) )?(?:from|aus) (?:${PLACES})(?![a-z])`, "g"),
   new RegExp(`(?<![a-z])(?:${words("only,no,no one,nobody,nur,keine,keiner,niemand,max,maximum")}) (?:(?:${PERSON}) )?(?:${words("under,over,above,below,older than,younger than,unter,über")}) \\d\\d(?: ?(?:years?(?: old)?|yo|jahren?|j\\.))?(?= ?(?:$|[.,;!?\\n]|(?:${PERSON}|please|bitte)(?![a-z])))`, "g"),
   // age limits
@@ -171,10 +221,19 @@ function find(text: string, patterns: RegExp[]): string | null {
   return original.slice(at[first.start], at[first.end] ?? original.length).trim();
 }
 
+/* Sentences that can only be about the writer, in any text: "I have no kids", "Ich habe keine Kinder", "Not religious". */
+const ABOUT_ME = [
+  /\bi (?:have|['’]ve got) no(?= (?:kids|children)\b)/gi,
+  /\bich habe keine(?= kinder\b)/gi,
+  /\bnot(?= (?:very |really )?religious\b(?! (?:people|persons?|students?|flatmates?|roommates?|tenants?|couples?|only|please)\b))/gi,
+];
+/** Blanks the small words at the same length, so the quoted phrase still comes from the right place. */
+const hide = (text: string, patterns: RegExp[]) => patterns.reduce((s, pattern) => s.replace(pattern, (m) => ".".repeat(m.length)), text);
+
 /** The one wording check for every free text of a listing or post. */
 export function checkListingText(text: string): ListingIssue[] {
   const issues: ListingIssue[] = [];
-  const discrimination = find(text, DISCRIMINATION);
+  const discrimination = find(hide(text.normalize("NFC"), ABOUT_ME), DISCRIMINATION);
   if (discrimination) issues.push({ kind: "discrimination", match: discrimination });
   const gender = find(text, GENDER);
   if (gender) issues.push({ kind: "gender", match: gender });
@@ -186,7 +245,7 @@ export function checkListingText(text: string): ListingIssue[] {
 
 /* What people say about themselves. Only the small word that would read as an exclusion is hidden from the screen. */
 const SELF = [
-  /\bi(?:['’]?m| am)(?: also| still)? (?:not|no|the only|only|just)\b(?! (?:\w+ing|for|to|into|open|with|interested|ok|okay|fine|happy|comfortable)\b)/gi,
+  /\bi(?:['’]?m| am)(?: also| still)? (?:not(?! only| just)|no|the only|only|just)\b(?! (?:\w+ing|for|to|into|open|with|interested|ok|okay|fine|happy|comfortable|able|prepared|ready|keen)\b)/gi,
   /\b(?:no|without)(?= (?:kids|children)\b(?! (?:please|allowed|wanted|welcome|accepted)\b))/gi,
   /\bi (?:don['’]?t|do not) want(?= (?:kids|children)\b(?! (?:in|around|here|near)\b))/gi,
   /\bnot(?= (?:very |really )?(?:religious|married)\b(?! (?:people|persons?|students?|flatmates?|roommates?|tenants?|couples?)\b))/gi,
@@ -200,9 +259,7 @@ const SELF = [
  */
 export function checkProfileText(profile: { name?: string; university?: string; about?: string }): ListingIssue[] {
   const original = [profile.name, profile.university, profile.about].filter(Boolean).join(" . ").normalize("NFC");
-  /* Same length, so the quoted phrase still comes from the right place. */
-  const text = SELF.reduce((s, pattern) => s.replace(pattern, (m) => ".".repeat(m.length)), original);
-  const match = find(text, DISCRIMINATION);
+  const match = find(hide(original, [...ABOUT_ME, ...SELF]), DISCRIMINATION);
   return match ? [{ kind: "discrimination", match }] : [];
 }
 

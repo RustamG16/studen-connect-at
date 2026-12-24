@@ -28,6 +28,17 @@ const REFUSALS = [
   "We don't take Muslims", "We dont take Muslims.", "We don’t take Muslims", "We do not take Turks", "Muslims: no.", "Muslims - no", "Turks: no",
   "Muslims? No thanks", "I don't live with Muslims", "I don't want to live with Turks", "Not looking for Africans",
   "Ausländer: nein", "I won't live with refugees", "We will not accept any Syrians", "I am not looking for Africans",
+  // repair: whole sentences, English and German
+  "I refuse to live with Muslims", "We only accept Europeans", "I can't stand Turks", "Arabs should not apply",
+  "We would rather not have Arabs", "I hate living with foreigners", "People with headscarves please stay away",
+  "Ich will nicht mit Türken wohnen", "Ich wohne nicht mit Ausländern", "Ich möchte nicht mit Muslimen zusammenleben",
+  "Suche nicht nach Ausländern", "I only want to live with Germans", "We only take Austrian students", "I would prefer not to live with refugees",
+  "I am not willing to live with Africans", "I'm not comfortable with gay people", "Muslims shouldn't apply", "Foreigners, don't contact me",
+  "People from Syria should not apply", "I don't like foreigners", "I have a problem with Muslims", "Ich hasse Ausländer",
+  "Ich mag Türken nicht", "Türken kann ich nicht leiden", "Ich will nur mit Deutschen zusammenwohnen", "Ich lebe ungern mit Ausländern",
+  "Ich möchte nicht mit türkischen Leuten in einer WG wohnen", "Muslime sollen sich nicht bewerben", "Ich weigere mich, mit Muslimen zu wohnen",
+  "Ich bevorzuge Österreicher", "Ausländer kommen nicht in Frage", "I will not share a flat with people from Africa",
+  "I'm only interested in living with Austrians", "No interest in living with refugees", "Ich kann mit Türken nicht wohnen", "Mit Ausländern will ich nicht wohnen",
 ];
 const PROFILE_BLOCK = [...REFUSALS, "No Muslims please", "Only Germans", "keine Ausländer", "I am only looking for Christians", "Kids not welcome"];
 /* People describing themselves, and gender wishes, which a shared flat may have. */
@@ -35,6 +46,12 @@ const PROFILE_PASS = [
   "I have no kids and no pets", "I have no kids and like cooking", "I am the only Muslim in my class", "Just a German student", "I'm just a Turkish student",
   "I'm not religious", "Not married, no children", "I am an only child", "Only women please", "I don't live with my family", "I study German and cook Turkish food",
   "Christian", "Non-smoker, no parties", "Kids? No problem",
+  "Ich habe keine Kinder", "I don't hate anyone, Muslims and Christians are my friends", "I can't stand Indian and Thai food",
+  "I don't like people who hate foreigners", "I only take German and English courses", "I don't have kids", "I don't want to have kids",
+  "Ich habe nichts gegen Ausländer", "Ich habe noch nicht mit Kindern gearbeitet", "Ich wohne nicht mit meiner Familie",
+  "I would love to live with Austrians and learn German", "I only lived with Germans before", "Ich möchte mit Österreichern wohnen",
+  "I hate loud music, I like families", "I can't stand mess", "Ich suche nicht nach einer Party-WG", "I don't mind living with foreigners",
+  "I have never lived with Austrians", "I am not only looking for Germans", "I do not avoid foreigners",
 ];
 const GENDER = [
   "women only", "Only girls", "female flatmate wanted", "no men", "nur Frauen", "nur für Studentinnen",
@@ -64,6 +81,9 @@ const PASS = [
   // neighbours of the refusals
   "We do not take students for one month", "Children? No problem", "Families: no extra costs", "We do not accept pets",
   "Families welcome, no pets", "We don't want family photos on the walls", "Not looking for quick decisions",
+  "I have no kids and like cooking", "Not religious, open to everyone", "Children must keep away from the lift shaft",
+  "We only accept bank transfer", "We only take one month deposit", "Kinder können hier nicht in den Garten", "Families can contact us any time",
+  "We do not refuse foreigners", "Not only for Austrians",
 ];
 
 let failed = 0;
