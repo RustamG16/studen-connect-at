@@ -511,3 +511,34 @@ address also written in `vite.config.ts` and `robots.txt`.
 - The qa-family scripts run on the dev server, not on the built pages.
 - Without JavaScript the small mascot beside "Hi, I am Libi" was reported missing; not looked at again.
 - A build with Supabase keys, and a real screen reader.
+
+## Round 4: review 4 fixes
+
+Run on 2026-12-24 at the dev server, after commits 6de7506, ab3bf2b and eca084d.
+
+- `npm run lint`: 0 errors, 12 warnings.
+- `npm run build:site`: passed, 26 pages prerendered (12 sample flats), sitemap 14 addresses.
+- `node qa-family/all.mjs`, one run, 282.3 s, all passed:
+
+| Script | Passed | Failed | Seconds |
+|---|---|---|---|
+| wording.test | 310 | 0 | 2.0 |
+| a11y | 34 | 0 | 35.2 |
+| journeys | 102 | 0 | 140.9 |
+| sweep | 152 | 0 | 220.8 |
+| buttons | 190 | 0 | 245.1 |
+
+No site defect was found in this run.
+
+Added to `qa-family/buttons.mjs` afterwards (new buttons of this round that had no check); only these rows were run again,
+each passed at 390x844 and 1440x780:
+
+- Footer: the "Your first weeks" link.
+- Dashboard: the "Your first weeks" button of a new account.
+- Match screen: "Add your email or phone" on a match without contact opens profile step 2.
+- Matches: "Keep looking" in the profile dialog returns to the deck.
+- New row: "Show N flats" closes the phone filter panel and is absent on desktop.
+
+Still open: the wording check is a word list and will not catch everything ("I study Arabic, not German" is flagged
+wrongly); the owner has to confirm that hello@care4students.at exists before launch, since reports go there; the unsettled
+points listed as open in FACTS.md.

@@ -92,7 +92,7 @@ const rows = [
   }],
   ["Menu: View as Student/Realtor", true, async (p) => { await go(p, "/how-it-works"); await L.switchRole(p, "realtor"); await L.switchRole(p, "student"); }],
   ["Footer: links and email", false, (p) => all(
-    ...[[/how it works/i, "/how-it-works"], [/^faq|questions/i, "/faq"], [/^contact/i, "/contact"], [/for realtors/i, "/for-realtors"], [/^legal( notice)?$/i, "/legal"]]
+    ...[[/how it works/i, "/how-it-works"], [/^faq|questions/i, "/faq"], [/^contact/i, "/contact"], [/for realtors/i, "/for-realtors"], [/your first weeks/i, "/first-weeks"], [/^legal( notice)?$/i, "/legal"]]
       .map(([name, path]) => () => from(p, "/services", name, path, (x) => x.locator("footer"))),
     async () => { await go(p, "/services"); await expectMailto(p, /e-?mail|@/i, p.locator("footer")); },
   )],
@@ -248,6 +248,7 @@ const rows = [
   }],
   ["Dashboard overview: starts, next step, tracker cards", true, async (p) => {
     await all(
+      () => from(p, "/dashboard", /^your first weeks$/i, "/first-weeks"),
       () => from(p, "/dashboard", /check (my )?bonus/i, "/bonuses"),
       () => from(p, "/dashboard", /find a flat/i, /^\/(flats|dashboard\/flats)/),
       () => from(p, "/dashboard", /find (a )?(roommates?|flatmates?)/i, /^\/dashboard\/roommates/),
@@ -365,12 +366,28 @@ const rows = [
     /* A match with no shared contact gets a note, never an email without a recipient. */
     if (await peek(p, p.getByRole("dialog").getByText(/shared no contact details/i))) {
       if (await p.getByRole("dialog").locator('a[href^="mailto:"]').count()) throw new Error("email button without a recipient");
+      /* The test profile has no contact either, so the step offered is adding one. */
+      await click(p, /add your email or phone/i, p.getByRole("dialog"));
+      await expectPath(p, "/dashboard/roommates/profile");
+      if (!p.url().includes("step=2")) throw new Error("the contact step is not opened");
+      await go(p, "/dashboard/roommates");
+      await L.likeUntilMatch(p);
     } else if (/^mailto:\?/.test(await expectMailto(p, /say hello/i))) throw new Error("email without a recipient");
     await L.matchScreen(p).click();
     await expectPath(p, "/dashboard/roommates");
     await L.likeUntilMatch(p);
     await click(p, /add (\w+ )?to (my |the )?group/i);
     await expectPath(p, "/dashboard/roommates/group");
+  }],
+  ["Flats: Show N flats closes the phone filters", false, async (p) => {
+    await go(p, "/flats");
+    const show = p.getByRole("button", { name: /^show \d+ flats?$/i });
+    if (p.viewportSize().width >= 768) { if (await peek(p, show)) throw new Error("phone button on desktop"); return; }
+    await openFilters(p);
+    await click(p, /^show \d+ flats?$/i, p, ["button"]);
+    await show.waitFor({ state: "hidden" });
+    if (await p.getByRole("button", { name: /^filters/i }).first().getAttribute("aria-expanded") !== "false") throw new Error("filters still open");
+    await expectPath(p, "/flats");
   }],
   ["Matches: open profile, add, block, report", true, async (p) => {
     await L.createProfile(p);
@@ -380,6 +397,14 @@ const rows = [
     await click(p, /(open|view|see) profile|profile of/i, main(p));
     await p.keyboard.press("Escape");
     await expectPath(p, "/dashboard/roommates/matches");
+    /* A match without contact offers a way on from the profile dialog. */
+    await click(p, /(open|view|see) profile|profile of/i, main(p));
+    const keepLooking = p.getByRole("dialog").getByRole("link", { name: /^keep looking$/i });
+    if (await peek(p, keepLooking)) {
+      await keepLooking.click();
+      await expectPath(p, "/dashboard/roommates");
+      await go(p, "/dashboard/roommates/matches");
+    } else await p.keyboard.press("Escape");
     await click(p, /add (\w+ )?to (my |the )?group/i, main(p));
     await go(p, "/dashboard/roommates/matches");
     await report(p);
