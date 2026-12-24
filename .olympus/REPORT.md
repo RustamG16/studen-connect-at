@@ -190,3 +190,26 @@ Local commits `987eed4`, `abdc2f9`, `ea34252`, `490f3f8`. Nothing pushed. Nothin
 - Tests at stage end: 627 passed, 0 failed, 259 s (under the 5-minute goal for the first time).
 
 Not verified: real Google, Bing or an AI tool (site not published); the build on GitHub; on the github.io folder address crawlers do not read `robots.txt`, so the sitemap must be submitted by hand or the site needs its own domain; the small Libi beside the greeting on the home page may be missing without JavaScript. Still missing from the eight areas: visitor counter, record of requests (both need the owner's decisions), social and ads (after launch).
+
+## Round 4: review 4 fixes (24 Dec 2026)
+
+Local commits `ab3bf2b`, `6de7506`, `eca084d`, `dc0bc14`. Not pushed. The live site still shows round 3.
+
+Fixed, each checked by a second agent in a real browser at 1440x780 and 390x844:
+free page `/first-weeks` (address registration, health insurance, bank account, official sources in FACTS.md);
+"Wien" and other city spellings in the flat search; "Show N flats" button in the phone filter; label on a flat card
+without a photo; shared ticks between checklist and bonus tracker; a next step after a match without contact;
+a warning for groups from different cities; internal notes removed from Services and Legal help; a clear first step
+for a new account; wording check on roommate profiles and groups, and whole refusing sentences in English and German;
+Report now opens an email draft the visitor sends, and says so.
+
+Checks: lint 0 errors, build passes (14 public addresses), full test set once: 788 passed, 0 failed, 282 s.
+Blind review 5: **86** (Design 35, Usability 25, Creativity 17, Content 9), no cap. Review 4 was 78.
+
+Open after review 5: login accepts an unknown email; group shortlist ignores the budget; arrival steps cannot be ticked;
+opposite habits can both be chosen; "Say hello" email does not use the profile; a self-published test flat is not
+marked as local; student/realtor view is stored per device, not per account; no postcode search; budget error in the
+browser's own style; repeated hero layout and long phone pages.
+
+Not verified: `hello@care4students.at` exists (reports go there); the wording check is still a word list; the open
+facts listed in FACTS.md (2027 insurance price, basic account fee); real phone, Safari, Firefox, screen reader.
