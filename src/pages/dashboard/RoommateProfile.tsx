@@ -8,7 +8,8 @@ import { usePageTitle } from "@/components/layout/usePageTitle";
 import { chipClass, failed, inputClass, savedMessage } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { store, type ProfilePatch } from "@/data/store";
+import { ListingError, store, type ProfilePatch } from "@/data/store";
+import { checkProfileText } from "@/data/listingCheck";
 import { roommateTracker } from "@/data/trackers";
 import { CITIES, HABITS, type City, type Habit, type RoommateProfile as Profile } from "@/data/types";
 import { appText } from "@/i18n/en/app";
@@ -31,6 +32,8 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
   const [contactError, setContactError] = useState(false);
   /* A typed contact without the tick: the student decides, we never keep or drop it silently. */
   const [contactAsk, setContactAsk] = useState<"ask" | "dropped" | null>(null);
+  /* Words in a free text that shut people out: which field, and the phrase we found. */
+  const [wording, setWording] = useState<{ field: "name" | "university" | "about"; match: string } | null>(null);
   const savedContact = useRef(initial?.contact ?? "");
   const [adult, setAdult] = useState(initial?.isAdult ?? false);
   const [photo, setPhoto] = useState(initial?.photo);
@@ -87,6 +90,17 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
       document.getElementById("adult")?.focus();
       return;
     }
+    if (keep && step === 1) {
+      const texts = { name, university, about };
+      for (const field of ["name", "university", "about"] as const) {
+        const [issue] = checkProfileText({ [field]: texts[field] });
+        if (issue && "match" in issue) {
+          setWording({ field, match: issue.match });
+          document.getElementById(`profile-${field}`)?.focus();
+          return;
+        }
+      }
+    }
     const typed = step === 1 ? contact.trim() : "";
     if (keep && typed && !isContact(typed)) {
       setContactError(true);
@@ -110,8 +124,13 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
         savedMessage();
         navigate("/dashboard/roommates");
       }
-    } catch {
-      failed();
+    } catch (problem) {
+      /* The name from the sign-up is checked here for the first time: it can be changed on step 2. */
+      const issue = problem instanceof ListingError ? problem.issues[0] : undefined;
+      if (issue && "match" in issue) {
+        setWording({ field: "name", match: issue.match });
+        if (step !== 1) go(1);
+      } else failed();
     } finally {
       setBusy(false);
     }
@@ -133,6 +152,8 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
     }
   };
 
+  const flag = (field: string) => (wording?.field === field ? { "aria-invalid": true, "aria-describedby": "wording-error" } : {});
+  const complaint = (field: string) => wording?.field === field && <span id="wording-error" role="alert" className="mt-1 block text-sm font-semibold text-destructive">{t.wording(wording.match)}</span>;
   const title = [t.photoTitle, t.aboutTitle, t.habitsTitle, t.budgetTitle, t.cityTitle, t.moveTitle][step];
   const preview: Profile = { id: initial?.id ?? "me", name: name || fallbackName, photo, isAdult: adult, hidden: false, isExample: false };
 
@@ -170,10 +191,10 @@ function Wizard({ initial, fallbackName }: { initial: Profile | null; fallbackNa
         )}
         {step === 1 && (
           <div className="mt-3 grid gap-3 sm:grid-cols-2">
-            <label className="text-sm font-bold">{t.name}<input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} className={inputClass} /></label>
+            <label className="text-sm font-bold">{t.name}<input id="profile-name" {...flag("name")} value={name} onChange={(e) => { setName(e.target.value); setWording(null); }} maxLength={60} className={inputClass} />{complaint("name")}</label>
             <label className="text-sm font-bold">{t.age}<input type="number" min={18} max={99} value={age} onChange={(e) => setAge(e.target.value)} className={inputClass} /></label>
-            <label className="text-sm font-bold sm:col-span-2">{t.university}<input value={university} onChange={(e) => setUniversity(e.target.value)} maxLength={100} className={inputClass} /></label>
-            <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea value={about} onChange={(e) => setAbout(e.target.value)} maxLength={300} rows={3} className={inputClass} /></label>
+            <label className="text-sm font-bold sm:col-span-2">{t.university}<input id="profile-university" {...flag("university")} value={university} onChange={(e) => { setUniversity(e.target.value); setWording(null); }} maxLength={100} className={inputClass} />{complaint("university")}</label>
+            <label className="text-sm font-bold sm:col-span-2">{t.about}<textarea id="profile-about" {...flag("about")} value={about} onChange={(e) => { setAbout(e.target.value); setWording(null); }} maxLength={300} rows={3} className={inputClass} />{complaint("about")}</label>
             <p className="text-xs text-ink-2 sm:col-span-2">{t.aboutHint}</p>
             <label className="text-sm font-bold sm:col-span-2">{t.contact}<span className="block font-normal text-ink-2">{t.contactWhy}</span><input id="contact" aria-invalid={contactError} aria-describedby={contactError ? "contact-error" : undefined} value={contact} onChange={(e) => { setContact(e.target.value); setContactError(false); setContactAsk(null); }} maxLength={120} autoComplete="off" className={inputClass} /></label>
             {contactError && <p id="contact-error" role="alert" className="text-sm font-semibold text-destructive sm:col-span-2">{t.contactInvalid}</p>}

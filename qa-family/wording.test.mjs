@@ -1,5 +1,5 @@
-// Wording check for flats and posts. No browser, no install: node qa-family/wording.test.mjs (Node 22.18 or newer).
-import { checkListingText } from "../src/data/listingCheck.ts";
+// Wording check for flats, posts and roommate profiles. No browser, no install: node qa-family/wording.test.mjs (Node 22.18 or newer).
+import { checkListingText, checkProfileText } from "../src/data/listingCheck.ts";
 
 const BLOCK = [
   "Nice room. No Muslims please.", "No Turks.", "Only Austrians", "keine Auslaender", "keine Ausländer", "no children",
@@ -22,6 +22,19 @@ const BLOCK = [
   "Applicants with brown skin will be refused", "No people with mental illness", "No same-sex couples",
   "Nobody over 40 please", "Maximum age 35", "Höchstens 30 Jahre alt", "Deutsch als Muttersprache Voraussetzung",
   "No Pakis", "We are looking for a tenant. Must be Austrian.", "Kinderlose Mieter bevorzugt",
+];
+/* Fourth review: refusals. Blocked in listings and in roommate profiles. */
+const REFUSALS = [
+  "We don't take Muslims", "We dont take Muslims.", "We don’t take Muslims", "We do not take Turks", "Muslims: no.", "Muslims - no", "Turks: no",
+  "Muslims? No thanks", "I don't live with Muslims", "I don't want to live with Turks", "Not looking for Africans",
+  "Ausländer: nein", "I won't live with refugees", "We will not accept any Syrians", "I am not looking for Africans",
+];
+const PROFILE_BLOCK = [...REFUSALS, "No Muslims please", "Only Germans", "keine Ausländer", "I am only looking for Christians", "Kids not welcome"];
+/* People describing themselves, and gender wishes, which a shared flat may have. */
+const PROFILE_PASS = [
+  "I have no kids and no pets", "I have no kids and like cooking", "I am the only Muslim in my class", "Just a German student", "I'm just a Turkish student",
+  "I'm not religious", "Not married, no children", "I am an only child", "Only women please", "I don't live with my family", "I study German and cook Turkish food",
+  "Christian", "Non-smoker, no parties", "Kids? No problem",
 ];
 const GENDER = [
   "women only", "Only girls", "female flatmate wanted", "no men", "nur Frauen", "nur für Studentinnen",
@@ -48,13 +61,16 @@ const PASS = [
   "Höchstens 30 Jahre Mietdauer", "The tenant must be quiet", "The contract must be in German.",
   "Deutsch als Muttersprache nicht nötig", "Counselling for people with mental illness nearby",
   "The kitchen has brown cupboards",
+  // neighbours of the refusals
+  "We do not take students for one month", "Children? No problem", "Families: no extra costs", "We do not accept pets",
+  "Families welcome, no pets", "We don't want family photos on the walls", "Not looking for quick decisions",
 ];
 
 let failed = 0;
-const run = (label, list, ok) => {
+const run = (label, list, ok, check = checkListingText) => {
   let good = 0;
   for (const text of list) {
-    const issues = checkListingText(text);
+    const issues = check(text);
     if (ok(issues)) good++;
     else console.log(`FAIL ${label}: "${text}" -> ${JSON.stringify(issues)}`);
   }
@@ -62,11 +78,15 @@ const run = (label, list, ok) => {
   console.log(`${label}: ${good}/${list.length}`);
 };
 run("must block (discrimination)", BLOCK, (i) => i.some((x) => x.kind === "discrimination"));
+run("must block (refusals)", REFUSALS, (i) => i.some((x) => x.kind === "discrimination"));
+const profile = (about) => checkProfileText({ name: "Test", about });
+run("profile must block", PROFILE_BLOCK, (i) => i.some((x) => x.kind === "discrimination"), profile);
+run("profile must pass", PROFILE_PASS, (i) => i.length === 0, profile);
 run("must block (gender)", GENDER, (i) => i.some((x) => x.kind === "gender"));
 run("must pass", PASS, (i) => i.length === 0);
 
 const quoted = checkListingText("Nice room. No  Muslims please.")[0]?.match;
 if (quoted !== "No  Muslims") { failed++; console.log(`FAIL quote: ${JSON.stringify(quoted)}`); }
-const total = BLOCK.length + GENDER.length + PASS.length + 1;
+const total = BLOCK.length + REFUSALS.length + PROFILE_BLOCK.length + PROFILE_PASS.length + GENDER.length + PASS.length + 1;
 console.log(`RESULT pass=${total - failed} fail=${failed}`);
 process.exit(failed ? 1 : 0);

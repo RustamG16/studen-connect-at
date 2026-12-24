@@ -6,7 +6,7 @@
 import { sampleFlats, samplePosts, sampleProfiles } from "../sample";
 import type { Flat, Group, Post, Report, RoommateProfile, Role, ServiceRequest, Tracker, UserAccount, MatchView } from "../types";
 import { SignInRequired, type DataStore } from "./api";
-import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
+import { assertListing, assertPost, assertProfile, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
 import { supabase } from "./supabaseClient";
 
 const BUCKET = "photos";
@@ -237,8 +237,10 @@ export const supabaseStore: DataStore = {
     },
     async save(patch) {
       const id = await uid();
-      const current = (await rawProfile(id)) ?? { id, name: (await account()).name, isAdult: false, hidden: false, isExample: false };
+      const stored = await rawProfile(id);
+      const current = stored ?? { id, name: (await account()).name, isAdult: false, hidden: false, isExample: false };
       const next: RoommateProfile = { ...current, ...patch, id };
+      assertProfile(next, stored);
       // A signed URL coming back from the form means "unchanged".
       if (patch.photo?.startsWith("http")) next.photo = current.photo;
       if (patch.photo?.startsWith("data:")) {
@@ -325,6 +327,7 @@ export const supabaseStore: DataStore = {
       return group ? viewOf(group) : null;
     },
     async create(name) {
+      if (name) assertProfile({ name }, null);
       return changeGroup((g) => {
         if (name) g.name = name;
       });
@@ -426,7 +429,9 @@ export const supabaseStore: DataStore = {
       return (await sessionUser()) ? account() : null;
     },
     async save(patch) {
-      const next = { ...(await account()), ...patch };
+      const current = await account();
+      if (patch.name) assertProfile({ name: patch.name }, { name: current.name });
+      const next = { ...current, ...patch };
       check(await db().from("accounts").upsert({ id: next.id, name: next.name, role: next.role, city: next.city ?? null, university: next.university ?? null }));
       if (patch.name) {
         const profile = await rawProfile(next.id);

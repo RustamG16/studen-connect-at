@@ -16,6 +16,7 @@ const Services = lazy(() => import("./pages/Services"));
 const Bonuses = lazy(() => import("./pages/Bonuses"));
 const LegalHelp = lazy(() => import("./pages/LegalHelp"));
 const HowItWorks = lazy(() => import("./pages/HowItWorks"));
+const FirstWeeks = lazy(() => import("./pages/FirstWeeks"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const Contact = lazy(() => import("./pages/Contact"));
 const Legal = lazy(() => import("./pages/Legal"));
@@ -98,6 +99,7 @@ const App = () => (
             <Route path="/for-universities" element={<ForUniversities />} />
             <Route path="/legal-help" element={<LegalHelp />} />
             <Route path="/how-it-works" element={<HowItWorks />} />
+            <Route path="/first-weeks" element={<FirstWeeks />} />
             <Route path="/faq" element={<FAQ />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/legal" element={<Legal />} />

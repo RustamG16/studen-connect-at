@@ -12,6 +12,7 @@ No university is a partner.
 - roommates : how roommate matching works
 - bonuses : five questions about grants and bonuses that may be open to you
 - how-it-works : the three ways through the site
+- first-weeks : what to do after arriving: register your address, health insurance, bank account, with official links
 - services : planned coaching and proposed prices
 - legal-help : general rules in simple words and who helps with your own case (not legal advice)
 - faq : questions and answers

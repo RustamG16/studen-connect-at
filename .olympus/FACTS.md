@@ -270,6 +270,22 @@ NEEDS A REAL LAWYER (or the trade authority / WKO) TO CONFIRM
 - Not researched here: imprint and price-display duties, tenancy deposit rules, photo rights and safety or blocking features for roommate profiles, and all rules for the Azerbaijan site (education-hub-connect). These Austrian facts do not carry over to it.
 - Before launch, an Austrian lawyer and the trade authority should confirm in writing: the 'legal work' offer, the referral model, whether listings count as an address bureau, and the trade wording for roommate matching.
 
+## First weeks in Austria
+
+Added 24 Dec 2026 for the page /first-weeks. Each page named was opened once on 24 Dec 2026, not checked a second time. General information, not legal advice.
+
+- Address: whoever moves into a home in Austria must register within three days of moving in. The accommodation provider (the owner, or for example the main tenant) must sign the registration form (Meldezettel). Office: the registration authority of the new home; in Vienna the Municipal District Office (Magistratisches Bezirksamt). Documents: records showing names, date and place of birth and nationality (e.g. passport and birth certificate), and for foreign nationals a travel document (e.g. passport). Last update 13.01.2026. (Source: https://www.oesterreich.gv.at/en/themen/persoenliche_dokumente_und_bestaetigungen/an__abmeldung_des_wohnsitzes/Seite.1180200)
+- Address: a separate form for each person; the office is the Gemeindeamt, in statutory cities the Magistrat. Last update 13.01.2026. (Source: the German text of the same page, https://www.oesterreich.gv.at/.syndication?pageId=7f6aac99-2009-4bfb-a826-315b5c62efa6)
+- Address, late or missing registration: fine up to EUR 726, repeated up to EUR 2,180. Last update 23.01.2026. Not shown on the site. (Source: https://oesterreich.gv.at/themen/bildung_und_ausbildung/hochschulen/universitaet/1/1/Seite.160203.html)
+- Student self-insurance (OeGK): EUR 78.84 per month, value for 2026. For enrolled students who are not compulsorily insured, have no other cover and have their habitual residence in Austria. There are limits for income, study time and changes of study. Last update 30.03.2026. (Source: https://www.oesterreich.gv.at/de/themen/bildung_und_ausbildung/hochschulen/universitaet/4/1/Seite.160809)
+- Basic bank account: every consumer legally resident in the EU has a right to it (VZKG s.23). The bank must open it or refuse within ten business days of the complete application (s.23(5)). It may refuse only for the reasons in s.24, for example if the person already has a usable account at a bank in Austria, and must give the refusal in writing, free of charge. (Sources: https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=20009550 and https://wien.arbeiterkammer.at/beratung/konsumentenschutz/geld/konto/Bankkonto_fuer_Jedermann.html)
+
+**Open points (not stated on the site)**
+
+- Cost of registering: the page says no fees, but the page for changing a registration mentions a stamp fee when foreign papers are shown for the first time.
+- Income limit for the student insurance: the page says EUR 15,000 a year, a search result for an OeGK document says EUR 17,212.
+- Price of the student insurance in 2027, and the highest fee for a basic account.
+
 ## Dead ends in Care4Students
 
 The dashboard is a static mock-up. None of its 6 content pages (Overview, Bonuses, Housing, Buddy, Documents, Support) reads the logged-in user, the visitor's ledger ticks or src/data/bonuses.ts, and Settings doesn't either. Everything shown as "yours" is hard-coded.

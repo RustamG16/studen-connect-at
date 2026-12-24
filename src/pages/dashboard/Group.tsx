@@ -14,6 +14,7 @@ import { store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { groupCities } from "@/lib/groupCities";
 
 const t = appText.group;
 const u = appText.ui;
@@ -33,6 +34,9 @@ export default function Group() {
   const mineMissing = !!view?.members.some((p) => p.id === user?.id && p.budget == null);
   if (view?.totalBudget && !missing) query.set("budget", String(view.totalBudget));
   if (view) query.set("rooms", String(view.size));
+  const { cities, byCity, without } = groupCities(view?.members ?? []);
+  const names = (people: { id: string; name: string }[]) => people.map((p) => (p.id === user?.id ? t.you : p.name)).join(", ");
+  if (cities.length === 1 && !without.length) query.set("city", cities[0]);
 
   return (
     <>
@@ -51,6 +55,13 @@ export default function Group() {
       {view && (
         <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,28rem)] xl:gap-6">
           <section className="space-y-3" aria-label={t.members}>
+            {view.size > 1 && cities.length > 1 && (
+              <div role="note" data-city-warning className="ground-sun rounded-3xl p-4 text-sm font-semibold md:p-5">
+                <p>{t.cities(byCity.map(([city, people]) => `${city} (${names(people)})`).join(", "))}</p>
+                <Link to="/dashboard/roommates/profile?step=5" className="mt-1 inline-block py-1 font-bold underline underline-offset-4">{t.changeCity}</Link>
+              </div>
+            )}
+            {view.size > 1 && !!without.length && <p className="px-1 text-sm text-ink-2">{t.noCity(names(without))}</p>}
             {view.members.map((p) => {
               const self = p.id === user?.id;
               return (

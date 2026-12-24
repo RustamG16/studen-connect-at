@@ -67,6 +67,9 @@ export default function Index() {
               <Button asChild variant="warm">
                 <Link to="/how-it-works">{t.how.link}</Link>
               </Button>
+              <Button asChild variant="pill-light">
+                <Link to="/first-weeks">{t.how.firstWeeks}</Link>
+              </Button>
               <p className="max-w-md text-sm font-semibold text-white/85">{t.how.noUpload}</p>
             </div>
           }

@@ -1,12 +1,10 @@
-import { useState } from "react";
 import { Scale } from "lucide-react";
 import PoseSwap from "@/components/family/PoseSwap";
 import PageShell from "@/components/layout/PageShell";
 import SectionShell from "@/components/layout/SectionShell";
 import PageHero from "@/components/public/PageHero";
-import Tile, { LIFT } from "@/components/public/Tile";
+import { LIFT } from "@/components/public/Tile";
 import { ExternalButton, JumpNav, useHashScroll } from "@/components/public/parts";
-import { Button } from "@/components/ui/button";
 import { legalContacts, topicLinks } from "@/data/legalHelp";
 import { common } from "@/i18n/en/common";
 import { publicText } from "@/i18n/en/public";
@@ -18,7 +16,6 @@ const union = legalContacts.find((c) => c.id === "oeh")!;
 
 export default function LegalHelp() {
   const reveal = useGsapReveal();
-  const [asked, setAsked] = useState(false);
   useHashScroll();
 
   return (
@@ -103,19 +100,13 @@ export default function LegalHelp() {
         </SectionShell>
 
         <SectionShell tone="lagoon" stacked className="!pb-[calc(var(--section-y)+2rem)]">
-          <div className="grid gap-4 md:grid-cols-2 lg:gap-5">
-            <Tile className="items-start gap-3 border-2 border-dashed border-depth/40">
-              <h2 className="type-subtitle">{t.universityTitle}</h2>
-              <p className="text-ink-2">{t.universityText}</p>
-              <PoseSwap rest="rest" active="celebrate" size={240} className="mt-auto h-36 w-full" />
-            </Tile>
-            <Tile className="items-start gap-3 bg-surface">
+          <div data-reveal className="group grid items-center gap-6 rounded-[2rem] bg-surface p-6 shadow-card md:grid-cols-[1fr_auto] md:p-8">
+            <div className="max-w-2xl">
               <Scale className="h-7 w-7 text-depth" aria-hidden />
-              <h2 className="type-subtitle">{t.lawyerTitle}</h2>
-              <p className="text-ink-2">{t.lawyerText}</p>
-              <Button variant="pill-dark" aria-expanded={asked} aria-controls="lawyer-answer" onClick={() => setAsked(true)}>{t.lawyerButton}</Button>
-              <p id="lawyer-answer" role="status" className="font-semibold">{asked ? t.lawyerAnswer : ""}</p>
-            </Tile>
+              <h2 className="type-subtitle mt-3">{t.lawyerTitle}</h2>
+              <p className="mt-2 text-ink-2">{t.lawyerText}</p>
+            </div>
+            <PoseSwap rest="legal" active="explain" size={240} className="h-40 w-40 justify-self-end" />
           </div>
         </SectionShell>
       </div>

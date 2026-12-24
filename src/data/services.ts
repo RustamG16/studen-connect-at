@@ -118,9 +118,9 @@ export const singleServices: SingleService[] = [
   single({
     id: "forms",
     name: "Help with grant or permit forms",
-    what: "Someone fills in or checks your form with you. Nothing from us at the moment.",
+    what: "Someone fills in or checks your form with you.",
     who: "Not us. The ÖH helps with grant applications for free.",
-    price: "Not for sale. A lawyer must first confirm if we may offer it.",
+    price: "We do not offer this",
     priceEur: null,
     marketFound: "Permit help: €900 to €1,800 (one agency and one lawyer, Vienna; the agency page is from 2026, the lawyer's page has no date). The state fee of €218 is extra.",
   }),
@@ -137,7 +137,7 @@ export const singleServices: SingleService[] = [
     id: "legal-case",
     name: "Your own legal case",
     what: "Someone looks at your contract, your letter or your permit, or speaks for you. We only show you where to go.",
-    who: "Today: the ÖH, for free. When someone must act for you: a lawyer, who has a contract with you and bills you. We have no partner lawyer yet.",
+    who: "The ÖH, for free. If someone must act for you: a lawyer, who has a contract with you and bills you.",
     price: "We do not sell this",
     priceEur: null,
     marketFound:
@@ -146,7 +146,7 @@ export const singleServices: SingleService[] = [
   single({
     id: "realtor-listing",
     name: "Listing for realtors",
-    what: "Realtors publish flats and posts here. We charge nothing until a lawyer has confirmed that we may.",
+    what: "Realtors publish flats and posts here. Nothing is charged yet.",
     who: "The realtor writes the listing. The platform shows it and would bill the realtor, never the student.",
     price: `First listing free, then ${realtorTiers[1].price} for each further active listing`,
     priceEur: 39,
@@ -155,12 +155,10 @@ export const singleServices: SingleService[] = [
 ];
 
 export const SERVICE_NOTES = [
-  "\"Proposal\" means: this price is not final. It can change before we open.",
-  "Most prices we found are from Vienna. We found no provider price for Graz or Klagenfurt.",
-  "Some prices are from Germany. We say so each time. We do not know if they are the same in Austria.",
-  "Some prices are old (2021 and 2023), and some pages have no date.",
-  "Some prices include VAT, some do not, and many pages do not say. Use them as a guide only.",
-  "Before we open, we will say clearly if our own prices include VAT.",
+  "\"Proposal\" means: this price can still change before we open.",
+  "Most prices from others are from Vienna. Some are from Germany, and we say so each time.",
+  "Some of them are from 2021 or 2023, or from a page without a date. Use them as a guide only.",
+  "VAT may or may not be included, so ask before you book.",
   "Prices checked on 23 Dec 2026.",
 ];
 

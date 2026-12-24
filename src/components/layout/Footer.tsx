@@ -6,6 +6,7 @@ import { publicText } from "@/i18n/en/public";
 
 const links = [
   { to: "/how-it-works", label: common.footer.howItWorks },
+  { to: "/first-weeks", label: common.footer.firstWeeks },
   { to: "/faq", label: common.footer.faq },
   { to: "/contact", label: common.footer.contact },
   { to: "/for-realtors", label: common.footer.forRealtors },

@@ -11,6 +11,7 @@ export const seoDescriptions: Record<string, string> = {
   "/for-universities": "Read about an arrival and housing service for new students that we are preparing for universities. No university has agreed to anything.",
   "/legal-help": "Read general rules for students renting and living in Austria in simple words, and find who can help with your own case. Not legal advice.",
   "/how-it-works": "See how flats, roommates and bonuses work on Care4Students: you decide, you apply, you sign. Try all three ways with example data.",
+  "/first-weeks": "What to do first as a new student in Austria: register your address, get health insurance and open a bank account, with official links.",
   "/faq": "Short, honest answers about cost, flats, roommates, bonuses and your data on Care4Students, a service for students that is in preparation.",
   "/contact": "Write to Care4Students by email. The button opens your own email app with a short text you can change. Nothing is sent until you send it.",
   "/legal": "Legal information about Care4Students, which is in preparation: what we can already say, what is still missing and when facts were checked.",

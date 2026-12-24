@@ -9,6 +9,7 @@ import { usePageTitle } from "@/components/layout/usePageTitle";
 import { failed, inputClass, savedMessage } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
+import { checkProfileText } from "@/data/listingCheck";
 import { store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import { CITIES, type City, type UserAccount } from "@/data/types";
@@ -28,6 +29,12 @@ function Details({ account }: { account: UserAccount }) {
 
   const save = async (event: FormEvent) => {
     event.preventDefault();
+    /* The name is also the name on the roommate profile, so it follows the same rule. */
+    const [issue] = name.trim() !== account.name ? checkProfileText({ name }) : [];
+    if (issue && "match" in issue) {
+      toast.error(t.nameWording(issue.match));
+      return;
+    }
     try {
       await store.account.save({ city: (city || undefined) as City | undefined, university: university.trim() || undefined });
       await updateName(name.trim() || account.name);

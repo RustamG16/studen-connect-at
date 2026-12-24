@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Search, SlidersHorizontal } from "lucide-react";
 import AppHero from "@/components/app/AppHero";
@@ -19,6 +19,7 @@ import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { formatDate } from "@/lib/format";
 import { useFlipList, useGsapReveal } from "@/lib/motion";
+import { scrollToPosition } from "@/lib/scroll";
 import { cn } from "@/lib/utils";
 
 const t = appText.flats;
@@ -128,6 +129,17 @@ export default function Flats() {
   const active = [...params.keys()].some((k) => k !== "sort");
   const activeCount = ["city", "budget", "rooms", "movein", "first"].filter((k) => params.get(k)).length;
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const results = useRef<HTMLParagraphElement>(null);
+  /* Phone: closes the filter panel and goes to the flats below it. */
+  const showResults = () => {
+    setFiltersOpen(false);
+    requestAnimationFrame(() => {
+      const line = results.current;
+      if (!line) return;
+      scrollToPosition(line.getBoundingClientRect().top + window.scrollY - 96);
+      line.focus({ preventScroll: true });
+    });
+  };
   const budgets = get("budget") && !BUDGETS.includes(get("budget")) ? [...BUDGETS, get("budget")] : BUDGETS;
   const rooms = get("rooms") && !ROOMS.includes(get("rooms")) ? [...ROOMS, get("rooms")] : ROOMS;
 
@@ -181,6 +193,9 @@ export default function Flats() {
                   <option value="rent-desc">{t.dear}</option>
                 </select>
               </label>
+              <div className="sticky bottom-3 z-10 w-full pt-1 md:hidden">
+                <Button variant="warm" size="lg" className="w-full shadow-card-hover" onClick={showResults}>{t.show(count)}</Button>
+              </div>
             </div>
           </div>
         </div>
@@ -191,7 +206,7 @@ export default function Flats() {
           </p>
         )}
         <div className="my-2 flex flex-wrap items-center justify-between gap-x-4">
-          <p className="text-sm font-semibold text-ink-2" aria-live="polite">{data ? t.count(data.flats.length) : common.loader.loading}</p>
+          <p ref={results} tabIndex={-1} className="text-sm font-semibold text-ink-2 outline-none" aria-live="polite">{data ? t.count(data.flats.length) : common.loader.loading}</p>
           <div className="flex flex-wrap items-center gap-1">
             <Button variant="ghost" size="sm" onClick={clear} disabled={!active}>{t.clear}</Button>
             <Button variant="ghost" size="sm" aria-expanded={howSort} aria-controls="how-we-sort" onClick={() => setHowSort((open) => !open)}>{t.howSort}</Button>

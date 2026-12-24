@@ -11,6 +11,7 @@ import { useStoreQuery } from "@/data/store/hooks";
 import { loadStepState, viewTracker, type AreaView, type NextStep, type StepView } from "@/lib/nextStep";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 import { formatDate as day } from "@/lib/format";
+import { setStep } from "@/lib/sharedTicks";
 import { cn } from "@/lib/utils";
 import ConfirmDialog from "@/components/cards/ConfirmDialog";
 
@@ -79,7 +80,7 @@ function Card({ tracker, view, removable = true, compact, className }: Props & {
     { scope: ref, dependencies: [share], revertOnUpdate: true },
   );
 
-  const toggle = (step: Pick<StepView, "id" | "doneAt">) => (step.doneAt ? store.trackers.untick(tracker.id, step.id) : store.trackers.tick(tracker.id, step.id)).catch(fail);
+  const toggle = (step: Pick<StepView, "id" | "done">) => void setStep(tracker, step.id, !step.done).catch(fail);
 
   return (
     <article ref={ref} className={cn("surface-card flex flex-col gap-4 p-5 md:p-6", className)}>
@@ -127,7 +128,7 @@ function Card({ tracker, view, removable = true, compact, className }: Props & {
           </div>
           {next.action && <StepButton action={next.action} variant="warm" />}
           {next.canMark && next.id && (
-            <Button variant="outline" size="sm" onClick={() => toggle({ id: next.id!, doneAt: null })}>
+            <Button variant="outline" size="sm" onClick={() => toggle({ id: next.id!, done: false })}>
               <Check aria-hidden />
               {t.markDone}
             </Button>

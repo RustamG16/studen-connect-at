@@ -23,13 +23,22 @@ const all = async (...checks) => {
   if (bad.length) throw new Error(bad.join(" | "));
 };
 
+/* Report opens a draft in the visitor's own email app; the address is read, never opened. */
+const report = async (p) => {
+  await click(p, /^report/i, main(p), ["button"]);
+  const href = await expectMailto(p, /open the email/i, p.getByRole("dialog"));
+  if (!/^mailto:[^?]+@[^?]+\?subject=Report/.test(href)) throw new Error(`report draft is ${href.slice(0, 80)}`);
+  await p.keyboard.press("Escape");
+  await p.getByRole("dialog").waitFor({ state: "hidden" });
+};
+
 /* ---------- Pages table ---------- */
 /* On a phone the flat filters sit behind one "Filters" button. */
 const openFilters = async (p) => {
   const button = p.getByRole("button", { name: /^filters/i }).filter({ visible: true }).first();
   if (await peek(p, button)) await button.click();
 };
-const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
+const PUBLIC = ["/", "/services", "/bonuses", "/flats", "/flats/sample-f01", "/feed", "/roommates", "/for-realtors", "/for-universities", "/legal-help", "/how-it-works", "/first-weeks", "/faq", "/contact", "/legal", "/login", "/signup", "/forgot-password"];
 const STUDENT = ["/dashboard", "/dashboard/bonuses", "/dashboard/flats", "/dashboard/services", "/dashboard/checklist", "/dashboard/help", "/dashboard/settings", "/dashboard/roommates", "/dashboard/roommates/profile", "/dashboard/roommates/matches", "/dashboard/roommates/group"];
 const REALTOR = ["/realtor", "/realtor/flats/new", "/realtor/posts", "/realtor/posts/new"];
 const REDIRECTS = [["/housing", "/flats"], ["/find-buddy", "/roommates"], ["/blog", "/feed"], ["/dashboard/buddy", "/dashboard/roommates"], ["/dashboard/documents", "/dashboard/checklist"], ["/dashboard/support", "/dashboard/help"], ["/dashboard/housing", "/dashboard/flats"]];
@@ -93,6 +102,16 @@ const rows = [
     () => from(p, "/", /check (my )?bonus/i, "/bonuses"),
     () => from(p, "/", /see (our )?services|services and prices/i, "/services"),
   )],
+  ["Home and first weeks: button, official links, next pages", false, async (p) => {
+    await from(p, "/", /^your first weeks$/i, "/first-weeks");
+    await all(
+      async () => { for (const link of await main(p).locator('a[href^="http"]').all()) await expectExternal(link, "first weeks link"); },
+      () => from(p, "/first-weeks", /find a flat/i, "/flats"),
+      () => from(p, "/first-weeks", /find roommates/i, "/roommates"),
+      () => from(p, "/first-weeks", /check bonuses/i, "/bonuses"),
+      () => from(p, "/first-weeks", /see who can help/i, "/legal-help"),
+    );
+  }],
   ["Services: start free and ask buttons", false, async (p) => {
     await go(p, "/services");
     await all(
@@ -172,9 +191,7 @@ const rows = [
       () => expectMailto(p, /contact (the )?realtor/i),
       async () => { await click(p, /^save/i, main(p), ["button"]); await need(p, /saved|remove from saved|unsave/i, ["button"]); await expectPath(p, "/flats/sample-f01"); },
       async () => {
-        await click(p, /^report/i, main(p), ["button"]);
-        await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
-        await expectText(p, /report saved/i);
+        await report(p);
         await expectPath(p, "/flats/sample-f01");
       },
       async () => { await go(p, "/flats/sample-f01"); await click(p, /with my group/i, main(p)); await expectPath(p, "/dashboard/roommates/group"); },
@@ -183,8 +200,7 @@ const rows = [
   }],
   ["Feed: post flat link and report", true, async (p) => {
     await go(p, "/feed");
-    await click(p, /^report/i, main(p), ["button"]);
-    await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
+    await report(p);
     await expectPath(p, "/feed");
     await go(p, "/feed");
     await main(p).locator('a[href*="/flats/"]').first().click();
@@ -202,7 +218,7 @@ const rows = [
       () => from(p, "/for-realtors", /publish (your )?first flat/i, "/realtor/flats/new"),
     );
   }],
-  ["Legal help: union, official links, partner lawyer", false, async (p) => {
+  ["Legal help: union, official links", false, async (p) => {
     await go(p, "/legal-help");
     await all(
       () => expectExternal(main(p).locator('a[href*="oeh.ac.at"]').first(), "Student union advice"),
@@ -210,11 +226,6 @@ const rows = [
         const links = await main(p).locator('a[href^="http"]').all();
         if (!links.length) throw new Error("no official links");
         for (const link of links) await expectExternal(link, `link ${await link.getAttribute("href")}`);
-      },
-      async () => {
-        const ask = control(main(p), /partner lawyer/i, ["button", "link"]);
-        if (await peek(p, ask)) await ask.click();
-        await expectText(p, /no partner( lawyer)? yet|no partner lawyer/i);
       },
     );
   }],
@@ -327,8 +338,7 @@ const rows = [
       await p.mouse.move(x - 320, y, { steps: 12 });
       await p.mouse.up();
     });
-    await click(p, /^report/i, main(p), ["button"]);
-    await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
+    await report(p);
     await changes("Block", async () => {
       await click(p, /^block/i, main(p), ["button"]);
       if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
@@ -372,8 +382,7 @@ const rows = [
     await expectPath(p, "/dashboard/roommates/matches");
     await click(p, /add (\w+ )?to (my |the )?group/i, main(p));
     await go(p, "/dashboard/roommates/matches");
-    await click(p, /^report/i, main(p), ["button"]);
-    await click(p, /save report|send|submit/i, p.getByRole("dialog"), ["button"]);
+    await report(p);
     await click(p, /^block/i, main(p), ["button"]);
     if (await peek(p, p.getByRole("alertdialog"))) await L.confirmDialog(p);
     await expectPath(p, "/dashboard/roommates/matches");

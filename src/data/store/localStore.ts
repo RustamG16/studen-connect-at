@@ -4,7 +4,7 @@ import type {
   Block, Flat, Group, Like, Post, Report, RoommateProfile, ServiceRequest, Tracker, UserAccount, Role,
 } from "../types";
 import { SignInRequired, type DataStore } from "./api";
-import { assertListing, assertPost, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
+import { assertListing, assertPost, assertProfile, filterDeck, filterFlats, groupView, newId, withoutContact } from "./shared";
 
 const P = "c4s.v2.";
 export const SESSION_KEY = "user";
@@ -183,6 +183,7 @@ export const localStore: DataStore = {
       const user = me();
       const current = myProfile() ?? { id: user.id, name: account().name, isAdult: false, hidden: false, isExample: false };
       const next: RoommateProfile = { ...current, ...patch, id: user.id };
+      assertProfile(next, myProfile());
       write(mine("profile"), next);
       return next;
     },
@@ -239,6 +240,7 @@ export const localStore: DataStore = {
       return group ? viewOf(group) : null;
     },
     async create(name) {
+      if (name) assertProfile({ name }, null);
       const group = currentGroup();
       if (name) group.name = name;
       return saveGroup(group);
@@ -345,6 +347,7 @@ export const localStore: DataStore = {
     },
     async save(patch) {
       const user = me();
+      if (patch.name) assertProfile({ name: patch.name }, { name: account().name });
       const next = { ...account(), ...patch };
       write(mine("account"), next);
       if (patch.name) {

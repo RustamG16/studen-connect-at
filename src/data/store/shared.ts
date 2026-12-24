@@ -1,18 +1,32 @@
 /** Logic both adapters share. */
-import type { Flat, GroupView, Group, RoommateProfile } from "../types";
+import type { City, Flat, GroupView, Group, RoommateProfile } from "../types";
 import type { DeckFilters, FlatFilters } from "./api";
-import { checkListing, checkPostText, type ListingIssue } from "../listingCheck";
+import { checkListing, checkPostText, checkProfileText, type ListingIssue } from "../listingCheck";
 import type { FlatInput, PostInput } from "../types";
 
 export const monthlyTotal = (flat: Pick<Flat, "rent" | "costs">) => flat.rent + flat.costs;
 
 export const isBoosted = (flat: Pick<Flat, "boostedUntil">) => !!flat.boostedUntil && Date.parse(flat.boostedUntil) > Date.now();
 
+/* Other names people type for the same city. */
+const CITY_NAMES: Record<City, string> = {
+  Vienna: "Vienna Wien",
+  Klagenfurt: "Klagenfurt am Wörthersee Celovec",
+  Graz: "Graz Gradec",
+};
+/** Lower case without accents; ä, ae and a (also ö, ü) count as the same. */
+const plain = (text: string) => text.toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/ß/g, "ss").replace(/([aou])e/g, "$1");
+/** Every word of the search has to be in the text, in any order. */
+function matchesSearch(flat: Flat, q: string): boolean {
+  const text = plain(`${flat.title} ${flat.district ?? ""} ${flat.city} ${CITY_NAMES[flat.city] ?? ""} ${flat.description}`);
+  return plain(q).split(/[\s,]+/).filter((word) => word && word !== "am").every((word) => text.includes(word));
+}
+
 export function filterFlats(flats: Flat[], f: FlatFilters = {}): Flat[] {
-  const q = f.q?.trim().toLowerCase();
+  const q = f.q?.trim();
   const out = flats.filter(
     (flat) =>
-      (!q || `${flat.title} ${flat.district ?? ""} ${flat.city} ${flat.description}`.toLowerCase().includes(q)) &&
+      (!q || matchesSearch(flat, q)) &&
       (!f.city || flat.city === f.city) &&
       (f.maxTotal == null || monthlyTotal(flat) <= f.maxTotal) &&
       (f.rooms == null || flat.rooms >= f.rooms) &&
@@ -62,6 +76,13 @@ export function assertListing(flat: FlatInput) {
 
 export function assertPost(post: PostInput) {
   const issues = checkPostText(post);
+  if (issues.length) throw new ListingError(issues);
+}
+
+/** Free text of a roommate profile. Only what changed is checked, so an older profile can still be edited elsewhere. */
+export function assertProfile(next: Partial<RoommateProfile>, current: Partial<RoommateProfile> | null) {
+  const changed = (key: "name" | "university" | "about") => (next[key] !== current?.[key] ? next[key] : undefined);
+  const issues = checkProfileText({ name: changed("name"), university: changed("university"), about: changed("about") });
   if (issues.length) throw new ListingError(issues);
 }
 

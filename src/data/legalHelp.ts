@@ -85,15 +85,3 @@ export const topicLinks = {
   bonuses: "https://www.stipendium.at/stipendien/studienbeihilfe",
   permits: "https://oead.at",
 } as const;
-
-export interface UniversityPartner {
-  name: string;
-  url: string;
-  what: string;
-}
-
-/** Neutral slot: stays null until a university has agreed in writing. No name or logo before that. */
-export const universityPartner: UniversityPartner | null = null;
-
-/** No partner lawyer yet: the page says so instead of showing a dead button. */
-export const partnerLawyer: null = null;

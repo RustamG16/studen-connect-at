@@ -19,6 +19,7 @@ import { useStoreQuery } from "@/data/store/hooks";
 import type { RoommateProfile } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { otherCities } from "@/lib/groupCities";
 import { useGsapReveal } from "@/lib/motion";
 
 const t = appText.matches;
@@ -27,9 +28,9 @@ const u = appText.ui;
 export default function Matches() {
   usePageTitle(common.pageTitles.matches);
   const { data } = useStoreQuery(async (s) => {
-    const [matches, group, blocks] = await Promise.all([s.matches.list(), s.groups.mine(), s.blocks.list()]);
+    const [matches, group, blocks, mine] = await Promise.all([s.matches.list(), s.groups.mine(), s.blocks.list(), s.profiles.mine()]);
     const blocked = await Promise.all(blocks.map(async (b) => ({ id: b.profileId, name: (await s.profiles.get(b.profileId))?.name ?? b.profileId })));
-    return { matches, members: group?.group.memberIds ?? [], blocked };
+    return { matches, members: group?.group.memberIds ?? [], people: group?.members ?? (mine ? [mine] : []), ownContact: !!mine?.contact, blocked };
   });
   const [open, setOpen] = useState<RoommateProfile | null>(null);
   const ref = useGsapReveal([!!data?.matches.length]);
@@ -63,16 +64,27 @@ export default function Matches() {
       <div ref={ref} className="grid gap-4 2xl:grid-cols-2">
         {data?.matches.map(({ profile }) => {
           const inGroup = data.members.includes(profile.id);
+          const elsewhere = inGroup ? null : otherCities(profile, data.people);
           return (
             <div key={profile.id} data-reveal className="min-w-0">
               <ProfileCard
                 profile={profile}
                 variant="row"
-                note={<p className="break-words text-sm font-semibold text-ink">{profile.contact ? appText.match.shared(profile.contact) : t.noContact}</p>}
+                note={
+                  <div className="space-y-1 break-words text-sm font-semibold text-ink">
+                    <p>{profile.contact ? appText.match.shared(profile.contact) : data.ownContact ? `${t.noContact} ${appText.match.ownShared}` : `${t.noContact} ${t.noContactOwn}`}</p>
+                    {elsewhere && <p data-other-city>{appText.group.otherCity(profile.name, profile.city!, elsewhere.join(", "), data.people.length > 1)}</p>}
+                  </div>
+                }
                 className="h-full rounded-3xl"
                 actions={
                   <>
                     {profile.contact && <Button size="sm" variant="warm" onClick={() => setOpen(profile)}>{appText.match.hello}</Button>}
+                    {!profile.contact && (
+                      <Button size="sm" variant="warm" asChild>
+                        {data.ownContact ? <Link to="/dashboard/roommates">{appText.match.keepLooking}</Link> : <Link to="/dashboard/roommates/profile?step=2">{appText.match.addContact}</Link>}
+                      </Button>
+                    )}
                     <Button size="sm" variant="outline" onClick={() => setOpen(profile)}>{t.open}</Button>
                     <Button size="sm" disabled={inGroup} onClick={() => void add(profile.id)}>{inGroup ? t.added : t.add}</Button>
                     <ConfirmDialog
@@ -114,7 +126,7 @@ export default function Matches() {
               actions={
                 <div className="space-y-3 text-center">
                   <p className="text-sm text-ink-2">{[open.university, open.about].filter(Boolean).join(". ")}</p>
-                  <SayHello other={open} />
+                  <SayHello other={open} deckLink />
                 </div>
               }
             />

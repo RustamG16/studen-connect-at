@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import { Check, ListChecks, Euro, LifeBuoy } from "lucide-react";
-import LibiLine from "@/components/family/LibiLine";
 import { FlatPhoto } from "@/components/cards/FlatCard";
 import ExampleBadge from "@/components/cards/ExampleBadge";
 import TrackerCard from "@/components/app/TrackerCard";
@@ -13,13 +12,14 @@ import OffersSlot from "@/components/app/OffersSlot";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
-import { store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { Tracker } from "@/data/types";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
 import { useGsapReveal } from "@/lib/motion";
 import { loadStepState, mainStep } from "@/lib/nextStep";
+import { setStep } from "@/lib/sharedTicks";
+import { cn } from "@/lib/utils";
 
 const t = appText.overview;
 const u = appText.ui;
@@ -64,7 +64,7 @@ export default function Overview() {
       <PageHeader title={name ? `${greeting()}, ${name}` : greeting()} lead={t.lead} className="pb-5" />
       {data && (
         <div className="grid gap-4 lg:grid-cols-12 lg:gap-5">
-          <section data-reveal className="on-dark relative flex min-h-[20rem] flex-col overflow-hidden rounded-[2rem] bg-depth p-6 text-white md:p-8 lg:col-span-7 lg:row-span-2 xl:col-span-8 3xl:p-12">
+          <section data-reveal className={cn("on-dark relative flex min-h-[20rem] flex-col overflow-hidden rounded-[2rem] bg-depth p-6 text-white md:p-8 3xl:p-12", isNew ? "lg:col-span-12" : "lg:col-span-7 lg:row-span-2 xl:col-span-8")}>
             <span aria-hidden className="absolute -bottom-24 -right-20 h-72 w-72 rounded-full bg-warm md:h-96 md:w-96 lg:h-72 lg:w-72 xl:h-96 xl:w-96 3xl:h-[28rem] 3xl:w-[28rem]" />
             <div className="relative z-10 max-w-xl pb-40 sm:pb-0 sm:pr-40 lg:pr-24 xl:pr-44">
               {priority ? (
@@ -83,7 +83,7 @@ export default function Overview() {
                       </Button>
                     )}
                     {priority.canMark && priority.from && priority.id && (
-                      <Button variant="pill-light" size="lg" onClick={() => store.trackers.tick(priority.from!.id, priority.id!).catch(failed)}>
+                      <Button variant="pill-light" size="lg" onClick={() => setStep(priority.from!, priority.id!, true).catch(failed)}>
                         <Check aria-hidden />
                         {t.mark}
                       </Button>
@@ -92,20 +92,24 @@ export default function Overview() {
                 </>
               ) : (
                 <>
-                  <h2 className="type-page text-white">{t.emptyTitle}</h2>
+                  <p className="w-fit rounded-full bg-warm px-3 py-0.5 text-sm font-bold text-ink">{t.firstStep}</p>
+                  <h2 className="type-page mt-3 text-white">{t.emptyTitle}</h2>
                   <p className="type-lead mt-3 text-white/85">{t.emptyText}</p>
-                  <div className="mt-6 flex flex-wrap gap-3">
-                    <Button variant="warm" size="lg" asChild><Link to="/bonuses">{t.checkBonuses}</Link></Button>
-                    <Button size="lg" asChild><Link to="/flats">{t.findFlat}</Link></Button>
-                    <Button variant="pill-light" size="lg" asChild><Link to="/dashboard/roommates/profile">{t.findRoommates}</Link></Button>
-                  </div>
-                  <LibiLine face={false} className="mt-5 [&>span]:bg-surface">{t.libi}</LibiLine>
+                  <Button variant="warm" size="lg" className="mt-6" asChild><Link to="/first-weeks">{t.firstWeeks}</Link></Button>
+                  <p className="mt-4 flex flex-wrap items-center gap-x-4 text-sm text-white/85">
+                    <span>{t.orStart}</span>
+                    {[["/bonuses", t.checkBonuses], ["/flats", t.findFlat], ["/dashboard/roommates/profile", t.findRoommates]].map(([to, label]) => (
+                      <Link key={to} to={to} className="inline-flex min-h-10 items-center font-bold text-white underline underline-offset-4">{label}</Link>
+                    ))}
+                  </p>
                 </>
               )}
             </div>
             <Mascot pose={isNew ? "welcome" : "checklist"} size={340} priority className="absolute -bottom-2 right-4 w-32 sm:w-40 lg:w-32 xl:w-48 3xl:right-10 3xl:w-64" />
           </section>
 
+          {/* A new account has nothing to count yet. */}
+          {!isNew && <>
           <div data-reveal className="lg:col-span-5 xl:col-span-4">
             <Link to="/dashboard/flats" className={`${stat} ground-sun`}>
               <span className="text-sm font-bold">{t.savedFlats}</span>
@@ -161,6 +165,7 @@ export default function Overview() {
               </Link>
             </div>
           </div>
+          </>}
         </div>
       )}
 

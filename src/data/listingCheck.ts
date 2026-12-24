@@ -13,6 +13,7 @@ export type ListingIssue = { kind: "discrimination" | "gender" | "fee"; match: s
  *   but "perfect German" and "native German" stay blocked.
  * - Passes: invitations without exclusion ("students welcome", "Muslims welcome", "suitable for a family").
  * - Passes: students, smokers, pets and other things the law does not protect.
+ * Roommate profiles use checkProfileText: the same exclusions, but people may describe themselves.
  */
 
 /** Lower case, ä/ae as a, ö/oe as o, ü/ue as u, ß as ss; hyphens and repeated spaces as one space. `at` maps back. */
@@ -93,7 +94,9 @@ const PERSON = words("people,persons,person,tenants,tenant,students,student,flat
 /* What may follow a describing word so that it still means people: a person, a connector or the end of the clause. */
 const CLAUSE_END = `(?= ?(?:$|[.,;:!?/&\\n)]|(?:${PERSON}|${words("only,please,or,and,nor,need,allowed,welcome,wanted,preferred,apply,here,thanks,oder,und,bitte,nur,erwünscht,unerwünscht,bevorzugt,gesucht")})(?![a-z])))`;
 
-const BEFORE = words("no,no more,not,not for,not to,not suitable for,no room for,no applications from,no one from,nobody from,only,only for,only to,just,just for,just to,exclusively,exclusively for,exclusively to,strictly,prefer,we prefer,preferred,preferably,ideally,reserved for,without,except,except for,excluding,never,dont want,do not want,dont accept,do not accept,not accepting,will not accept,wont accept,not rent to,not renting to,not let to,only rent to,only renting to,kein,keine,keinen,keinem,keiner,nicht für,nicht an,nur,nur für,nur an,ausschliesslich,ausschliesslich für,ausschliesslich an,bevorzugt,vorzugsweise,am liebsten,ausser,ohne");
+const BEFORE = words("only looking for,looking only for,just looking for,no,no more,not,not for,not to,not suitable for,no room for,no applications from,no one from,nobody from,only,only for,only to,just,just for,just to,exclusively,exclusively for,exclusively to,strictly,prefer,we prefer,preferred,preferably,ideally,reserved for,without,except,except for,excluding,never,dont want,do not want,dont accept,do not accept,not accepting,will not accept,wont accept,not rent to,not renting to,not let to,only rent to,only renting to,kein,keine,keinen,keinem,keiner,nicht für,nicht an,nur,nur für,nur an,ausschliesslich,ausschliesslich für,ausschliesslich an,bevorzugt,vorzugsweise,am liebsten,ausser,ohne");
+/* "We don't take X", "I won't live with X", "not looking for X" */
+const REFUSE = `(?:(?:${words("dont,do not,wont,will not,would not,wouldnt,cannot,can not,cant,never")}) (?:(?:${words("want to,wish to,like to")}) )?(?:${words("take,take in,want,accept,rent to,let to,live with,share with,share a flat with")})|${words("not looking for,not living with,not taking")})`;
 const AFTER = "(?:(?:are|is|please|sind|ist|werden|wird|bitte) )?(?:" + words("only,preferred,preferable,wanted,not welcome,not wanted,not allowed,not accepted,not permitted,unwanted,excluded,need not apply,do not apply,dont apply,please do not apply,nur,bevorzugt,unerwünscht,nicht erwünscht,nicht willkommen,nicht gewünscht,nicht erlaubt,ausgeschlossen,zwecklos,gesucht,nicht melden,nicht zu melden,sich nicht melden,brauchen sich nicht melden,brauchen sich nicht zu melden,need not bother,not be considered,will not be considered,wont be considered,not considered,cannot be accepted,cant be accepted,will not be accepted,will be refused,will be rejected") + ")";
 const FILLER = `(?:(?:${words("a,an,the,any,other,more,for,to,non,young,old,single,ein,eine,einen,anderen,andere,für,an")}) )*`;
 /* "no pets or children", "no smokers, pets or children"; a comma alone does not make a list. */
@@ -122,6 +125,9 @@ function screen(people: string, describing: string): RegExp[] {
   const group = `(?:(?:${people})(?![a-z])|(?:${describing})(?![a-z])${CLAUSE_END})`;
   return [
     new RegExp(`(?<![a-z])(?<!not (?=only|just))(?:${BEFORE})[ \\n:]+${FILLER}${group}`, "g"),
+    new RegExp(`(?<![a-z])${REFUSE} ${FILLER}${group}`, "g"),
+    // "Muslims: no", "Turks - no", "Muslims? No thanks"
+    new RegExp(`(?<![a-z])(?:${people}|${describing})(?![a-z])(?: (?:${PERSON}))? ?[:?,]? ?(?:no|nein|nope)(?= ?(?:$|[.,;!?\\n]| ?(?:${words("thanks,thank you,please,danke,bitte,sorry,way")})(?![a-z])))`, "g"),
     new RegExp(`(?<![a-z])(?:${NEGATIVE}) ${FILLER}${LIST}${FILLER}${group}(?! (?:(?:are|is|sind) )?(?:welcome|willkommen))`, "g"),
     new RegExp(`(?<![a-z])(?:(?:${people}|${describing}))(?![a-z])(?: (?:${PERSON}))?[ :,]*${AFTER}(?![a-z])`, "g"),
   ];
@@ -176,6 +182,28 @@ export function checkListingText(text: string): ListingIssue[] {
   const fee = text.replace(/\b(no|without)\s+(commission|provision)\b|commission[- ]free|provisionsfrei/gi, "").match(FEE);
   if (fee) issues.push({ kind: "fee", match: fee[0] });
   return issues;
+}
+
+/* What people say about themselves. Only the small word that would read as an exclusion is hidden from the screen. */
+const SELF = [
+  /\bi(?:['’]?m| am)(?: also| still)? (?:not|no|the only|only|just)\b(?! (?:\w+ing|for|to|into|open|with|interested|ok|okay|fine|happy|comfortable)\b)/gi,
+  /\b(?:no|without)(?= (?:kids|children)\b(?! (?:please|allowed|wanted|welcome|accepted)\b))/gi,
+  /\bi (?:don['’]?t|do not) want(?= (?:kids|children)\b(?! (?:in|around|here|near)\b))/gi,
+  /\bnot(?= (?:very |really )?(?:religious|married)\b(?! (?:people|persons?|students?|flatmates?|roommates?|tenants?|couples?)\b))/gi,
+  /\bonly(?= child\b)/gi,
+  /\bjust(?= an? (?:[\p{L}-]+ ){0,3}(?:student|person|guy|girl)\b(?! (?:please|wanted|only)\b))/giu,
+];
+
+/**
+ * Free text of a roommate profile: exclusions only. Gender and fees are listing rules, and "I have no kids" is a
+ * description. A word list, so it does not catch everything.
+ */
+export function checkProfileText(profile: { name?: string; university?: string; about?: string }): ListingIssue[] {
+  const original = [profile.name, profile.university, profile.about].filter(Boolean).join(" . ").normalize("NFC");
+  /* Same length, so the quoted phrase still comes from the right place. */
+  const text = SELF.reduce((s, pattern) => s.replace(pattern, (m) => ".".repeat(m.length)), original);
+  const match = find(text, DISCRIMINATION);
+  return match ? [{ kind: "discrimination", match }] : [];
 }
 
 /** HWB, EEB and the energy class; older certificates: HWB and fGEE; or one exemption (WKO, FACTS.md). */

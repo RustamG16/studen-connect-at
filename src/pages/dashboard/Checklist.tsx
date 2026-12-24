@@ -6,10 +6,10 @@ import { usePageTitle } from "@/components/layout/usePageTitle";
 import { failed } from "@/components/app/util";
 import { Button } from "@/components/ui/button";
 import { bonuses, type Bonus } from "@/data/bonuses";
-import { store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import { appText } from "@/i18n/en/app";
 import { common } from "@/i18n/en/common";
+import { setDocument, withTrackerTicks } from "@/lib/sharedTicks";
 import { cn } from "@/lib/utils";
 
 const t = appText.checklist;
@@ -27,7 +27,7 @@ function List({ bonus, done, open }: { bonus: Bonus; done: Record<string, boolea
         {bonus.documents.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center justify-between gap-x-4 py-2">
             <label className="flex min-h-11 flex-1 basis-60 cursor-pointer items-center gap-3">
-              <input type="checkbox" checked={!!done[d.id]} onChange={(e) => store.checklist.set(d.id, e.target.checked).catch(failed)} className="h-5 w-5 shrink-0 accent-depth transition-transform active:scale-90" />
+              <input type="checkbox" checked={!!done[d.id]} onChange={(e) => setDocument(bonus.id, d.id, e.target.checked).catch(failed)} className="h-5 w-5 shrink-0 accent-depth transition-transform active:scale-90" />
               <span>
                 <span className={cn("block", done[d.id] && "text-ink-2 line-through")}>{d.label}</span>
                 <span className="block text-sm text-ink-2">{d.where}</span>
@@ -52,7 +52,7 @@ export default function Checklist() {
   usePageTitle(common.pageTitles.checklist);
   const { data } = useStoreQuery(async (s) => {
     const [done, trackers] = await Promise.all([s.checklist.all(), s.trackers.list()]);
-    return { done, mine: trackers.filter((x) => x.kind === "bonus").map((x) => x.refId) };
+    return { done: withTrackerTicks(done, trackers), mine: trackers.filter((x) => x.kind === "bonus").map((x) => x.refId) };
   });
   const hero = <AppHero title={t.title} lead={t.lead} libi={t.libi} pose="checklist" actions={<Button variant="outline" asChild><Link to="/bonuses">{t.checker}</Link></Button>} />;
   if (!data) return hero;

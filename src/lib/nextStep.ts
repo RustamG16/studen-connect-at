@@ -6,6 +6,7 @@ import type { DataStore } from "@/data/store/api";
 import { roommateTracker } from "@/data/trackers";
 import type { MatchView, RoommateProfile, Tracker, TrackerStep } from "@/data/types";
 import { appText } from "@/i18n/en/app";
+import { doneInChecklist } from "@/lib/sharedTicks";
 
 const t = appText.next;
 
@@ -18,10 +19,12 @@ export interface StepState {
   saved: number;
   /** Profiles still waiting in the deck. */
   deckLeft: number;
+  /** Ticks of the checklist: some are the same thing as a bonus step. */
+  checklist: Record<string, boolean>;
 }
 
 export async function loadStepState(s: DataStore): Promise<StepState> {
-  const [profile, matches, group, saved] = await Promise.all([s.profiles.mine(), s.matches.list(), s.groups.mine(), s.saved.list()]);
+  const [profile, matches, group, saved, checklist] = await Promise.all([s.profiles.mine(), s.matches.list(), s.groups.mine(), s.saved.list(), s.checklist.all()]);
   const deck = profile ? await s.deck.list({ city: profile.city }) : [];
   return {
     profile,
@@ -30,6 +33,7 @@ export async function loadStepState(s: DataStore): Promise<StepState> {
     groupFlats: group?.group.flatIds.length ?? 0,
     saved: saved.length,
     deckLeft: deck.length,
+    checklist,
   };
 }
 
@@ -97,11 +101,11 @@ function flatStep(step: TrackerStep, s: StepState): StepView {
   return { ...step, action, done: ticked || truth, possible: true, locked: truth && !ticked, note: truth && !ticked ? t.trueNow : undefined };
 }
 
-export function viewTracker(tracker: Pick<Tracker, "kind" | "steps">, s: StepState): AreaView {
+export function viewTracker(tracker: Pick<Tracker, "kind" | "steps"> & { refId?: string }, s: StepState): AreaView {
   const steps = tracker.steps.map((step): StepView => {
     if (tracker.kind === "roommate-search") return roommateStep(step, s);
     if (tracker.kind === "flat-search") return flatStep(step, s);
-    return { ...step, done: !!step.doneAt, possible: true, locked: false };
+    return { ...step, done: !!step.doneAt || doneInChecklist(tracker, step.id, s.checklist), possible: true, locked: false };
   });
   const open = steps.find((x) => !x.done && x.possible);
   let next: NextStep | null = open ? { id: open.id, label: open.label, action: open.action, canMark: !open.locked } : null;

@@ -10,6 +10,7 @@ import { store } from "@/data/store";
 import { useStoreQuery } from "@/data/store/hooks";
 import type { RoommateProfile } from "@/data/types";
 import { appText } from "@/i18n/en/app";
+import { otherCities } from "@/lib/groupCities";
 import { gsap, useGSAP, MOTION_OK } from "@/lib/motion";
 import SayHello from "./SayHello";
 import { trackRoommateStep } from "./trackStep";
@@ -25,6 +26,8 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
   /* The deck never carries a contact; it comes with the match. */
   const { data: matches } = useStoreQuery((s) => s.matches.list(), [other.id]);
   const matched = matches?.find((m) => m.profile.id === other.id)?.profile ?? other;
+  const { data: group } = useStoreQuery((s) => s.groups.mine());
+  const elsewhere = otherCities(other, group?.members ?? [me]);
 
   useGSAP(
     () => {
@@ -81,21 +84,11 @@ function Body({ me, other, onClose }: { me: RoommateProfile; other: RoommateProf
             ))}
           </ol>
           <div data-after className="flex flex-col gap-2">
-            {/* With an address, writing comes first; without one, the group is the way forward. */}
             {/* Until the match is loaded we do not know whether there is an address, so we say nothing about it. */}
-            {!matches ? (
-              <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
-            ) : matched.contact ? (
-              <>
-                <SayHello other={matched} />
-                <Button onClick={() => void add()}>{t.add}</Button>
-              </>
-            ) : (
-              <>
-                <Button variant="warm" onClick={() => void add()}>{t.add}</Button>
-                <SayHello other={matched} />
-              </>
-            )}
+            {matches && <SayHello other={matched} />}
+            <Button onClick={() => void add()}>{t.add}</Button>
+            {elsewhere && <p data-other-city className="text-xs font-semibold">{appText.group.otherCity(other.name, other.city!, elsewhere.join(", "), (group?.members.length ?? 1) > 1)}</p>}
+            <p className="text-xs text-ink-2">{t.addHint(other.name)}</p>
             <Button variant="outline" onClick={onClose}>{t.keep}</Button>
           </div>
         </div>

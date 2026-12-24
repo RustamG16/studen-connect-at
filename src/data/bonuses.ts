@@ -49,7 +49,8 @@ export interface Bonus {
   urlNote?: string;
   checkedOn: string;
   check: (answers: CheckerAnswers) => Result | null;
-  steps: { id: string; label: string }[];
+  /** `doc`: the entry of `documents` that means the same thing. The two share one tick (lib/sharedTicks.ts). */
+  steps: { id: string; label: string; doc?: string }[];
   documents: BonusDocument[];
 }
 
@@ -104,7 +105,7 @@ export const bonuses: Bonus[] = [
     },
     steps: [
       { id: "status", label: "Check your status on the official page" },
-      { id: "papers", label: "Collect income information for you, your parents and your partner" },
+      { id: "papers", label: "Collect income information for you, your parents and your partner", doc: "beihilfe-income" },
       { id: "way", label: "Choose: apply online with ID Austria, or with the form" },
       { id: "apply", label: "Apply between 20 Feb and 15 May 2027" },
       { id: "answer", label: "Decision received" },
@@ -142,10 +143,10 @@ export const bonuses: Bonus[] = [
       );
     },
     steps: [
-      { id: "university", label: "Check if your university works with the fund" },
-      { id: "money", label: "Write down your monthly income and costs" },
-      { id: "study", label: "Get proof of your ECTS" },
-      { id: "apply", label: "Apply online at sozialfonds.oeh.ac.at" },
+      { id: "university", label: "Check if your university works with the fund", doc: "oeh-university" },
+      { id: "money", label: "Collect papers that show your income and costs", doc: "oeh-money" },
+      { id: "study", label: "Get proof of your ECTS", doc: "oeh-study" },
+      { id: "apply", label: "Apply online at sozialfonds.oeh.ac.at", doc: "oeh-online" },
       { id: "wait", label: "Wait for the answer (about 3 months)" },
       { id: "answer", label: "Decision received" },
     ],
@@ -154,7 +155,7 @@ export const bonuses: Bonus[] = [
       { id: "oeh-study", label: "Study record: 16 ECTS or 8 weekly hours in the last year. In your second semester 8 ECTS, in your first none", where: "Your university's study portal" },
       { id: "oeh-limits", label: "A check of the limits: not more than twice the minimum study time, no full student grant, no grant from this fund in the last 12 months", where: "The conditions on the ÖH page", url: SOZIALFONDS_URL },
       { id: "oeh-university", label: "A university that works with the fund", where: "Ask the ÖH", url: "https://www.oeh.ac.at/beratung/" },
-      { id: "oeh-online", label: "The online application", where: "sozialfonds.oeh.ac.at", url: "https://sozialfonds.oeh.ac.at" },
+      { id: "oeh-online", label: "The online application, sent by you", where: "sozialfonds.oeh.ac.at", url: "https://sozialfonds.oeh.ac.at" },
     ],
   },
   {
@@ -181,7 +182,7 @@ export const bonuses: Bonus[] = [
     steps: [
       { id: "read", label: "Read the guidelines" },
       { id: "choose", label: "Choose first: this fund or the national ÖH fund. A national grant blocks this one for 6 months" },
-      { id: "money", label: "Write down your monthly income and costs" },
+      { id: "money", label: "Collect papers that show your situation, as the guidelines define it", doc: "wien-money" },
       { id: "apply", label: "Apply to the ÖH Uni Wien" },
       { id: "answer", label: "Decision received" },
     ],
@@ -216,8 +217,8 @@ export const bonuses: Bonus[] = [
       return maybe("You need equal status. Ask your university.");
     },
     steps: [
-      { id: "call", label: "Find the call of your own university" },
-      { id: "grades", label: "Work out your average mark and ECTS for the year" },
+      { id: "call", label: "Find the call of your own university", doc: "merit-call" },
+      { id: "grades", label: "Get your grade record, with your average mark and ECTS for the year", doc: "merit-record" },
       { id: "dates", label: "Write down the dates of the next call" },
       { id: "apply", label: "Apply while the call is open" },
       { id: "answer", label: "Decision received" },
@@ -259,7 +260,7 @@ export const bonuses: Bonus[] = [
     steps: [
       { id: "read", label: "Read the conditions on the official page" },
       { id: "status", label: "Check that your status counts as equal to Austrian" },
-      { id: "landlord", label: "Get the landlord's confirmation (form BW120)" },
+      { id: "landlord", label: "Get the landlord's confirmation (form BW120) and your current rent bill", doc: "wohn-carinthia-landlord" },
       { id: "apply", label: "Apply to the province, online or on the form. It is free" },
       { id: "answer", label: "Decision received" },
     ],
@@ -330,9 +331,9 @@ export const bonuses: Bonus[] = [
       return maybe("It depends on your citizenship, your years and your income.");
     },
     steps: [
-      { id: "read", label: "Read the conditions on the official page" },
+      { id: "read", label: "Read the conditions and the income table", doc: "wohn-upper-rules" },
       { id: "income", label: "Compare your income with the minimum" },
-      { id: "years", label: "From outside the EEA: count your years and months of income" },
+      { id: "years", label: "From outside the EEA: collect proof of your years here, of income and of German", doc: "wohn-upper-years" },
       { id: "apply", label: "Apply to the province" },
       { id: "answer", label: "Decision received" },
     ],
@@ -370,7 +371,7 @@ export const bonuses: Bonus[] = [
       return maybe("You need a status on the list.");
     },
     steps: [
-      { id: "years", label: "Count your years of main residence in Austria" },
+      { id: "years", label: "Collect proof of your years of main residence in Austria, and your residence title", doc: "wohn-styria-years" },
       { id: "status", label: "Check if your status is on the list" },
       { id: "ask", label: "Ask the province which amount applies to you" },
       { id: "apply", label: "Application sent by you" },
@@ -410,8 +411,8 @@ export const bonuses: Bonus[] = [
     },
     steps: [
       { id: "parents", label: "Ask your parents if they already claim it" },
-      { id: "ask", label: "Ask the tax office about your case. A written answer is best" },
-      { id: "papers", label: "Get proof of your study progress" },
+      { id: "ask", label: "Get an answer from the tax office about your case. In writing is best", doc: "familie-ask" },
+      { id: "papers", label: "Get proof of your study progress", doc: "familie-study" },
       { id: "apply", label: "You or your parents apply at the tax office" },
       { id: "answer", label: "Decision received" },
     ],
@@ -434,8 +435,8 @@ export const bonuses: Bonus[] = [
     checkedOn: CHECKED_ON,
     check: (a) => (over25(a) ? closed("The youth ticket is for people up to 25.") : open("Only your age counts.")),
     steps: [
-      { id: "age", label: "Check your age for the youth ticket" },
-      { id: "price", label: "Look up today's price on the official page" },
+      { id: "age", label: "Have proof of your age ready: up to 25", doc: "klima-age" },
+      { id: "price", label: "Look up the 2027 price on the official page", doc: "klima-price" },
       { id: "compare", label: "Compare it with the trips you really make" },
       { id: "buy", label: "Ticket bought, or decided against it" },
     ],
@@ -461,8 +462,8 @@ export const bonuses: Bonus[] = [
       return over25(a) ? closed("This pass is for people under 26.") : open("Only your age counts.");
     },
     steps: [
-      { id: "age", label: "Check your age for the pass" },
-      { id: "price", label: "Look up today's price on the official page" },
+      { id: "age", label: "Have proof of your age ready: under 26", doc: "pass-age" },
+      { id: "price", label: "Look up the 2027 price on the official page", doc: "pass-price" },
       { id: "choose", label: "Choose digital or card, and one payment or monthly" },
       { id: "buy", label: "Pass bought, or decided against it" },
     ],
